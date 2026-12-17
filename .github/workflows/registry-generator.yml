@@ -33,7 +33,11 @@ jobs:
       - name: Compile JNI sources against host Vulkan headers
         run: |
           JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")"
-          c++ -std=c++17 -fsyntax-only -Wall -Wextra -Inative/include -I"$JAVA_HOME/include" -I"$JAVA_HOME/include/linux" native/src/vulkan_bridge.cpp native/src/vulkan_commands.cpp
+          c++ -std=c++17 -fsyntax-only -Wall -Wextra -Inative/include -I"$JAVA_HOME/include" -I"$JAVA_HOME/include/linux" native/src/vulkan_bridge.cpp native/src/vulkan_commands.cpp native/generated/vk_commands_jni.cpp
+      - name: Compile Java API
+        run: |
+          mkdir -p "$RUNNER_TEMP/vk4j-classes"
+          javac -Xlint:all -d "$RUNNER_TEMP/vk4j-classes" java/com/valoplay/flux/*.java
       - name: Verify generated outputs
         run: |
           test -s java/com/valoplay/flux/VkRegistry.java
