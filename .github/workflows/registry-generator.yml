@@ -66,11 +66,17 @@ jobs:
           test -s java/com/valoplay/flux/VkRegistry.java
           test -s java/com/valoplay/flux/VkCommands.java
           test -s native/generated/vk_commands_jni.cpp
+          test -s vk-binding-coverage.json
           python - <<'PY'
           import json
           with open("vk-registry.json", encoding="utf-8") as stream:
               data = json.load(stream)
           assert data["counts"]["registry_command_entries"] == 881
           assert data["counts"]["commands"] > 800
-          print(data["counts"])
+          with open("vk-binding-coverage.json", encoding="utf-8") as stream:
+              coverage = json.load(stream)
+          assert coverage["generated"]["generated_command_count"] == coverage["android"]["generated_command_count"]
+          assert coverage["generated"]["java_native_method_count"] == coverage["generated"]["jni_wrapper_count"]
+          assert coverage["android"]["registry_command_count"] == data["counts"]["commands"]
+          print({"registry": data["counts"], "bindings": coverage})
           PY
