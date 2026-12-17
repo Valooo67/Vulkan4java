@@ -140,6 +140,107 @@ VK4J_RESULT(vkInvalidateMappedMemoryRanges, (JNIEnv* env, jclass, jlong device, 
     (R(device) && (N(count) && (count == 0 || R(ranges)))),
     vkInvalidateMappedMemoryRanges(H(VkDevice,device), static_cast<uint32_t>(count), P(const VkMappedMemoryRange,ranges)))
 
+
+VK4J_RESULT(vkCreateDescriptorSetLayout, (JNIEnv* env, jclass, jlong device, jlong info, jlong allocator, jlong out),
+    (R(device) && R(info) && R(out)),
+    vkCreateDescriptorSetLayout(H(VkDevice,device), P(const VkDescriptorSetLayoutCreateInfo,info), P(const VkAllocationCallbacks,allocator), P(VkDescriptorSetLayout,out)))
+VK4J_VOID(vkDestroyDescriptorSetLayout, (JNIEnv* env, jclass, jlong device, jlong layout, jlong allocator),
+    (R(device) && R(layout)),
+    vkDestroyDescriptorSetLayout(H(VkDevice,device), H(VkDescriptorSetLayout,layout), P(const VkAllocationCallbacks,allocator)))
+VK4J_RESULT(vkCreateDescriptorPool, (JNIEnv* env, jclass, jlong device, jlong info, jlong allocator, jlong out),
+    (R(device) && R(info) && R(out)),
+    vkCreateDescriptorPool(H(VkDevice,device), P(const VkDescriptorPoolCreateInfo,info), P(const VkAllocationCallbacks,allocator), P(VkDescriptorPool,out)))
+VK4J_VOID(vkDestroyDescriptorPool, (JNIEnv* env, jclass, jlong device, jlong pool, jlong allocator),
+    (R(device) && R(pool)),
+    vkDestroyDescriptorPool(H(VkDevice,device), H(VkDescriptorPool,pool), P(const VkAllocationCallbacks,allocator)))
+VK4J_RESULT(vkResetDescriptorPool, (JNIEnv* env, jclass, jlong device, jlong pool, jint flags),
+    (R(device) && R(pool)),
+    vkResetDescriptorPool(H(VkDevice,device), H(VkDescriptorPool,pool), static_cast<VkDescriptorPoolResetFlags>(flags)))
+VK4J_RESULT(vkAllocateDescriptorSets, (JNIEnv* env, jclass, jlong device, jlong info, jlong out),
+    (R(device) && R(info) && R(out)),
+    vkAllocateDescriptorSets(H(VkDevice,device), P(const VkDescriptorSetAllocateInfo,info), P(VkDescriptorSet,out)))
+VK4J_RESULT(vkFreeDescriptorSets, (JNIEnv* env, jclass, jlong device, jlong pool, jint count, jlong sets),
+    (R(device) && R(pool) && N(count) && (count == 0 || R(sets))),
+    vkFreeDescriptorSets(H(VkDevice,device), H(VkDescriptorPool,pool), static_cast<uint32_t>(count), P(const VkDescriptorSet,sets)))
+VK4J_VOID(vkUpdateDescriptorSets, (JNIEnv* env, jclass, jlong device, jint writeCount, jlong writes, jint copyCount, jlong copies),
+    (R(device) && N(writeCount) && (writeCount == 0 || R(writes)) && N(copyCount) && (copyCount == 0 || R(copies))),
+    vkUpdateDescriptorSets(H(VkDevice,device), static_cast<uint32_t>(writeCount), P(const VkWriteDescriptorSet,writes), static_cast<uint32_t>(copyCount), P(const VkCopyDescriptorSet,copies)))
+
+VK4J_RESULT(vkCreatePipelineLayout, (JNIEnv* env, jclass, jlong device, jlong info, jlong allocator, jlong out),
+    (R(device) && R(info) && R(out)),
+    vkCreatePipelineLayout(H(VkDevice,device), P(const VkPipelineLayoutCreateInfo,info), P(const VkAllocationCallbacks,allocator), P(VkPipelineLayout,out)))
+VK4J_VOID(vkDestroyPipelineLayout, (JNIEnv* env, jclass, jlong device, jlong layout, jlong allocator),
+    (R(device) && R(layout)),
+    vkDestroyPipelineLayout(H(VkDevice,device), H(VkPipelineLayout,layout), P(const VkAllocationCallbacks,allocator)))
+VK4J_RESULT(vkCreateShaderModule, (JNIEnv* env, jclass, jlong device, jlong info, jlong allocator, jlong out),
+    (R(device) && R(info) && R(out)),
+    vkCreateShaderModule(H(VkDevice,device), P(const VkShaderModuleCreateInfo,info), P(const VkAllocationCallbacks,allocator), P(VkShaderModule,out)))
+VK4J_VOID(vkDestroyShaderModule, (JNIEnv* env, jclass, jlong device, jlong module, jlong allocator),
+    (R(device) && R(module)),
+    vkDestroyShaderModule(H(VkDevice,device), H(VkShaderModule,module), P(const VkAllocationCallbacks,allocator)))
+VK4J_RESULT(vkCreatePipelineCache, (JNIEnv* env, jclass, jlong device, jlong info, jlong allocator, jlong out),
+    (R(device) && R(info) && R(out)),
+    vkCreatePipelineCache(H(VkDevice,device), P(const VkPipelineCacheCreateInfo,info), P(const VkAllocationCallbacks,allocator), P(VkPipelineCache,out)))
+VK4J_VOID(vkDestroyPipelineCache, (JNIEnv* env, jclass, jlong device, jlong cache, jlong allocator),
+    (R(device) && R(cache)),
+    vkDestroyPipelineCache(H(VkDevice,device), H(VkPipelineCache,cache), P(const VkAllocationCallbacks,allocator)))
+VK4J_RESULT(vkGetPipelineCacheData, (JNIEnv* env, jclass, jlong device, jlong cache, jlong dataSize, jlong data),
+    (R(device) && R(cache) && R(dataSize)),
+    vkGetPipelineCacheData(H(VkDevice,device), H(VkPipelineCache,cache), P(size_t,dataSize), P(void,data)))
+VK4J_RESULT(vkMergePipelineCaches, (JNIEnv* env, jclass, jlong device, jlong dstCache, jint count, jlong srcCaches),
+    (R(device) && R(dstCache) && N(count) && (count == 0 || R(srcCaches))),
+    vkMergePipelineCaches(H(VkDevice,device), H(VkPipelineCache,dstCache), static_cast<uint32_t>(count), P(const VkPipelineCache,srcCaches)))
+VK4J_RESULT(vkCreateGraphicsPipelines, (JNIEnv* env, jclass, jlong device, jlong cache, jint count, jlong infos, jlong allocator, jlong out),
+    (R(device) && N(count) && (count == 0 || (R(infos) && R(out)))),
+    vkCreateGraphicsPipelines(H(VkDevice,device), H(VkPipelineCache,cache), static_cast<uint32_t>(count), P(const VkGraphicsPipelineCreateInfo,infos), P(const VkAllocationCallbacks,allocator), P(VkPipeline,out)))
+VK4J_RESULT(vkCreateComputePipelines, (JNIEnv* env, jclass, jlong device, jlong cache, jint count, jlong infos, jlong allocator, jlong out),
+    (R(device) && N(count) && (count == 0 || (R(infos) && R(out)))),
+    vkCreateComputePipelines(H(VkDevice,device), H(VkPipelineCache,cache), static_cast<uint32_t>(count), P(const VkComputePipelineCreateInfo,infos), P(const VkAllocationCallbacks,allocator), P(VkPipeline,out)))
+VK4J_VOID(vkDestroyPipeline, (JNIEnv* env, jclass, jlong device, jlong pipeline, jlong allocator),
+    (R(device) && R(pipeline)),
+    vkDestroyPipeline(H(VkDevice,device), H(VkPipeline,pipeline), P(const VkAllocationCallbacks,allocator)))
+
+VK4J_RESULT(vkCreateRenderPass, (JNIEnv* env, jclass, jlong device, jlong info, jlong allocator, jlong out),
+    (R(device) && R(info) && R(out)),
+    vkCreateRenderPass(H(VkDevice,device), P(const VkRenderPassCreateInfo,info), P(const VkAllocationCallbacks,allocator), P(VkRenderPass,out)))
+VK4J_VOID(vkDestroyRenderPass, (JNIEnv* env, jclass, jlong device, jlong renderPass, jlong allocator),
+    (R(device) && R(renderPass)),
+    vkDestroyRenderPass(H(VkDevice,device), H(VkRenderPass,renderPass), P(const VkAllocationCallbacks,allocator)))
+VK4J_RESULT(vkCreateFramebuffer, (JNIEnv* env, jclass, jlong device, jlong info, jlong allocator, jlong out),
+    (R(device) && R(info) && R(out)),
+    vkCreateFramebuffer(H(VkDevice,device), P(const VkFramebufferCreateInfo,info), P(const VkAllocationCallbacks,allocator), P(VkFramebuffer,out)))
+VK4J_VOID(vkDestroyFramebuffer, (JNIEnv* env, jclass, jlong device, jlong framebuffer, jlong allocator),
+    (R(device) && R(framebuffer)),
+    vkDestroyFramebuffer(H(VkDevice,device), H(VkFramebuffer,framebuffer), P(const VkAllocationCallbacks,allocator)))
+
+VK4J_VOID(vkCmdBindDescriptorSets, (JNIEnv* env, jclass, jlong commandBuffer, jint bindPoint, jlong layout, jint firstSet, jint setCount, jlong sets, jint dynamicOffsetCount, jlong dynamicOffsets),
+    (R(commandBuffer) && R(layout) && N(setCount) && (setCount == 0 || R(sets)) && N(dynamicOffsetCount) && (dynamicOffsetCount == 0 || R(dynamicOffsets))),
+    vkCmdBindDescriptorSets(H(VkCommandBuffer,commandBuffer), static_cast<VkPipelineBindPoint>(bindPoint), H(VkPipelineLayout,layout), static_cast<uint32_t>(firstSet), static_cast<uint32_t>(setCount), P(const VkDescriptorSet,sets), static_cast<uint32_t>(dynamicOffsetCount), P(const uint32_t,dynamicOffsets)))
+VK4J_VOID(vkCmdSetViewport, (JNIEnv* env, jclass, jlong commandBuffer, jint firstViewport, jint count, jlong viewports),
+    (R(commandBuffer) && N(firstViewport) && N(count) && (count == 0 || R(viewports))),
+    vkCmdSetViewport(H(VkCommandBuffer,commandBuffer), static_cast<uint32_t>(firstViewport), static_cast<uint32_t>(count), P(const VkViewport,viewports)))
+VK4J_VOID(vkCmdSetScissor, (JNIEnv* env, jclass, jlong commandBuffer, jint firstScissor, jint count, jlong scissors),
+    (R(commandBuffer) && N(firstScissor) && N(count) && (count == 0 || R(scissors))),
+    vkCmdSetScissor(H(VkCommandBuffer,commandBuffer), static_cast<uint32_t>(firstScissor), static_cast<uint32_t>(count), P(const VkRect2D,scissors)))
+VK4J_VOID(vkCmdBindVertexBuffers, (JNIEnv* env, jclass, jlong commandBuffer, jint firstBinding, jint count, jlong buffers, jlong offsets),
+    (R(commandBuffer) && N(firstBinding) && N(count) && (count == 0 || (R(buffers) && R(offsets)))),
+    vkCmdBindVertexBuffers(H(VkCommandBuffer,commandBuffer), static_cast<uint32_t>(firstBinding), static_cast<uint32_t>(count), P(const VkBuffer,buffers), P(const VkDeviceSize,offsets)))
+VK4J_VOID(vkCmdBindIndexBuffer, (JNIEnv* env, jclass, jlong commandBuffer, jlong buffer, jlong offset, jint indexType),
+    (R(commandBuffer) && R(buffer)),
+    vkCmdBindIndexBuffer(H(VkCommandBuffer,commandBuffer), H(VkBuffer,buffer), static_cast<VkDeviceSize>(offset), static_cast<VkIndexType>(indexType)))
+VK4J_VOID(vkCmdPushConstants, (JNIEnv* env, jclass, jlong commandBuffer, jlong layout, jint stages, jint offset, jint size, jlong values),
+    (R(commandBuffer) && R(layout) && N(offset) && N(size) && R(values)),
+    vkCmdPushConstants(H(VkCommandBuffer,commandBuffer), H(VkPipelineLayout,layout), static_cast<VkShaderStageFlags>(stages), static_cast<uint32_t>(offset), static_cast<uint32_t>(size), P(const void,values)))
+VK4J_VOID(vkCmdBeginRenderPass, (JNIEnv* env, jclass, jlong commandBuffer, jlong beginInfo, jint contents),
+    (R(commandBuffer) && R(beginInfo)),
+    vkCmdBeginRenderPass(H(VkCommandBuffer,commandBuffer), P(const VkRenderPassBeginInfo,beginInfo), static_cast<VkSubpassContents>(contents)))
+VK4J_VOID(vkCmdNextSubpass, (JNIEnv* env, jclass, jlong commandBuffer, jint contents),
+    (R(commandBuffer)),
+    vkCmdNextSubpass(H(VkCommandBuffer,commandBuffer), static_cast<VkSubpassContents>(contents)))
+VK4J_VOID(vkCmdEndRenderPass, (JNIEnv* env, jclass, jlong commandBuffer),
+    (R(commandBuffer)),
+    vkCmdEndRenderPass(H(VkCommandBuffer,commandBuffer)))
+
 #undef VK4J_RESULT
 #undef VK4J_VOID
 #undef H

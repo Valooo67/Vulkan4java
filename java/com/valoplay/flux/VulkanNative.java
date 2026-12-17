@@ -105,6 +105,47 @@ public final class VulkanNative {
     public static native int vkFlushMappedMemoryRanges(long device, int rangeCount, long ranges);
     public static native int vkInvalidateMappedMemoryRanges(long device, int rangeCount, long ranges);
 
+
+    // Descriptor layouts, pools, sets, and updates.
+    public static native int vkCreateDescriptorSetLayout(long device, long createInfo, long allocator, long outLayout);
+    public static native void vkDestroyDescriptorSetLayout(long device, long layout, long allocator);
+    public static native int vkCreateDescriptorPool(long device, long createInfo, long allocator, long outPool);
+    public static native void vkDestroyDescriptorPool(long device, long pool, long allocator);
+    public static native int vkResetDescriptorPool(long device, long pool, int flags);
+    public static native int vkAllocateDescriptorSets(long device, long allocateInfo, long outSets);
+    public static native int vkFreeDescriptorSets(long device, long pool, int setCount, long sets);
+    public static native void vkUpdateDescriptorSets(long device, int writeCount, long writes, int copyCount, long copies);
+
+    // Pipeline layouts, shader modules, and pipeline caches.
+    public static native int vkCreatePipelineLayout(long device, long createInfo, long allocator, long outLayout);
+    public static native void vkDestroyPipelineLayout(long device, long layout, long allocator);
+    public static native int vkCreateShaderModule(long device, long createInfo, long allocator, long outShaderModule);
+    public static native void vkDestroyShaderModule(long device, long shaderModule, long allocator);
+    public static native int vkCreatePipelineCache(long device, long createInfo, long allocator, long outCache);
+    public static native void vkDestroyPipelineCache(long device, long cache, long allocator);
+    public static native int vkGetPipelineCacheData(long device, long cache, long dataSize, long data);
+    public static native int vkMergePipelineCaches(long device, long dstCache, int srcCacheCount, long srcCaches);
+    public static native int vkCreateGraphicsPipelines(long device, long cache, int createInfoCount, long createInfos, long allocator, long outPipelines);
+    public static native int vkCreateComputePipelines(long device, long cache, int createInfoCount, long createInfos, long allocator, long outPipelines);
+    public static native void vkDestroyPipeline(long device, long pipeline, long allocator);
+
+    // Render passes and framebuffers.
+    public static native int vkCreateRenderPass(long device, long createInfo, long allocator, long outRenderPass);
+    public static native void vkDestroyRenderPass(long device, long renderPass, long allocator);
+    public static native int vkCreateFramebuffer(long device, long createInfo, long allocator, long outFramebuffer);
+    public static native void vkDestroyFramebuffer(long device, long framebuffer, long allocator);
+
+    // Command-buffer resource binding and render-pass recording.
+    public static native void vkCmdBindDescriptorSets(long commandBuffer, int bindPoint, long layout, int firstSet, int setCount, long sets, int dynamicOffsetCount, long dynamicOffsets);
+    public static native void vkCmdSetViewport(long commandBuffer, int firstViewport, int viewportCount, long viewports);
+    public static native void vkCmdSetScissor(long commandBuffer, int firstScissor, int scissorCount, long scissors);
+    public static native void vkCmdBindVertexBuffers(long commandBuffer, int firstBinding, int bindingCount, long buffers, long offsets);
+    public static native void vkCmdBindIndexBuffer(long commandBuffer, long buffer, long offset, int indexType);
+    public static native void vkCmdPushConstants(long commandBuffer, long layout, int stageFlags, int offset, int size, long values);
+    public static native void vkCmdBeginRenderPass(long commandBuffer, long beginInfo, int contents);
+    public static native void vkCmdNextSubpass(long commandBuffer, int contents);
+    public static native void vkCmdEndRenderPass(long commandBuffer);
+
     /** Returns VK_HEADER_VERSION from the NDK Vulkan headers used to build the library. */
     public static native int nativeGetHeaderVersion();
 
