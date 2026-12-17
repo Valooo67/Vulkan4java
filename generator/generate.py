@@ -127,7 +127,8 @@ def parse_registry(path: pathlib.Path) -> dict:
                 "error_codes": node.get("errorcodes", ""),
                 "queues": node.get("queues", ""),
                 "render_pass": node.get("renderpass", ""),
-                "video_coding": node.get(" videocoding", ""),
+                "video_coding": node.get("videocoding", ""),
+                "protect": node.get("protect", ""),
             })
 
     resolve_command_aliases(result["commands"])
@@ -359,14 +360,15 @@ def emit_command_bindings(data: dict, out_dir: pathlib.Path) -> None:
             cpp_args.append(("jdouble " if java_type == "double" else "jlong ") + arg_name)
 
             type_info = types.get(param["type"], {})
-            is_pointer = param["pointer_depth"] > 0
+            is_pointer = param["pointer_depth"] > 0 or "[" in param["declaration"]
             is_dispatchable_handle = (
                 type_info.get("category") == "handle"
                 and "VK_DEFINE_HANDLE" in type_info.get("declaration", "")
             )
             is_function_pointer = type_info.get("category") == "funcpointer"
             if is_pointer or is_dispatchable_handle or is_function_pointer:
-                call_args.append("vk4j_pointer<" + param["type"] + ("*" * param["pointer_depth"]) + ">(" + arg_name + ")")
+                pointer_type = (("const " if "const" in param["declaration"].split(param["name"])[0] else "") + param["type"] + ("*" * max(1, param["pointer_depth"])))
+                call_args.append("vk4j_pointer<" + pointer_type + ">(" + arg_name + ")")
             elif java_type == "double":
                 call_args.append("static_cast<" + param["type"] + ">(" + arg_name + ")")
             else:
@@ -379,6 +381,8 @@ def emit_command_bindings(data: dict, out_dir: pathlib.Path) -> None:
 
         jni_return = "void" if return_type == "void" else ("jdouble" if java_return == "double" else "jlong")
         signature = "JNIEXPORT " + jni_return + " JNICALL Java_com_valoplay_flux_VkCommands_" + name
+        if command.get("protect"):
+            cpp.append("#if defined(" + command["protect"] + ")")
         cpp.append(signature + "(JNIEnv* env, jclass clazz, " + ", ".join(cpp_args) + ") {")
         cpp.append("    (void)env; (void)clazz;")
         cpp.append("    auto fn = reinterpret_cast<PFN_" + name + ">(static_cast<uintptr_t>(functionAddress));")
@@ -400,6 +404,8 @@ def emit_command_bindings(data: dict, out_dir: pathlib.Path) -> None:
         else:
             cpp.append("    return static_cast<jlong>(" + invocation + ");")
             cpp.append("}")
+        if command.get("protect"):
+            cpp.append("#endif")
 
     java.append("}")
     java_path = out_dir / "java/com/valoplay/flux/VkCommands.java"
