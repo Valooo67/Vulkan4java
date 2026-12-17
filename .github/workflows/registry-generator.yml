@@ -4,10 +4,12 @@ on:
   push:
     paths:
       - "generator/**"
+      - "native/**"
       - ".github/workflows/registry-generator.yml"
   pull_request:
     paths:
       - "generator/**"
+      - "native/**"
       - ".github/workflows/registry-generator.yml"
 
 jobs:
@@ -22,3 +24,19 @@ jobs:
         run: python -m py_compile generator/generate.py
       - name: Run generator tests
         run: python -m unittest discover -s generator/tests -v
+      - name: Download official Khronos registry
+        run: curl --fail --location --retry 3 https://raw.githubusercontent.com/KhronosGroup/Vulkan-Docs/main/xml/vk.xml -o ${RUNNER_TEMP}/vk.xml
+      - name: Generate the complete command inventory and JNI sources
+        run: python generator/generate.py --registry ${RUNNER_TEMP}/vk.xml --out-dir .
+      - name: Verify generated outputs
+        run: |
+          test -s java/com/valoplay/flux/VkRegistry.java
+          test -s java/com/valoplay/flux/VkCommands.java
+          test -s native/generated/vk_commands_jni.cpp
+          python - <<'PY'
+          import json
+          with open("vk-registry.json", encoding="utf-8") as stream:
+              data = json.load(stream)
+          assert data["counts"]["commands"] > 500
+          print(data["counts"])
+          PY
