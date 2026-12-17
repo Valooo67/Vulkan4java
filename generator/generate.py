@@ -152,7 +152,7 @@ def parse_registry(path: pathlib.Path) -> dict:
                     "name": pname,
                     "type": ptype,
                     "declaration": declaration,
-                    "pointer_depth": max(declaration.count("*"), 1 if "[" in declaration else 0),
+                    "pointer_depth": declaration.count("*") + (1 if "[" in declaration else 0),
                     "const": "const" in declaration,
                     "len": param.get("len", ""),
                     "altlen": param.get("altlen", ""),
