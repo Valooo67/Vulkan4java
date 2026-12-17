@@ -292,6 +292,14 @@ VK4J_VOID(vkGetDeviceMemoryCommitment, (JNIEnv* env, jclass, jlong device, jlong
 VK4J_VOID(vkGetImageSparseMemoryRequirements, (JNIEnv* env, jclass, jlong device, jlong image, jlong count, jlong requirements), (R(device) && R(image) && R(count)), vkGetImageSparseMemoryRequirements(H(VkDevice,device), H(VkImage,image), P(uint32_t,count), P(VkSparseImageMemoryRequirements,requirements)))
 VK4J_RESULT(vkQueueBindSparse, (JNIEnv* env, jclass, jlong queue, jint count, jlong infos, jlong fence), (R(queue) && N(count) && (count == 0 || R(infos))), vkQueueBindSparse(H(VkQueue,queue), static_cast<uint32_t>(count), P(const VkBindSparseInfo,infos), H(VkFence,fence)))
 
+
+// Vulkan command batch 4: swapchain presentation.
+VK4J_RESULT(vkCreateSwapchainKHR, (JNIEnv* env, jclass, jlong device, jlong info, jlong allocator, jlong out), (R(device) && R(info) && R(out)), vkCreateSwapchainKHR(H(VkDevice,device), P(const VkSwapchainCreateInfoKHR,info), P(const VkAllocationCallbacks,allocator), P(VkSwapchainKHR,out)))
+VK4J_VOID(vkDestroySwapchainKHR, (JNIEnv* env, jclass, jlong device, jlong swapchain, jlong allocator), (R(device) && R(swapchain)), vkDestroySwapchainKHR(H(VkDevice,device), H(VkSwapchainKHR,swapchain), P(const VkAllocationCallbacks,allocator)))
+VK4J_RESULT(vkGetSwapchainImagesKHR, (JNIEnv* env, jclass, jlong device, jlong swapchain, jlong count, jlong images), (R(device) && R(swapchain) && R(count)), vkGetSwapchainImagesKHR(H(VkDevice,device), H(VkSwapchainKHR,swapchain), P(uint32_t,count), P(VkImage,images)))
+VK4J_RESULT(vkAcquireNextImageKHR, (JNIEnv* env, jclass, jlong device, jlong swapchain, jlong timeout, jlong semaphore, jlong fence, jlong imageIndex), (R(device) && R(swapchain) && Q(timeout) && R(imageIndex)), vkAcquireNextImageKHR(H(VkDevice,device), H(VkSwapchainKHR,swapchain), static_cast<uint64_t>(timeout), H(VkSemaphore,semaphore), H(VkFence,fence), P(uint32_t,imageIndex)))
+VK4J_RESULT(vkQueuePresentKHR, (JNIEnv* env, jclass, jlong queue, jlong info), (R(queue) && R(info)), vkQueuePresentKHR(H(VkQueue,queue), P(const VkPresentInfoKHR,info)))
+
 #undef VK4J_RESULT
 #undef VK4J_VOID
 #undef H

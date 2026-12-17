@@ -181,6 +181,14 @@ public final class VulkanNative {
     public static native void vkGetImageSparseMemoryRequirements(long device, long image, long requirementCount, long requirements);
     public static native int vkQueueBindSparse(long queue, int bindInfoCount, long bindInfos, long fence);
 
+
+    // Vulkan command batch 4: swapchain presentation.
+    public static native int vkCreateSwapchainKHR(long device, long createInfo, long allocator, long outSwapchain);
+    public static native void vkDestroySwapchainKHR(long device, long swapchain, long allocator);
+    public static native int vkGetSwapchainImagesKHR(long device, long swapchain, long imageCount, long images);
+    public static native int vkAcquireNextImageKHR(long device, long swapchain, long timeout, long semaphore, long fence, long imageIndex);
+    public static native int vkQueuePresentKHR(long queue, long presentInfo);
+
     /** Returns VK_HEADER_VERSION from the NDK Vulkan headers used to build the library. */
     public static native int nativeGetHeaderVersion();
 
