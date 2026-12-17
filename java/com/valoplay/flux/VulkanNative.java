@@ -43,6 +43,16 @@ public final class VulkanNative {
     public static native void vkDestroyDevice(long device, long allocator);
     public static native void vkGetDeviceQueue(long device, int queueFamilyIndex, int queueIndex, long outQueue);
 
+    // Buffer and device-memory operations (native addresses for Vulkan structs/outputs).
+    public static native int vkCreateBuffer(long device, long createInfo, long allocator, long outBuffer);
+    public static native void vkDestroyBuffer(long device, long buffer, long allocator);
+    public static native void vkGetBufferMemoryRequirements(long device, long buffer, long requirements);
+    public static native int vkAllocateMemory(long device, long allocateInfo, long allocator, long outMemory);
+    public static native void vkFreeMemory(long device, long memory, long allocator);
+    public static native int vkBindBufferMemory(long device, long buffer, long memory, long memoryOffset);
+    public static native int vkMapMemory(long device, long memory, long offset, long size, int flags, long outData);
+    public static native void vkUnmapMemory(long device, long memory);
+
     /** Returns VK_HEADER_VERSION from the NDK Vulkan headers used to build the library. */
     public static native int nativeGetHeaderVersion();
 
