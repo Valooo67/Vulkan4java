@@ -352,37 +352,6 @@ VK4J_VOID(vkCmdWaitEvents, (JNIEnv* env, jclass, jlong cb, jint ec, jlong events
     vkCmdWaitEvents(H(VkCommandBuffer,cb), static_cast<uint32_t>(ec), P(const VkEvent,events), static_cast<VkPipelineStageFlags>(src), static_cast<VkPipelineStageFlags>(dst), static_cast<uint32_t>(mc), P(const VkMemoryBarrier,mb), static_cast<uint32_t>(bc), P(const VkBufferMemoryBarrier,bb), static_cast<uint32_t>(ic), P(const VkImageMemoryBarrier,ib)))
 
 
-// Vulkan command batch 10: Vulkan 1.1 physical-device query structures.
-VK4J_VOID(vkGetPhysicalDeviceProperties2, (JNIEnv* env, jclass, jlong physical, jlong properties), (R(physical) && R(properties)), vkGetPhysicalDeviceProperties2(H(VkPhysicalDevice,physical), P(VkPhysicalDeviceProperties2,properties)))
-VK4J_VOID(vkGetPhysicalDeviceFeatures2, (JNIEnv* env, jclass, jlong physical, jlong features), (R(physical) && R(features)), vkGetPhysicalDeviceFeatures2(H(VkPhysicalDevice,physical), P(VkPhysicalDeviceFeatures2,features)))
-VK4J_VOID(vkGetPhysicalDeviceMemoryProperties2, (JNIEnv* env, jclass, jlong physical, jlong properties), (R(physical) && R(properties)), vkGetPhysicalDeviceMemoryProperties2(H(VkPhysicalDevice,physical), P(VkPhysicalDeviceMemoryProperties2,properties)))
-VK4J_VOID(vkGetPhysicalDeviceQueueFamilyProperties2, (JNIEnv* env, jclass, jlong physical, jlong count, jlong properties), (R(physical) && R(count)), vkGetPhysicalDeviceQueueFamilyProperties2(H(VkPhysicalDevice,physical), P(uint32_t,count), P(VkQueueFamilyProperties2,properties)))
-VK4J_VOID(vkGetPhysicalDeviceFormatProperties2, (JNIEnv* env, jclass, jlong physical, jint format, jlong properties), (R(physical) && R(properties)), vkGetPhysicalDeviceFormatProperties2(H(VkPhysicalDevice,physical), static_cast<VkFormat>(format), P(VkFormatProperties2,properties)))
-
-
-// Vulkan command batch 11: Vulkan 1.1 resource binding and extended queries.
-VK4J_RESULT(vkGetPhysicalDeviceImageFormatProperties2, (JNIEnv* env, jclass, jlong physical, jlong info, jlong properties), (R(physical) && R(info) && R(properties)), vkGetPhysicalDeviceImageFormatProperties2(H(VkPhysicalDevice,physical), P(const VkPhysicalDeviceImageFormatInfo2,info), P(VkImageFormatProperties2,properties)))
-VK4J_VOID(vkGetPhysicalDeviceSparseImageFormatProperties2, (JNIEnv* env, jclass, jlong physical, jlong info, jlong count, jlong properties), (R(physical) && R(info) && R(count)), vkGetPhysicalDeviceSparseImageFormatProperties2(H(VkPhysicalDevice,physical), P(const VkPhysicalDeviceSparseImageFormatInfo2,info), P(uint32_t,count), P(VkSparseImageFormatProperties2,properties)))
-VK4J_VOID(vkGetDeviceQueue2, (JNIEnv* env, jclass, jlong device, jlong info, jlong out), (R(device) && R(info) && R(out)), vkGetDeviceQueue2(H(VkDevice,device), P(const VkDeviceQueueInfo2,info), P(VkQueue,out)))
-VK4J_RESULT(vkBindBufferMemory2, (JNIEnv* env, jclass, jlong device, jint count, jlong infos), (R(device) && N(count) && (count == 0 || R(infos))), vkBindBufferMemory2(H(VkDevice,device), static_cast<uint32_t>(count), P(const VkBindBufferMemoryInfo,infos)))
-VK4J_RESULT(vkBindImageMemory2, (JNIEnv* env, jclass, jlong device, jint count, jlong infos), (R(device) && N(count) && (count == 0 || R(infos))), vkBindImageMemory2(H(VkDevice,device), static_cast<uint32_t>(count), P(const VkBindImageMemoryInfo,infos)))
-
-
-// Vulkan command batch 12: Vulkan 1.1 memory requirements and layout support.
-VK4J_VOID(vkGetBufferMemoryRequirements2, (JNIEnv* env, jclass, jlong device, jlong info, jlong requirements), (R(device) && R(info) && R(requirements)), vkGetBufferMemoryRequirements2(H(VkDevice,device), P(const VkBufferMemoryRequirementsInfo2,info), P(VkMemoryRequirements2,requirements)))
-VK4J_VOID(vkGetImageMemoryRequirements2, (JNIEnv* env, jclass, jlong device, jlong info, jlong requirements), (R(device) && R(info) && R(requirements)), vkGetImageMemoryRequirements2(H(VkDevice,device), P(const VkImageMemoryRequirementsInfo2,info), P(VkMemoryRequirements2,requirements)))
-VK4J_VOID(vkGetImageSparseMemoryRequirements2, (JNIEnv* env, jclass, jlong device, jlong info, jlong count, jlong requirements), (R(device) && R(info) && R(count)), vkGetImageSparseMemoryRequirements2(H(VkDevice,device), P(const VkImageSparseMemoryRequirementsInfo2,info), P(uint32_t,count), P(VkSparseImageMemoryRequirements2,requirements)))
-VK4J_VOID(vkTrimCommandPool, (JNIEnv* env, jclass, jlong device, jlong pool, jint flags), (R(device) && R(pool)), vkTrimCommandPool(H(VkDevice,device), H(VkCommandPool,pool), static_cast<VkCommandPoolTrimFlags>(flags)))
-VK4J_VOID(vkGetDescriptorSetLayoutSupport, (JNIEnv* env, jclass, jlong device, jlong info, jlong support), (R(device) && R(info) && R(support)), vkGetDescriptorSetLayoutSupport(H(VkDevice,device), P(const VkDescriptorSetLayoutCreateInfo,info), P(VkDescriptorSetLayoutSupport,support)))
-
-
-// Vulkan command batch 13: device masks, indirect-count draws and copy commands.
-VK4J_VOID(vkCmdSetDeviceMask, (JNIEnv* env, jclass, jlong cb, jint mask), (R(cb) && N(mask)), vkCmdSetDeviceMask(H(VkCommandBuffer,cb), static_cast<uint32_t>(mask)))
-VK4J_VOID(vkCmdDispatchBase, (JNIEnv* env, jclass, jlong cb, jint bx, jint by, jint bz, jint x, jint y, jint z), (R(cb) && N(bx) && N(by) && N(bz) && N(x) && N(y) && N(z)), vkCmdDispatchBase(H(VkCommandBuffer,cb), static_cast<uint32_t>(bx), static_cast<uint32_t>(by), static_cast<uint32_t>(bz), static_cast<uint32_t>(x), static_cast<uint32_t>(y), static_cast<uint32_t>(z)))
-VK4J_VOID(vkCmdDrawIndirectCount, (JNIEnv* env, jclass, jlong cb, jlong buffer, jlong offset, jlong countBuffer, jlong countOffset, jint count, jint stride), (R(cb) && R(buffer) && Q(offset) && R(countBuffer) && Q(countOffset) && N(count) && N(stride) && offset % 4 == 0 && countOffset % 4 == 0 && stride % 4 == 0 && (count <= 1 || stride >= static_cast<jint>(sizeof(VkDrawIndirectCommand)))), vkCmdDrawIndirectCount(H(VkCommandBuffer,cb), H(VkBuffer,buffer), static_cast<VkDeviceSize>(offset), H(VkBuffer,countBuffer), static_cast<VkDeviceSize>(countOffset), static_cast<uint32_t>(count), static_cast<uint32_t>(stride)))
-VK4J_VOID(vkCmdDrawIndexedIndirectCount, (JNIEnv* env, jclass, jlong cb, jlong buffer, jlong offset, jlong countBuffer, jlong countOffset, jint count, jint stride), (R(cb) && R(buffer) && Q(offset) && R(countBuffer) && Q(countOffset) && N(count) && N(stride) && offset % 4 == 0 && countOffset % 4 == 0 && stride % 4 == 0 && (count <= 1 || stride >= static_cast<jint>(sizeof(VkDrawIndexedIndirectCommand)))), vkCmdDrawIndexedIndirectCount(H(VkCommandBuffer,cb), H(VkBuffer,buffer), static_cast<VkDeviceSize>(offset), H(VkBuffer,countBuffer), static_cast<VkDeviceSize>(countOffset), static_cast<uint32_t>(count), static_cast<uint32_t>(stride)))
-VK4J_VOID(vkCmdCopyBuffer2, (JNIEnv* env, jclass, jlong cb, jlong info), (R(cb) && R(info)), vkCmdCopyBuffer2(H(VkCommandBuffer,cb), P(const VkCopyBufferInfo2,info)))
-
 #undef VK4J_RESULT
 #undef VK4J_VOID
 #undef H

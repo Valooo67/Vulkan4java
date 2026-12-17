@@ -230,37 +230,6 @@ public final class VulkanNative {
     public static native void vkCmdWaitEvents(long commandBuffer, int eventCount, long events, int srcStageMask, int dstStageMask, int memoryBarrierCount, long memoryBarriers, int bufferBarrierCount, long bufferBarriers, int imageBarrierCount, long imageBarriers);
 
 
-    // Vulkan command batch 10: Vulkan 1.1 physical-device query structures.
-    public static native void vkGetPhysicalDeviceProperties2(long physicalDevice, long properties);
-    public static native void vkGetPhysicalDeviceFeatures2(long physicalDevice, long features);
-    public static native void vkGetPhysicalDeviceMemoryProperties2(long physicalDevice, long memoryProperties);
-    public static native void vkGetPhysicalDeviceQueueFamilyProperties2(long physicalDevice, long propertyCount, long properties);
-    public static native void vkGetPhysicalDeviceFormatProperties2(long physicalDevice, int format, long properties);
-
-
-    // Vulkan command batch 11: Vulkan 1.1 resource binding and extended queries.
-    public static native int vkGetPhysicalDeviceImageFormatProperties2(long physicalDevice, long imageFormatInfo, long properties);
-    public static native void vkGetPhysicalDeviceSparseImageFormatProperties2(long physicalDevice, long formatInfo, long propertyCount, long properties);
-    public static native void vkGetDeviceQueue2(long device, long queueInfo, long outQueue);
-    public static native int vkBindBufferMemory2(long device, int bindInfoCount, long bindInfos);
-    public static native int vkBindImageMemory2(long device, int bindInfoCount, long bindInfos);
-
-
-    // Vulkan command batch 12: Vulkan 1.1 memory requirements and layout support.
-    public static native void vkGetBufferMemoryRequirements2(long device, long info, long requirements);
-    public static native void vkGetImageMemoryRequirements2(long device, long info, long requirements);
-    public static native void vkGetImageSparseMemoryRequirements2(long device, long info, long requirementCount, long requirements);
-    public static native void vkTrimCommandPool(long device, long commandPool, int flags);
-    public static native void vkGetDescriptorSetLayoutSupport(long device, long createInfo, long support);
-
-
-    // Vulkan command batch 13: device masks, indirect-count draws and copy commands.
-    public static native void vkCmdSetDeviceMask(long commandBuffer, int deviceMask);
-    public static native void vkCmdDispatchBase(long commandBuffer, int baseGroupX, int baseGroupY, int baseGroupZ, int groupCountX, int groupCountY, int groupCountZ);
-    public static native void vkCmdDrawIndirectCount(long commandBuffer, long buffer, long offset, long countBuffer, long countBufferOffset, int maxDrawCount, int stride);
-    public static native void vkCmdDrawIndexedIndirectCount(long commandBuffer, long buffer, long offset, long countBuffer, long countBufferOffset, int maxDrawCount, int stride);
-    public static native void vkCmdCopyBuffer2(long commandBuffer, long copyBufferInfo);
-
     /** Returns VK_HEADER_VERSION from the NDK Vulkan headers used to build the library. */
     public static native int nativeGetHeaderVersion();
 
