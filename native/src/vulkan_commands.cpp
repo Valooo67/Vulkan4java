@@ -298,7 +298,7 @@ VK4J_RESULT(vkQueueBindSparse, (JNIEnv* env, jclass, jlong queue, jint count, jl
 VK4J_RESULT(vkCreateSwapchainKHR, (JNIEnv* env, jclass, jlong device, jlong info, jlong allocator, jlong out), (R(device) && R(info) && R(out)), vkCreateSwapchainKHR(H(VkDevice,device), P(const VkSwapchainCreateInfoKHR,info), P(const VkAllocationCallbacks,allocator), P(VkSwapchainKHR,out)))
 VK4J_VOID(vkDestroySwapchainKHR, (JNIEnv* env, jclass, jlong device, jlong swapchain, jlong allocator), (R(device) && R(swapchain)), vkDestroySwapchainKHR(H(VkDevice,device), H(VkSwapchainKHR,swapchain), P(const VkAllocationCallbacks,allocator)))
 VK4J_RESULT(vkGetSwapchainImagesKHR, (JNIEnv* env, jclass, jlong device, jlong swapchain, jlong count, jlong images), (R(device) && R(swapchain) && R(count)), vkGetSwapchainImagesKHR(H(VkDevice,device), H(VkSwapchainKHR,swapchain), P(uint32_t,count), P(VkImage,images)))
-VK4J_RESULT(vkAcquireNextImageKHR, (JNIEnv* env, jclass, jlong device, jlong swapchain, jlong timeout, jlong semaphore, jlong fence, jlong imageIndex), (R(device) && R(swapchain) && Q(timeout) && R(imageIndex)), vkAcquireNextImageKHR(H(VkDevice,device), H(VkSwapchainKHR,swapchain), static_cast<uint64_t>(timeout), H(VkSemaphore,semaphore), H(VkFence,fence), P(uint32_t,imageIndex)))
+VK4J_RESULT(vkAcquireNextImageKHR, (JNIEnv* env, jclass, jlong device, jlong swapchain, jlong timeout, jlong semaphore, jlong fence, jlong imageIndex), (R(device) && R(swapchain) && (timeout >= 0 || timeout == -1) && R(imageIndex)), vkAcquireNextImageKHR(H(VkDevice,device), H(VkSwapchainKHR,swapchain), static_cast<uint64_t>(timeout), H(VkSemaphore,semaphore), H(VkFence,fence), P(uint32_t,imageIndex)))
 VK4J_RESULT(vkQueuePresentKHR, (JNIEnv* env, jclass, jlong queue, jlong info), (R(queue) && R(info)), vkQueuePresentKHR(H(VkQueue,queue), P(const VkPresentInfoKHR,info)))
 
 
@@ -435,7 +435,7 @@ extern "C" JNIEXPORT jint JNICALL Java_com_valoplay_flux_VulkanNative_vkGetSemap
     return static_cast<jint>(fn(H(VkDevice,device), H(VkSemaphore,semaphore), P(uint64_t,value)));
 }
 extern "C" JNIEXPORT jint JNICALL Java_com_valoplay_flux_VulkanNative_vkWaitSemaphores(JNIEnv* env, jclass, jlong functionAddress, jlong device, jlong info, jlong timeout) {
-    if (!(R(functionAddress) && R(device) && R(info) && Q(timeout))) return VK_ERROR_INITIALIZATION_FAILED;
+    if (!(R(functionAddress) && R(device) && R(info) && (timeout >= 0 || timeout == -1))) return VK_ERROR_INITIALIZATION_FAILED;
     auto fn = reinterpret_cast<PFN_vkWaitSemaphores>(static_cast<uintptr_t>(functionAddress));
     if (fn == nullptr) { jclass errorClass = env->FindClass("java/lang/IllegalStateException"); if (errorClass != nullptr) env->ThrowNew(errorClass, "Vulkan function pointer is null"); return VK_ERROR_INITIALIZATION_FAILED; }
     return static_cast<jint>(fn(H(VkDevice,device), P(const VkSemaphoreWaitInfo,info), static_cast<uint64_t>(timeout)));
