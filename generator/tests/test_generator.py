@@ -269,6 +269,14 @@ class RegistryGeneratorSmokeTest(unittest.TestCase):
             self.assertIn(" " + name + "(", java_source)
             self.assertIn("VK4J_VOID(" + name + ",", cpp_source)
 
+    def test_batch_eleven_vulkan_11_binding_and_image_queries(self):
+        root = SCRIPT.parents[1]
+        java_source = (root / "java/com/valoplay/flux/VulkanNative.java").read_text(encoding="utf-8")
+        cpp_source = (root / "native/src/vulkan_commands.cpp").read_text(encoding="utf-8")
+        for name in ("vkGetPhysicalDeviceImageFormatProperties2", "vkGetPhysicalDeviceSparseImageFormatProperties2", "vkGetDeviceQueue2", "vkBindBufferMemory2", "vkBindImageMemory2"):
+            self.assertIn(" " + name + "(", java_source)
+            self.assertRegex(cpp_source, r"VK4J_(?:VOID|RESULT)\\(" + name + r",")
+
     def test_unknown_require_node_fails_closed(self):
         xml = FIXTURE.replace("<command name=\"vkCreateInstance\"/>",
                               "<mystery name=\"vkCreateInstance\"/>")

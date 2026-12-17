@@ -237,6 +237,14 @@ public final class VulkanNative {
     public static native void vkGetPhysicalDeviceQueueFamilyProperties2(long physicalDevice, long propertyCount, long properties);
     public static native void vkGetPhysicalDeviceFormatProperties2(long physicalDevice, int format, long properties);
 
+
+    // Vulkan command batch 11: Vulkan 1.1 resource binding and extended queries.
+    public static native int vkGetPhysicalDeviceImageFormatProperties2(long physicalDevice, long imageFormatInfo, long properties);
+    public static native void vkGetPhysicalDeviceSparseImageFormatProperties2(long physicalDevice, long formatInfo, long propertyCount, long properties);
+    public static native void vkGetDeviceQueue2(long device, long queueInfo, long outQueue);
+    public static native int vkBindBufferMemory2(long device, int bindInfoCount, long bindInfos);
+    public static native int vkBindImageMemory2(long device, int bindInfoCount, long bindInfos);
+
     /** Returns VK_HEADER_VERSION from the NDK Vulkan headers used to build the library. */
     public static native int nativeGetHeaderVersion();
 

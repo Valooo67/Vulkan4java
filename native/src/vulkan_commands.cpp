@@ -359,6 +359,14 @@ VK4J_VOID(vkGetPhysicalDeviceMemoryProperties2, (JNIEnv* env, jclass, jlong phys
 VK4J_VOID(vkGetPhysicalDeviceQueueFamilyProperties2, (JNIEnv* env, jclass, jlong physical, jlong count, jlong properties), (R(physical) && R(count)), vkGetPhysicalDeviceQueueFamilyProperties2(H(VkPhysicalDevice,physical), P(uint32_t,count), P(VkQueueFamilyProperties2,properties)))
 VK4J_VOID(vkGetPhysicalDeviceFormatProperties2, (JNIEnv* env, jclass, jlong physical, jint format, jlong properties), (R(physical) && R(properties)), vkGetPhysicalDeviceFormatProperties2(H(VkPhysicalDevice,physical), static_cast<VkFormat>(format), P(VkFormatProperties2,properties)))
 
+
+// Vulkan command batch 11: Vulkan 1.1 resource binding and extended queries.
+VK4J_RESULT(vkGetPhysicalDeviceImageFormatProperties2, (JNIEnv* env, jclass, jlong physical, jlong info, jlong properties), (R(physical) && R(info) && R(properties)), vkGetPhysicalDeviceImageFormatProperties2(H(VkPhysicalDevice,physical), P(const VkPhysicalDeviceImageFormatInfo2,info), P(VkImageFormatProperties2,properties)))
+VK4J_VOID(vkGetPhysicalDeviceSparseImageFormatProperties2, (JNIEnv* env, jclass, jlong physical, jlong info, jlong count, jlong properties), (R(physical) && R(info) && R(count)), vkGetPhysicalDeviceSparseImageFormatProperties2(H(VkPhysicalDevice,physical), P(const VkPhysicalDeviceSparseImageFormatInfo2,info), P(uint32_t,count), P(VkSparseImageFormatProperties2,properties)))
+VK4J_VOID(vkGetDeviceQueue2, (JNIEnv* env, jclass, jlong device, jlong info, jlong out), (R(device) && R(info) && R(out)), vkGetDeviceQueue2(H(VkDevice,device), P(const VkDeviceQueueInfo2,info), P(VkQueue,out)))
+VK4J_RESULT(vkBindBufferMemory2, (JNIEnv* env, jclass, jlong device, jint count, jlong infos), (R(device) && N(count) && (count == 0 || R(infos))), vkBindBufferMemory2(H(VkDevice,device), static_cast<uint32_t>(count), P(const VkBindBufferMemoryInfo,infos)))
+VK4J_RESULT(vkBindImageMemory2, (JNIEnv* env, jclass, jlong device, jint count, jlong infos), (R(device) && N(count) && (count == 0 || R(infos))), vkBindImageMemory2(H(VkDevice,device), static_cast<uint32_t>(count), P(const VkBindImageMemoryInfo,infos)))
+
 #undef VK4J_RESULT
 #undef VK4J_VOID
 #undef H
