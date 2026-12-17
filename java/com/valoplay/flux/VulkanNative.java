@@ -165,6 +165,14 @@ public final class VulkanNative {
     public static native void vkGetPhysicalDeviceSparseImageFormatProperties(long physicalDevice, int format, int imageType, int samples, int usage, int tiling, long propertyCount, long properties);
     public static native void vkGetPhysicalDeviceProperties2(long physicalDevice, long properties);
 
+
+    // Vulkan command batch 2: vkCreateEvent, vkDestroyEvent, vkGetEventStatus, vkSetEvent, vkResetEvent.
+    public static native int vkCreateEvent(long device, long createInfo, long allocator, long outEvent);
+    public static native void vkDestroyEvent(long device, long event, long allocator);
+    public static native int vkGetEventStatus(long device, long event);
+    public static native int vkSetEvent(long device, long event);
+    public static native int vkResetEvent(long device, long event);
+
     /** Returns VK_HEADER_VERSION from the NDK Vulkan headers used to build the library. */
     public static native int nativeGetHeaderVersion();
 

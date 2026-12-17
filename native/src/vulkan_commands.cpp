@@ -276,6 +276,14 @@ VK4J_RESULT(vkGetPhysicalDeviceImageFormatProperties, (JNIEnv* env, jclass, jlon
 VK4J_VOID(vkGetPhysicalDeviceSparseImageFormatProperties, (JNIEnv* env, jclass, jlong physical, jint format, jint type, jint samples, jint usage, jint tiling, jlong count, jlong properties), (R(physical) && R(count)), vkGetPhysicalDeviceSparseImageFormatProperties(H(VkPhysicalDevice,physical), static_cast<VkFormat>(format), static_cast<VkImageType>(type), static_cast<VkSampleCountFlagBits>(samples), static_cast<VkImageUsageFlags>(usage), static_cast<VkImageTiling>(tiling), P(uint32_t,count), P(VkSparseImageFormatProperties,properties)))
 VK4J_VOID(vkGetPhysicalDeviceProperties2, (JNIEnv* env, jclass, jlong physical, jlong properties), (R(physical) && R(properties)), vkGetPhysicalDeviceProperties2(H(VkPhysicalDevice,physical), P(VkPhysicalDeviceProperties2,properties)))
 
+
+// Vulkan command batch 2.
+VK4J_RESULT(vkCreateEvent, (JNIEnv* env, jclass, jlong device, jlong info, jlong allocator, jlong out), (R(device) && R(info) && R(out)), vkCreateEvent(H(VkDevice,device), P(const VkEventCreateInfo,info), P(const VkAllocationCallbacks,allocator), P(VkEvent,out)))
+VK4J_VOID(vkDestroyEvent, (JNIEnv* env, jclass, jlong device, jlong event, jlong allocator), (R(device) && R(event)), vkDestroyEvent(H(VkDevice,device), H(VkEvent,event), P(const VkAllocationCallbacks,allocator)))
+VK4J_RESULT(vkGetEventStatus, (JNIEnv* env, jclass, jlong device, jlong event), (R(device) && R(event)), vkGetEventStatus(H(VkDevice,device), H(VkEvent,event)))
+VK4J_RESULT(vkSetEvent, (JNIEnv* env, jclass, jlong device, jlong event), (R(device) && R(event)), vkSetEvent(H(VkDevice,device), H(VkEvent,event)))
+VK4J_RESULT(vkResetEvent, (JNIEnv* env, jclass, jlong device, jlong event), (R(device) && R(event)), vkResetEvent(H(VkDevice,device), H(VkEvent,event)))
+
 #undef VK4J_RESULT
 #undef VK4J_VOID
 #undef H
