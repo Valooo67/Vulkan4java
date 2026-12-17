@@ -308,6 +308,14 @@ VK4J_RESULT(vkGetPhysicalDeviceSurfaceCapabilitiesKHR, (JNIEnv* env, jclass, jlo
 VK4J_RESULT(vkGetPhysicalDeviceSurfaceFormatsKHR, (JNIEnv* env, jclass, jlong physical, jlong surface, jlong count, jlong formats), (R(physical) && R(surface) && R(count)), vkGetPhysicalDeviceSurfaceFormatsKHR(H(VkPhysicalDevice,physical), H(VkSurfaceKHR,surface), P(uint32_t,count), P(VkSurfaceFormatKHR,formats)))
 VK4J_RESULT(vkGetPhysicalDeviceSurfacePresentModesKHR, (JNIEnv* env, jclass, jlong physical, jlong surface, jlong count, jlong modes), (R(physical) && R(surface) && R(count)), vkGetPhysicalDeviceSurfacePresentModesKHR(H(VkPhysicalDevice,physical), H(VkSurfaceKHR,surface), P(uint32_t,count), P(VkPresentModeKHR,modes)))
 
+
+// Vulkan command batch 6: image clear and transfer operations.
+VK4J_VOID(vkCmdClearColorImage, (JNIEnv* env, jclass, jlong cb, jlong image, jint layout, jlong color, jint count, jlong ranges), (R(cb) && R(image) && R(color) && N(count) && (count == 0 || R(ranges))), vkCmdClearColorImage(H(VkCommandBuffer,cb), H(VkImage,image), static_cast<VkImageLayout>(layout), P(const VkClearColorValue,color), static_cast<uint32_t>(count), P(const VkImageSubresourceRange,ranges)))
+VK4J_VOID(vkCmdClearDepthStencilImage, (JNIEnv* env, jclass, jlong cb, jlong image, jint layout, jlong value, jint count, jlong ranges), (R(cb) && R(image) && R(value) && N(count) && (count == 0 || R(ranges))), vkCmdClearDepthStencilImage(H(VkCommandBuffer,cb), H(VkImage,image), static_cast<VkImageLayout>(layout), P(const VkClearDepthStencilValue,value), static_cast<uint32_t>(count), P(const VkImageSubresourceRange,ranges)))
+VK4J_VOID(vkCmdBlitImage, (JNIEnv* env, jclass, jlong cb, jlong src, jint srcLayout, jlong dst, jint dstLayout, jint count, jlong regions, jint filter), (R(cb) && R(src) && R(dst) && N(count) && (count == 0 || R(regions))), vkCmdBlitImage(H(VkCommandBuffer,cb), H(VkImage,src), static_cast<VkImageLayout>(srcLayout), H(VkImage,dst), static_cast<VkImageLayout>(dstLayout), static_cast<uint32_t>(count), P(const VkImageBlit,regions), static_cast<VkFilter>(filter)))
+VK4J_VOID(vkCmdResolveImage, (JNIEnv* env, jclass, jlong cb, jlong src, jint srcLayout, jlong dst, jint dstLayout, jint count, jlong regions), (R(cb) && R(src) && R(dst) && N(count) && (count == 0 || R(regions))), vkCmdResolveImage(H(VkCommandBuffer,cb), H(VkImage,src), static_cast<VkImageLayout>(srcLayout), H(VkImage,dst), static_cast<VkImageLayout>(dstLayout), static_cast<uint32_t>(count), P(const VkImageResolve,regions)))
+VK4J_VOID(vkCmdFillBuffer, (JNIEnv* env, jclass, jlong cb, jlong buffer, jlong offset, jlong size, jint data), (R(cb) && R(buffer) && Q(offset) && Q(size)), vkCmdFillBuffer(H(VkCommandBuffer,cb), H(VkBuffer,buffer), static_cast<VkDeviceSize>(offset), static_cast<VkDeviceSize>(size), static_cast<uint32_t>(data)))
+
 #undef VK4J_RESULT
 #undef VK4J_VOID
 #undef H

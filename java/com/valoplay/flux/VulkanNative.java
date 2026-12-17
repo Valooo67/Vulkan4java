@@ -197,6 +197,14 @@ public final class VulkanNative {
     public static native int vkGetPhysicalDeviceSurfaceFormatsKHR(long physicalDevice, long surface, long formatCount, long formats);
     public static native int vkGetPhysicalDeviceSurfacePresentModesKHR(long physicalDevice, long surface, long presentModeCount, long presentModes);
 
+
+    // Vulkan command batch 6: image clear and transfer operations.
+    public static native void vkCmdClearColorImage(long commandBuffer, long image, int imageLayout, long color, int rangeCount, long ranges);
+    public static native void vkCmdClearDepthStencilImage(long commandBuffer, long image, int imageLayout, long depthStencil, int rangeCount, long ranges);
+    public static native void vkCmdBlitImage(long commandBuffer, long srcImage, int srcLayout, long dstImage, int dstLayout, int regionCount, long regions, int filter);
+    public static native void vkCmdResolveImage(long commandBuffer, long srcImage, int srcLayout, long dstImage, int dstLayout, int regionCount, long regions);
+    public static native void vkCmdFillBuffer(long commandBuffer, long dstBuffer, long dstOffset, long size, int data);
+
     /** Returns VK_HEADER_VERSION from the NDK Vulkan headers used to build the library. */
     public static native int nativeGetHeaderVersion();
 
