@@ -1,3 +1,6 @@
+cmake_minimum_required(VERSION 3.22)
+project(Vulkan4java LANGUAGES C CXX)
+
 add_library(Vulkan4java SHARED
     src/vulkan_bridge.cpp
     src/vulkan_commands.cpp
