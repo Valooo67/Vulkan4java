@@ -157,6 +157,14 @@ public final class VulkanNative {
     public static native void vkCmdWriteTimestamp(long commandBuffer, int pipelineStage, long queryPool, int query);
     public static native void vkCmdCopyQueryPoolResults(long commandBuffer, long queryPool, int firstQuery, int queryCount, long dstBuffer, long dstOffset, long stride, int flags);
 
+
+    // Vulkan command batch 1: vkGetPhysicalDeviceFeatures, vkGetPhysicalDeviceFormatProperties, vkGetPhysicalDeviceImageFormatProperties, vkGetPhysicalDeviceSparseImageFormatProperties, vkGetPhysicalDeviceProperties2.
+    public static native void vkGetPhysicalDeviceFeatures(long physicalDevice, long features);
+    public static native void vkGetPhysicalDeviceFormatProperties(long physicalDevice, int format, long properties);
+    public static native int vkGetPhysicalDeviceImageFormatProperties(long physicalDevice, int format, int imageType, int tiling, int usage, int flags, long properties);
+    public static native void vkGetPhysicalDeviceSparseImageFormatProperties(long physicalDevice, int format, int imageType, int samples, int usage, int tiling, long propertyCount, long properties);
+    public static native void vkGetPhysicalDeviceProperties2(long physicalDevice, long properties);
+
     /** Returns VK_HEADER_VERSION from the NDK Vulkan headers used to build the library. */
     public static native int nativeGetHeaderVersion();
 

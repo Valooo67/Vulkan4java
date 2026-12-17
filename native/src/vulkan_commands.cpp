@@ -268,6 +268,14 @@ VK4J_VOID(vkCmdCopyQueryPoolResults, (JNIEnv* env, jclass, jlong cb, jlong pool,
     (R(cb) && R(pool) && N(first) && N(count) && R(buffer) && Q(offset) && Q(stride)),
     vkCmdCopyQueryPoolResults(H(VkCommandBuffer,cb), H(VkQueryPool,pool), static_cast<uint32_t>(first), static_cast<uint32_t>(count), H(VkBuffer,buffer), static_cast<VkDeviceSize>(offset), static_cast<VkDeviceSize>(stride), static_cast<VkQueryResultFlags>(flags)))
 
+
+// Vulkan command batch 1.
+VK4J_VOID(vkGetPhysicalDeviceFeatures, (JNIEnv* env, jclass, jlong physical, jlong features), (R(physical) && R(features)), vkGetPhysicalDeviceFeatures(H(VkPhysicalDevice,physical), P(VkPhysicalDeviceFeatures,features)))
+VK4J_VOID(vkGetPhysicalDeviceFormatProperties, (JNIEnv* env, jclass, jlong physical, jint format, jlong properties), (R(physical) && R(properties)), vkGetPhysicalDeviceFormatProperties(H(VkPhysicalDevice,physical), static_cast<VkFormat>(format), P(VkFormatProperties,properties)))
+VK4J_RESULT(vkGetPhysicalDeviceImageFormatProperties, (JNIEnv* env, jclass, jlong physical, jint format, jint type, jint tiling, jint usage, jint flags, jlong properties), (R(physical) && R(properties)), vkGetPhysicalDeviceImageFormatProperties(H(VkPhysicalDevice,physical), static_cast<VkFormat>(format), static_cast<VkImageType>(type), static_cast<VkImageTiling>(tiling), static_cast<VkImageUsageFlags>(usage), static_cast<VkImageCreateFlags>(flags), P(VkImageFormatProperties,properties)))
+VK4J_VOID(vkGetPhysicalDeviceSparseImageFormatProperties, (JNIEnv* env, jclass, jlong physical, jint format, jint type, jint samples, jint usage, jint tiling, jlong count, jlong properties), (R(physical) && R(count)), vkGetPhysicalDeviceSparseImageFormatProperties(H(VkPhysicalDevice,physical), static_cast<VkFormat>(format), static_cast<VkImageType>(type), static_cast<VkSampleCountFlagBits>(samples), static_cast<VkImageUsageFlags>(usage), static_cast<VkImageTiling>(tiling), P(uint32_t,count), P(VkSparseImageFormatProperties,properties)))
+VK4J_VOID(vkGetPhysicalDeviceProperties2, (JNIEnv* env, jclass, jlong physical, jlong properties), (R(physical) && R(properties)), vkGetPhysicalDeviceProperties2(H(VkPhysicalDevice,physical), P(VkPhysicalDeviceProperties2,properties)))
+
 #undef VK4J_RESULT
 #undef VK4J_VOID
 #undef H
