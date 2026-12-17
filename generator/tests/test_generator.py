@@ -285,6 +285,15 @@ class RegistryGeneratorSmokeTest(unittest.TestCase):
             self.assertIn(" " + name + "(", java_source)
             self.assertRegex(cpp_source, r"VK4J_VOID\\(" + name + r",")
 
+    def test_batch_thirteen_indirect_count_and_copy2_commands(self):
+        root = SCRIPT.parents[1]
+        java_source = (root / "java/com/valoplay/flux/VulkanNative.java").read_text(encoding="utf-8")
+        cpp_source = (root / "native/src/vulkan_commands.cpp").read_text(encoding="utf-8")
+        for name in ("vkCmdSetDeviceMask", "vkCmdDispatchBase", "vkCmdDrawIndirectCount", "vkCmdDrawIndexedIndirectCount", "vkCmdCopyBuffer2"):
+            self.assertIn(" " + name + "(", java_source)
+            self.assertIn("VK4J_VOID(" + name + ",", cpp_source)
+        self.assertIn("countOffset % 4 == 0", cpp_source)
+
     def test_unknown_require_node_fails_closed(self):
         xml = FIXTURE.replace("<command name=\"vkCreateInstance\"/>",
                               "<mystery name=\"vkCreateInstance\"/>")

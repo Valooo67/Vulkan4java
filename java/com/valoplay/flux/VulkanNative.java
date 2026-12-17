@@ -253,6 +253,14 @@ public final class VulkanNative {
     public static native void vkTrimCommandPool(long device, long commandPool, int flags);
     public static native void vkGetDescriptorSetLayoutSupport(long device, long createInfo, long support);
 
+
+    // Vulkan command batch 13: device masks, indirect-count draws and copy commands.
+    public static native void vkCmdSetDeviceMask(long commandBuffer, int deviceMask);
+    public static native void vkCmdDispatchBase(long commandBuffer, int baseGroupX, int baseGroupY, int baseGroupZ, int groupCountX, int groupCountY, int groupCountZ);
+    public static native void vkCmdDrawIndirectCount(long commandBuffer, long buffer, long offset, long countBuffer, long countBufferOffset, int maxDrawCount, int stride);
+    public static native void vkCmdDrawIndexedIndirectCount(long commandBuffer, long buffer, long offset, long countBuffer, long countBufferOffset, int maxDrawCount, int stride);
+    public static native void vkCmdCopyBuffer2(long commandBuffer, long copyBufferInfo);
+
     /** Returns VK_HEADER_VERSION from the NDK Vulkan headers used to build the library. */
     public static native int nativeGetHeaderVersion();
 
