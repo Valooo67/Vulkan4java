@@ -221,6 +221,14 @@ public final class VulkanNative {
     public static native void vkCmdSetStencilReference(long commandBuffer, int faceMask, int reference);
     public static native void vkCmdDrawIndirect(long commandBuffer, long buffer, long offset, int drawCount, int stride);
 
+
+    // Vulkan command batch 9: indirect dispatch and event synchronization.
+    public static native void vkCmdDispatchIndirect(long commandBuffer, long buffer, long offset);
+    public static native void vkCmdDrawIndexedIndirect(long commandBuffer, long buffer, long offset, int drawCount, int stride);
+    public static native void vkCmdSetEvent(long commandBuffer, long event, int stageMask);
+    public static native void vkCmdResetEvent(long commandBuffer, long event, int stageMask);
+    public static native void vkCmdWaitEvents(long commandBuffer, int eventCount, long events, int srcStageMask, int dstStageMask, int memoryBarrierCount, long memoryBarriers, int bufferBarrierCount, long bufferBarriers, int imageBarrierCount, long imageBarriers);
+
     /** Returns VK_HEADER_VERSION from the NDK Vulkan headers used to build the library. */
     public static native int nativeGetHeaderVersion();
 

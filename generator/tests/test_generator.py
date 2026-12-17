@@ -250,6 +250,17 @@ class RegistryGeneratorSmokeTest(unittest.TestCase):
         self.assertIn("minDepth <= maxDepth", source)
         self.assertIn("std::isfinite(constantFactor)", source)
 
+
+    def test_batch_nine_indirect_and_event_commands_are_declared_and_wrapped(self):
+        root = SCRIPT.parents[1]
+        java_source = (root / "java/com/valoplay/flux/VulkanNative.java").read_text(encoding="utf-8")
+        cpp_source = (root / "native/src/vulkan_commands.cpp").read_text(encoding="utf-8")
+        for name in ("vkCmdDispatchIndirect", "vkCmdDrawIndexedIndirect", "vkCmdSetEvent",
+                     "vkCmdResetEvent", "vkCmdWaitEvents"):
+            self.assertIn(" " + name + "(", java_source)
+            self.assertIn("VK4J_VOID(" + name + ",", cpp_source)
+        self.assertIn("sizeof(VkDrawIndexedIndirectCommand)", cpp_source)
+
     def test_unknown_require_node_fails_closed(self):
         xml = FIXTURE.replace("<command name=\"vkCreateInstance\"/>",
                               "<mystery name=\"vkCreateInstance\"/>")

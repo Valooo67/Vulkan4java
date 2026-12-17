@@ -333,6 +333,24 @@ VK4J_VOID(vkCmdSetStencilWriteMask, (JNIEnv* env, jclass, jlong cb, jint face, j
 VK4J_VOID(vkCmdSetStencilReference, (JNIEnv* env, jclass, jlong cb, jint face, jint reference), (R(cb)), vkCmdSetStencilReference(H(VkCommandBuffer,cb), static_cast<VkStencilFaceFlags>(face), reference))
 VK4J_VOID(vkCmdDrawIndirect, (JNIEnv* env, jclass, jlong cb, jlong buffer, jlong offset, jint count, jint stride), (R(cb) && R(buffer) && Q(offset) && N(count) && N(stride) && offset % 4 == 0 && stride % 4 == 0 && (count <= 1 || stride >= static_cast<jint>(sizeof(VkDrawIndirectCommand)))), vkCmdDrawIndirect(H(VkCommandBuffer,cb), H(VkBuffer,buffer), static_cast<VkDeviceSize>(offset), static_cast<uint32_t>(count), static_cast<uint32_t>(stride)))
 
+
+ // Vulkan command batch 9: indirect dispatch and event synchronization.
+VK4J_VOID(vkCmdDispatchIndirect, (JNIEnv* env, jclass, jlong cb, jlong buffer, jlong offset),
+    (R(cb) && R(buffer) && Q(offset) && offset % 4 == 0),
+    vkCmdDispatchIndirect(H(VkCommandBuffer,cb), H(VkBuffer,buffer), static_cast<VkDeviceSize>(offset)))
+VK4J_VOID(vkCmdDrawIndexedIndirect, (JNIEnv* env, jclass, jlong cb, jlong buffer, jlong offset, jint count, jint stride),
+    (R(cb) && R(buffer) && Q(offset) && N(count) && N(stride) && offset % 4 == 0 && stride % 4 == 0 && (count <= 1 || stride >= static_cast<jint>(sizeof(VkDrawIndexedIndirectCommand)))),
+    vkCmdDrawIndexedIndirect(H(VkCommandBuffer,cb), H(VkBuffer,buffer), static_cast<VkDeviceSize>(offset), static_cast<uint32_t>(count), static_cast<uint32_t>(stride)))
+VK4J_VOID(vkCmdSetEvent, (JNIEnv* env, jclass, jlong cb, jlong event, jint stage),
+    (R(cb) && R(event)),
+    vkCmdSetEvent(H(VkCommandBuffer,cb), H(VkEvent,event), static_cast<VkPipelineStageFlags>(stage)))
+VK4J_VOID(vkCmdResetEvent, (JNIEnv* env, jclass, jlong cb, jlong event, jint stage),
+    (R(cb) && R(event)),
+    vkCmdResetEvent(H(VkCommandBuffer,cb), H(VkEvent,event), static_cast<VkPipelineStageFlags>(stage)))
+VK4J_VOID(vkCmdWaitEvents, (JNIEnv* env, jclass, jlong cb, jint ec, jlong events, jint src, jint dst, jint mc, jlong mb, jint bc, jlong bb, jint ic, jlong ib),
+    (R(cb) && N(ec) && (ec == 0 || R(events)) && N(mc) && (mc == 0 || R(mb)) && N(bc) && (bc == 0 || R(bb)) && N(ic) && (ic == 0 || R(ib))),
+    vkCmdWaitEvents(H(VkCommandBuffer,cb), static_cast<uint32_t>(ec), P(const VkEvent,events), static_cast<VkPipelineStageFlags>(src), static_cast<VkPipelineStageFlags>(dst), static_cast<uint32_t>(mc), P(const VkMemoryBarrier,mb), static_cast<uint32_t>(bc), P(const VkBufferMemoryBarrier,bb), static_cast<uint32_t>(ic), P(const VkImageMemoryBarrier,ib)))
+
 #undef VK4J_RESULT
 #undef VK4J_VOID
 #undef H
