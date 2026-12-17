@@ -81,7 +81,7 @@ def parse_registry(path: pathlib.Path) -> dict:
                 # Some type declarations are intentionally unnamed category wrappers.
                 if node.get("category") in {"include", "define"}:
                     continue
-                raise RegistryError("unnamed <type> declaration")
+                raise RegistryError("unnamed <type> declaration: category=" + repr(node.get("category")) + ", attributes=" + repr(dict(node.attrib)) + ", xml=" + ET.tostring(node, encoding="unicode")[:500])
             result["types"].append({
                 "name": name,
                 "category": node.get("category", ""),
