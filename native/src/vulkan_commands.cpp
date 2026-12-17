@@ -352,6 +352,14 @@ VK4J_VOID(vkCmdWaitEvents, (JNIEnv* env, jclass, jlong cb, jint ec, jlong events
     vkCmdWaitEvents(H(VkCommandBuffer,cb), static_cast<uint32_t>(ec), P(const VkEvent,events), static_cast<VkPipelineStageFlags>(src), static_cast<VkPipelineStageFlags>(dst), static_cast<uint32_t>(mc), P(const VkMemoryBarrier,mb), static_cast<uint32_t>(bc), P(const VkBufferMemoryBarrier,bb), static_cast<uint32_t>(ic), P(const VkImageMemoryBarrier,ib)))
 
 
+
+// Vulkan command batch 14: layer enumeration and secondary command buffers.
+VK4J_RESULT(vkEnumerateInstanceLayerProperties, (JNIEnv* env, jclass, jlong count, jlong properties), (R(count)), vkEnumerateInstanceLayerProperties(P(uint32_t,count), P(VkLayerProperties,properties)))
+VK4J_RESULT(vkEnumerateDeviceLayerProperties, (JNIEnv* env, jclass, jlong physical, jlong count, jlong properties), (R(physical) && R(count)), vkEnumerateDeviceLayerProperties(H(VkPhysicalDevice,physical), P(uint32_t,count), P(VkLayerProperties,properties)))
+VK4J_RESULT(vkEnumerateDeviceExtensionProperties, (JNIEnv* env, jclass, jlong physical, jlong layerName, jlong count, jlong properties), (R(physical) && R(count)), vkEnumerateDeviceExtensionProperties(H(VkPhysicalDevice,physical), P(const char,layerName), P(uint32_t,count), P(VkExtensionProperties,properties)))
+VK4J_VOID(vkGetRenderAreaGranularity, (JNIEnv* env, jclass, jlong device, jlong renderPass, jlong granularity), (R(device) && R(renderPass) && R(granularity)), vkGetRenderAreaGranularity(H(VkDevice,device), H(VkRenderPass,renderPass), P(VkExtent2D,granularity)))
+VK4J_VOID(vkCmdExecuteCommands, (JNIEnv* env, jclass, jlong cb, jint count, jlong buffers), (R(cb) && N(count) && count > 0 && R(buffers)), vkCmdExecuteCommands(H(VkCommandBuffer,cb), static_cast<uint32_t>(count), P(const VkCommandBuffer,buffers)))
+
 #undef VK4J_RESULT
 #undef VK4J_VOID
 #undef H

@@ -230,6 +230,14 @@ public final class VulkanNative {
     public static native void vkCmdWaitEvents(long commandBuffer, int eventCount, long events, int srcStageMask, int dstStageMask, int memoryBarrierCount, long memoryBarriers, int bufferBarrierCount, long bufferBarriers, int imageBarrierCount, long imageBarriers);
 
 
+
+    // Vulkan command batch 14: layer enumeration and secondary command buffers.
+    public static native int vkEnumerateInstanceLayerProperties(long propertyCount, long properties);
+    public static native int vkEnumerateDeviceLayerProperties(long physicalDevice, long propertyCount, long properties);
+    public static native int vkEnumerateDeviceExtensionProperties(long physicalDevice, long layerName, long propertyCount, long properties);
+    public static native void vkGetRenderAreaGranularity(long device, long renderPass, long granularity);
+    public static native void vkCmdExecuteCommands(long commandBuffer, int commandBufferCount, long commandBuffers);
+
     /** Returns VK_HEADER_VERSION from the NDK Vulkan headers used to build the library. */
     public static native int nativeGetHeaderVersion();
 
