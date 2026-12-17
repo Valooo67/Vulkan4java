@@ -284,6 +284,14 @@ VK4J_RESULT(vkGetEventStatus, (JNIEnv* env, jclass, jlong device, jlong event), 
 VK4J_RESULT(vkSetEvent, (JNIEnv* env, jclass, jlong device, jlong event), (R(device) && R(event)), vkSetEvent(H(VkDevice,device), H(VkEvent,event)))
 VK4J_RESULT(vkResetEvent, (JNIEnv* env, jclass, jlong device, jlong event), (R(device) && R(event)), vkResetEvent(H(VkDevice,device), H(VkEvent,event)))
 
+
+// Vulkan command batch 3.
+VK4J_RESULT(vkCreateBufferView, (JNIEnv* env, jclass, jlong device, jlong info, jlong allocator, jlong out), (R(device) && R(info) && R(out)), vkCreateBufferView(H(VkDevice,device), P(const VkBufferViewCreateInfo,info), P(const VkAllocationCallbacks,allocator), P(VkBufferView,out)))
+VK4J_VOID(vkDestroyBufferView, (JNIEnv* env, jclass, jlong device, jlong view, jlong allocator), (R(device) && R(view)), vkDestroyBufferView(H(VkDevice,device), H(VkBufferView,view), P(const VkAllocationCallbacks,allocator)))
+VK4J_VOID(vkGetDeviceMemoryCommitment, (JNIEnv* env, jclass, jlong device, jlong memory, jlong committed), (R(device) && R(memory) && R(committed)), vkGetDeviceMemoryCommitment(H(VkDevice,device), H(VkDeviceMemory,memory), P(VkDeviceSize,committed)))
+VK4J_VOID(vkGetImageSparseMemoryRequirements, (JNIEnv* env, jclass, jlong device, jlong image, jlong count, jlong requirements), (R(device) && R(image) && R(count)), vkGetImageSparseMemoryRequirements(H(VkDevice,device), H(VkImage,image), P(uint32_t,count), P(VkSparseImageMemoryRequirements,requirements)))
+VK4J_RESULT(vkQueueBindSparse, (JNIEnv* env, jclass, jlong queue, jint count, jlong infos, jlong fence), (R(queue) && N(count) && (count == 0 || R(infos))), vkQueueBindSparse(H(VkQueue,queue), static_cast<uint32_t>(count), P(const VkBindSparseInfo,infos), H(VkFence,fence)))
+
 #undef VK4J_RESULT
 #undef VK4J_VOID
 #undef H

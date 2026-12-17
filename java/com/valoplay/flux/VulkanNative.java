@@ -173,6 +173,14 @@ public final class VulkanNative {
     public static native int vkSetEvent(long device, long event);
     public static native int vkResetEvent(long device, long event);
 
+
+    // Vulkan command batch 3: vkCreateBufferView, vkDestroyBufferView, vkGetDeviceMemoryCommitment, vkGetImageSparseMemoryRequirements, vkQueueBindSparse.
+    public static native int vkCreateBufferView(long device, long createInfo, long allocator, long outView);
+    public static native void vkDestroyBufferView(long device, long bufferView, long allocator);
+    public static native void vkGetDeviceMemoryCommitment(long device, long memory, long committedMemoryInBytes);
+    public static native void vkGetImageSparseMemoryRequirements(long device, long image, long requirementCount, long requirements);
+    public static native int vkQueueBindSparse(long queue, int bindInfoCount, long bindInfos, long fence);
+
     /** Returns VK_HEADER_VERSION from the NDK Vulkan headers used to build the library. */
     public static native int nativeGetHeaderVersion();
 
