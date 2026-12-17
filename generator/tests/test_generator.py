@@ -88,6 +88,17 @@ class RegistryGeneratorSmokeTest(unittest.TestCase):
         self.assertEqual(entry["kind"], "feature")
         self.assertEqual(entry["name"], "VK_VERSION_1_1")
 
+    def test_comments_inside_require_blocks_are_ignored(self):
+        xml = FIXTURE.replace(
+            '</require>',
+            '<comment>Registry note</comment></require>'
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / "vk.xml"
+            path.write_text(xml, encoding="utf-8")
+            result = MODULE.parse_registry(path)
+        self.assertEqual(len(result["features"][0]["blocks"][0]["entries"]), 3)
+
     def test_unknown_require_node_fails_closed(self):
         xml = FIXTURE.replace("<command name=\"vkCreateInstance\"/>",
                               "<mystery name=\"vkCreateInstance\"/>")
