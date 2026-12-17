@@ -355,5 +355,24 @@ class RegistryGeneratorSmokeTest(unittest.TestCase):
         self.assertEqual(report["generated_command_count"], 2)
         self.assertEqual(report["platform_excluded_commands"][0]["name"], "vkWin32")
 
+    def test_generated_java_and_jni_command_counts_match(self):
+        with tempfile.TemporaryDirectory() as directory:
+            data = {
+                "types": [],
+                "commands": [{
+                    "name": "vkSimple",
+                    "return_type": "VkResult",
+                    "params": [{"name": "instance", "type": "VkInstance", "declaration": "VkInstance", "pointer_depth": 0}],
+                    "protects": [],
+                }],
+            }
+            report = MODULE.emit_command_bindings(data, pathlib.Path(directory))
+            java = (pathlib.Path(directory) / "java/com/valoplay/flux/VkCommands.java").read_text()
+            cpp = (pathlib.Path(directory) / "native/generated/vk_commands_jni.cpp").read_text()
+        self.assertEqual(report["generated_command_count"], 1)
+        self.assertEqual(report["java_native_method_count"], 1)
+        self.assertEqual(report["jni_wrapper_count"], 1)
+        self.assertIn("COMMAND_COUNT = 1", java)
+        self.assertIn("Java_com_valoplay_flux_VkCommands_vkSimple", cpp)
 if __name__ == "__main__":
     unittest.main()
