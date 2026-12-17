@@ -43,10 +43,14 @@ def text_of(node: ET.Element | None) -> str:
 
 
 def declaration_of(node: ET.Element) -> str:
-    """Return a C declarator without XML documentation comments."""
+    """Return the C type declarator, excluding the parameter identifier."""
     parts = [node.text or ""]
     for child in node:
         if child.tag == "comment":
+            break
+        if child.tag == "name":
+            # Array extents follow the <name> node in vk.xml and must remain.
+            parts.append(child.tail or "")
             break
         parts.append(child.text or "")
         parts.append(child.tail or "")
@@ -541,7 +545,7 @@ def emit_command_bindings(data: dict, out_dir: pathlib.Path) -> None:
             is_function_pointer = type_info.get("category") == "funcpointer"
             if is_pointer:
                 # Preserve the complete declarator: VkHandle**, const T*, T* const*, etc.
-                pointer_type = param["declaration"].replace(param["name"], "", 1).strip()
+                pointer_type = param["declaration"].strip()
                 if "[" in pointer_type:
                     pointer_type = pointer_type.split("[", 1)[0].strip() + "*"
                 call_args.append("vk4j_pointer<" + pointer_type + ">(" + arg_name + ")")

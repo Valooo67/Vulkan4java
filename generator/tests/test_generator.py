@@ -161,6 +161,16 @@ class RegistryGeneratorSmokeTest(unittest.TestCase):
             data = MODULE.parse_registry(path)
         self.assertNotIn("vkOnlyScCommand", {c["name"] for c in data["commands"]})
 
+    def test_declaration_parser_preserves_pointer_qualifiers_and_array_extents(self):
+        pointer = MODULE.ET.fromstring(
+            '<param>const <type>VkBuffer</type>* const* <name>pBuffers</name></param>'
+        )
+        array = MODULE.ET.fromstring(
+            '<param><type>char</type> <name>name</name>[64]</param>'
+        )
+        self.assertEqual(MODULE.declaration_of(pointer), "const VkBuffer* const*")
+        self.assertEqual(MODULE.declaration_of(array), "char [64]")
+
     def test_sc_only_parameter_variant_is_removed(self):
         xml = FIXTURE.replace(
             '</param></command>',
