@@ -240,11 +240,21 @@ def parse_registry(path: pathlib.Path) -> dict:
     if tags_node is not None:
         result["tags"] = [dict(node.attrib) for node in tags_node.findall("tag")]
 
-    # Validate aliases and require/remove references. Unknown references are errors.
+    # Validate aliases and require/remove references. Enum declarations may be
+    # introduced by any extension block, so collect those before validating
+    # core and vendor feature references.
+    declared_extension_enums = {
+        item["name"]
+        for section in ("features", "extensions")
+        for owner in result[section]
+        for block in owner["blocks"]
+        for item in block["entries"]
+        if item["kind"] == "enum" and item["name"]
+    }
     known = {
         "type": {x["name"] for x in result["types"]},
         "command": {x["name"] for x in result["commands"]},
-        "enum": {x["name"] for x in result["enums"]},
+        "enum": {x["name"] for x in result["enums"]} | declared_extension_enums,
         "feature": {x["name"] for x in result["features"]},
     }
     for section in ("features", "extensions"):
