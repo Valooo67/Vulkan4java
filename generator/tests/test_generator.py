@@ -277,6 +277,14 @@ class RegistryGeneratorSmokeTest(unittest.TestCase):
             self.assertIn(" " + name + "(", java_source)
             self.assertRegex(cpp_source, r"VK4J_(?:VOID|RESULT)\\(" + name + r",")
 
+    def test_batch_twelve_vulkan_11_memory_requirement_commands(self):
+        root = SCRIPT.parents[1]
+        java_source = (root / "java/com/valoplay/flux/VulkanNative.java").read_text(encoding="utf-8")
+        cpp_source = (root / "native/src/vulkan_commands.cpp").read_text(encoding="utf-8")
+        for name in ("vkGetBufferMemoryRequirements2", "vkGetImageMemoryRequirements2", "vkGetImageSparseMemoryRequirements2", "vkTrimCommandPool", "vkGetDescriptorSetLayoutSupport"):
+            self.assertIn(" " + name + "(", java_source)
+            self.assertRegex(cpp_source, r"VK4J_VOID\\(" + name + r",")
+
     def test_unknown_require_node_fails_closed(self):
         xml = FIXTURE.replace("<command name=\"vkCreateInstance\"/>",
                               "<mystery name=\"vkCreateInstance\"/>")

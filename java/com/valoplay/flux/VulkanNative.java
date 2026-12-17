@@ -245,6 +245,14 @@ public final class VulkanNative {
     public static native int vkBindBufferMemory2(long device, int bindInfoCount, long bindInfos);
     public static native int vkBindImageMemory2(long device, int bindInfoCount, long bindInfos);
 
+
+    // Vulkan command batch 12: Vulkan 1.1 memory requirements and layout support.
+    public static native void vkGetBufferMemoryRequirements2(long device, long info, long requirements);
+    public static native void vkGetImageMemoryRequirements2(long device, long info, long requirements);
+    public static native void vkGetImageSparseMemoryRequirements2(long device, long info, long requirementCount, long requirements);
+    public static native void vkTrimCommandPool(long device, long commandPool, int flags);
+    public static native void vkGetDescriptorSetLayoutSupport(long device, long createInfo, long support);
+
     /** Returns VK_HEADER_VERSION from the NDK Vulkan headers used to build the library. */
     public static native int nativeGetHeaderVersion();
 
