@@ -163,7 +163,7 @@ public final class VulkanNative {
     public static native void vkGetPhysicalDeviceFormatProperties(long physicalDevice, int format, long properties);
     public static native int vkGetPhysicalDeviceImageFormatProperties(long physicalDevice, int format, int imageType, int tiling, int usage, int flags, long properties);
     public static native void vkGetPhysicalDeviceSparseImageFormatProperties(long physicalDevice, int format, int imageType, int samples, int usage, int tiling, long propertyCount, long properties);
-    public static native void vkGetPhysicalDeviceProperties2(long physicalDevice, long properties);
+    public static native int vkGetFenceStatus(long device, long fence);
 
 
     // Vulkan command batch 2: vkCreateEvent, vkDestroyEvent, vkGetEventStatus, vkSetEvent, vkResetEvent.
