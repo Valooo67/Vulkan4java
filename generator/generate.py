@@ -89,10 +89,10 @@ def parse_registry(path: pathlib.Path) -> dict:
     commands_node = root.find("commands")
     if commands_node is not None:
         for node in commands_node.findall("command"):
-            alias = node.get("name") if node.get("alias") else ""
+            alias = node.get("alias", "")
             proto = node.find("proto")
-            if alias:
-                name = alias
+            if node.get("name") and alias:
+                name = node.get("name")
                 return_type = ""
             else:
                 if proto is None:
