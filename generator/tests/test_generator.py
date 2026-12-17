@@ -344,6 +344,18 @@ class RegistryGeneratorSmokeTest(unittest.TestCase):
 
 
 
+    def test_pointer_depth_counts_pointer_arrays(self):
+        command = {
+            "name": "vkPointerArray",
+            "return_type": "VkResult",
+            "params": [{
+                "name": "ppNames",
+                "type": "char",
+                "declaration": "const char* [4]",
+                "pointer_depth": 2,
+            }],
+        }
+        MODULE.validate_binding_inputs([command])
     def test_android_coverage_reports_platform_exclusions(self):
         commands = [
             {"name": "vkCore", "protects": []},
