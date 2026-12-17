@@ -188,12 +188,12 @@ Java_com_valoplay_flux_VulkanNative_vkFreeMemory(JNIEnv*, jclass, jlong device, 
     vkFreeMemory(reinterpret_cast<VkDevice>(static_cast<uintptr_t>(device)), vk4j::handle<VkDeviceMemory>(memory), reinterpret_cast<const VkAllocationCallbacks*>(static_cast<uintptr_t>(allocator)));
 }
 extern "C" JNIEXPORT jint JNICALL
-Java_com_valoplay_flux_VulkanNative_vkBindBufferMemory(JNIEnv*, jclass, jlong device, jlong buffer, jlong memory, jlong memoryOffset) {
+Java_com_valoplay_flux_VulkanNative_vkBindBufferMemory(JNIEnv* env, jclass, jlong device, jlong buffer, jlong memory, jlong memoryOffset) {
     if (!(vk4j::require_non_negative_long(env, memoryOffset, "memoryOffset"))) return VK_ERROR_INITIALIZATION_FAILED;
     return static_cast<jint>(vkBindBufferMemory(reinterpret_cast<VkDevice>(static_cast<uintptr_t>(device)), vk4j::handle<VkBuffer>(buffer), vk4j::handle<VkDeviceMemory>(memory), static_cast<VkDeviceSize>(memoryOffset)));
 }
 extern "C" JNIEXPORT jint JNICALL
-Java_com_valoplay_flux_VulkanNative_vkMapMemory(JNIEnv*, jclass, jlong device, jlong memory, jlong offset, jlong size, jint flags, jlong outData) {
+Java_com_valoplay_flux_VulkanNative_vkMapMemory(JNIEnv* env, jclass, jlong device, jlong memory, jlong offset, jlong size, jint flags, jlong outData) {
     if (!(vk4j::require_non_negative_long(env, offset, "offset") && vk4j::require_non_negative_long(env, size, "size"))) return VK_ERROR_INITIALIZATION_FAILED;
     return static_cast<jint>(vkMapMemory(reinterpret_cast<VkDevice>(static_cast<uintptr_t>(device)), vk4j::handle<VkDeviceMemory>(memory), static_cast<VkDeviceSize>(offset), static_cast<VkDeviceSize>(size), static_cast<VkMemoryMapFlags>(flags), reinterpret_cast<void**>(static_cast<uintptr_t>(outData))));
 }
