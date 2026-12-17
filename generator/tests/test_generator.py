@@ -215,7 +215,7 @@ class RegistryGeneratorSmokeTest(unittest.TestCase):
         bridge_source = (root / "native/src/vulkan_bridge.cpp").read_text(encoding="utf-8")
         declarations = set(re.findall(r"public static native \w+ (vk\w+)\(", java_source))
         macro_wrappers = set(re.findall(r"VK4J_(?:RESULT|VOID)\((vk\w+),", command_source))
-        direct_wrappers = set(re.findall(r"Java_com_valoplay_flux_VulkanNative_(vk\w+)\s*\(", bridge_source))
+        direct_wrappers = set(re.findall(r"Java_com_valoplay_flux_VulkanNative_(vk\w+)\s*\(", bridge_source + command_source))
         self.assertEqual(declarations, macro_wrappers | direct_wrappers)
 
     def test_native_fence_wait_rejects_negative_timeout_and_zero_fences(self):
