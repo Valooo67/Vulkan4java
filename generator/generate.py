@@ -53,11 +53,17 @@ def parse_registry(path: pathlib.Path) -> dict:
         raise RegistryError(f"expected <registry>, got <{root.tag}>")
 
     unknown_top = sorted({child.tag for child in root} - KNOWN_TOP_LEVEL)
-    if unknown_top:
-        raise RegistryError("unknown top-level registry elements: " + ", ".join(unknown_top))
 
     result = {
         "registry_file": path.name,
+        "unparsed_sections": [
+            {
+                "tag": child.tag,
+                "attributes": dict(child.attrib),
+                "xml": ET.tostring(child, encoding="unicode"),
+            }
+            for child in root if child.tag not in KNOWN_TOP_LEVEL
+        ],
         "types": [],
         "commands": [],
         "enums": [],
