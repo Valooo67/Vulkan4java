@@ -11,7 +11,7 @@ set(VK4J_GENERATED_COMMANDS ${CMAKE_CURRENT_SOURCE_DIR}/generated/vk_commands_jn
 if(EXISTS ${VK4J_GENERATED_COMMANDS})
     target_sources(Vulkan4java PRIVATE ${VK4J_GENERATED_COMMANDS})
 else()
-    message(WARNING "Vulkan command JNI bindings are not generated yet. Run generator/generate.py with --out-dir at the repository root.")
+    message(FATAL_ERROR "Vulkan command JNI bindings are missing. Generate native/generated/vk_commands_jni.cpp before configuring Vulkan4java.")
 endif()
 
 target_compile_features(Vulkan4java PRIVATE cxx_std_17)
