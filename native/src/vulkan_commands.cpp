@@ -459,6 +459,39 @@ extern "C" JNIEXPORT jlong JNICALL Java_com_valoplay_flux_VulkanNative_vkGetBuff
     return static_cast<jlong>(fn(H(VkDevice,device), P(const VkBufferDeviceAddressInfo,info)));
 }
 
+
+// Vulkan command batch 18: Vulkan 1.3 synchronization2 and dynamic rendering.
+extern "C" JNIEXPORT void JNICALL Java_com_valoplay_flux_VulkanNative_vkCmdPipelineBarrier2(JNIEnv* env, jclass, jlong functionAddress, jlong cb, jlong info) {
+    if (!(R(functionAddress) && R(cb) && R(info))) return ;
+    auto fn = reinterpret_cast<PFN_vkCmdPipelineBarrier2>(static_cast<uintptr_t>(functionAddress));
+    if (fn == nullptr) { jclass errorClass = env->FindClass("java/lang/IllegalStateException"); if (errorClass != nullptr) env->ThrowNew(errorClass, "Vulkan function pointer is null"); return ; }
+    fn(H(VkCommandBuffer,cb), P(const VkDependencyInfo,info));
+}
+extern "C" JNIEXPORT jint JNICALL Java_com_valoplay_flux_VulkanNative_vkQueueSubmit2(JNIEnv* env, jclass, jlong functionAddress, jlong queue, jint count, jlong submits, jlong fence) {
+    if (!(R(functionAddress) && R(queue) && N(count) && (count == 0 || R(submits)))) return VK_ERROR_INITIALIZATION_FAILED;
+    auto fn = reinterpret_cast<PFN_vkQueueSubmit2>(static_cast<uintptr_t>(functionAddress));
+    if (fn == nullptr) { jclass errorClass = env->FindClass("java/lang/IllegalStateException"); if (errorClass != nullptr) env->ThrowNew(errorClass, "Vulkan function pointer is null"); return VK_ERROR_INITIALIZATION_FAILED; }
+    return static_cast<jint>(fn(H(VkQueue,queue), static_cast<uint32_t>(count), P(const VkSubmitInfo2,submits), H(VkFence,fence)));
+}
+extern "C" JNIEXPORT void JNICALL Java_com_valoplay_flux_VulkanNative_vkCmdBeginRendering(JNIEnv* env, jclass, jlong functionAddress, jlong cb, jlong info) {
+    if (!(R(functionAddress) && R(cb) && R(info))) return ;
+    auto fn = reinterpret_cast<PFN_vkCmdBeginRendering>(static_cast<uintptr_t>(functionAddress));
+    if (fn == nullptr) { jclass errorClass = env->FindClass("java/lang/IllegalStateException"); if (errorClass != nullptr) env->ThrowNew(errorClass, "Vulkan function pointer is null"); return ; }
+    fn(H(VkCommandBuffer,cb), P(const VkRenderingInfo,info));
+}
+extern "C" JNIEXPORT void JNICALL Java_com_valoplay_flux_VulkanNative_vkCmdEndRendering(JNIEnv* env, jclass, jlong functionAddress, jlong cb) {
+    if (!(R(functionAddress) && R(cb))) return ;
+    auto fn = reinterpret_cast<PFN_vkCmdEndRendering>(static_cast<uintptr_t>(functionAddress));
+    if (fn == nullptr) { jclass errorClass = env->FindClass("java/lang/IllegalStateException"); if (errorClass != nullptr) env->ThrowNew(errorClass, "Vulkan function pointer is null"); return ; }
+    fn(H(VkCommandBuffer,cb));
+}
+extern "C" JNIEXPORT void JNICALL Java_com_valoplay_flux_VulkanNative_vkGetDeviceBufferMemoryRequirements(JNIEnv* env, jclass, jlong functionAddress, jlong device, jlong info, jlong requirements) {
+    if (!(R(functionAddress) && R(device) && R(info) && R(requirements))) return ;
+    auto fn = reinterpret_cast<PFN_vkGetDeviceBufferMemoryRequirements>(static_cast<uintptr_t>(functionAddress));
+    if (fn == nullptr) { jclass errorClass = env->FindClass("java/lang/IllegalStateException"); if (errorClass != nullptr) env->ThrowNew(errorClass, "Vulkan function pointer is null"); return ; }
+    fn(H(VkDevice,device), P(const VkDeviceBufferMemoryRequirements,info), P(VkMemoryRequirements2,requirements));
+}
+
 #undef VK4J_RESULT
 #undef VK4J_VOID
 #undef H

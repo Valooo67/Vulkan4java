@@ -262,6 +262,14 @@ public final class VulkanNative {
     public static native long vkGetBufferDeviceAddress(long functionAddress, long device, long info);
     public static native long vkGetBufferOpaqueCaptureAddress(long functionAddress, long device, long info);
 
+
+    // Vulkan command batch 18: Vulkan 1.3 synchronization2 and dynamic rendering.
+    public static native void vkCmdPipelineBarrier2(long functionAddress, long commandBuffer, long dependencyInfo);
+    public static native int vkQueueSubmit2(long functionAddress, long queue, int submitCount, long submits, long fence);
+    public static native void vkCmdBeginRendering(long functionAddress, long commandBuffer, long renderingInfo);
+    public static native void vkCmdEndRendering(long functionAddress, long commandBuffer);
+    public static native void vkGetDeviceBufferMemoryRequirements(long functionAddress, long device, long info, long requirements);
+
     /** Returns VK_HEADER_VERSION from the NDK Vulkan headers used to build the library. */
     public static native int nativeGetHeaderVersion();
 
