@@ -16,6 +16,12 @@ template <typename T>
 inline T* address(jlong value) {
     return reinterpret_cast<T*>(static_cast<uintptr_t>(value));
 }
+inline bool require_non_negative(JNIEnv* env, jint value, const char* parameter) {
+    if (value >= 0) return true;
+    jclass exceptionClass = env->FindClass("java/lang/IllegalArgumentException");
+    if (exceptionClass != nullptr) env->ThrowNew(exceptionClass, parameter);
+    return false;
+}
 inline bool require(JNIEnv* env, jlong value, const char* parameter) {
     if (value != 0) return true;
     jclass exceptionClass = env->FindClass("java/lang/IllegalArgumentException");
