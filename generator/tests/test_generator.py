@@ -110,6 +110,9 @@ class RegistryGeneratorSmokeTest(unittest.TestCase):
             '</types>',
             '<type category="handle"><type>VK_DEFINE_NON_DISPATCHABLE_HANDLE</type>(<name>VkBuffer</name>)</type>'
             '<type category="funcpointer"><proto><type>void</type> <name>PFN_vkVoidFunction</name></proto></type></types>'
+        ).replace(
+            '</require>',
+            '<command name="vkGetTestFunction"/><command name="vkGetTestBuffer"/></require>'
         )
         with tempfile.TemporaryDirectory() as directory:
             path = pathlib.Path(directory) / "vk.xml"
@@ -148,8 +151,8 @@ class RegistryGeneratorSmokeTest(unittest.TestCase):
             '<command><proto><type>VkResult</type> <name>vkOnlyScCommand</name></proto>'
             '<param><type>VkInstance</type> <name>instance</name></param></command></commands>'
         ).replace(
-            '</extensions>',
-            '<extension name="VK_SC_only" supported="vulkansc"><require>'
+            '<extensions/>',
+            '<extensions><extension name="VK_SC_only" supported="vulkansc"><require>'
             '<command name="vkOnlyScCommand"/></require></extension></extensions>'
         )
         with tempfile.TemporaryDirectory() as directory:
@@ -175,8 +178,8 @@ class RegistryGeneratorSmokeTest(unittest.TestCase):
             '<command><proto><type>VkResult</type> <name>vkCreateAndroidTestSurface</name></proto>'
             '<param><type>VkInstance</type> <name>instance</name></param></command></commands>'
         ).replace(
-            '</extensions>',
-            '<extension name="VK_ANDROID_test" supported="vulkan" platform="android">'
+            '<extensions/>',
+            '<extensions><extension name="VK_ANDROID_test" supported="vulkan" platform="android">'
             '<require><command name="vkCreateAndroidTestSurface"/></require>'
             '</extension></extensions>'
         ).replace(
