@@ -492,6 +492,39 @@ extern "C" JNIEXPORT void JNICALL Java_com_valoplay_flux_VulkanNative_vkGetDevic
     fn(H(VkDevice,device), P(const VkDeviceBufferMemoryRequirements,info), P(VkMemoryRequirements2,requirements));
 }
 
+
+// Vulkan command batch 19: KHR ray-tracing acceleration structures.
+extern "C" JNIEXPORT jint JNICALL Java_com_valoplay_flux_VulkanNative_vkCreateAccelerationStructureKHR(JNIEnv* env, jclass, jlong functionAddress, jlong device, jlong info, jlong allocator, jlong out) {
+    if (!(R(functionAddress) && R(device) && R(info) && R(out))) return VK_ERROR_INITIALIZATION_FAILED;
+    auto fn = reinterpret_cast<PFN_vkCreateAccelerationStructureKHR>(static_cast<uintptr_t>(functionAddress));
+    if (fn == nullptr) { jclass errorClass = env->FindClass("java/lang/IllegalStateException"); if (errorClass != nullptr) env->ThrowNew(errorClass, "Vulkan function pointer is null"); return VK_ERROR_INITIALIZATION_FAILED; }
+    return static_cast<jint>(fn(H(VkDevice,device), P(const VkAccelerationStructureCreateInfoKHR,info), P(const VkAllocationCallbacks,allocator), P(VkAccelerationStructureKHR,out)));
+}
+extern "C" JNIEXPORT void JNICALL Java_com_valoplay_flux_VulkanNative_vkDestroyAccelerationStructureKHR(JNIEnv* env, jclass, jlong functionAddress, jlong device, jlong structure, jlong allocator) {
+    if (!(R(functionAddress) && R(device) && R(structure))) return  ;
+    auto fn = reinterpret_cast<PFN_vkDestroyAccelerationStructureKHR>(static_cast<uintptr_t>(functionAddress));
+    if (fn == nullptr) { jclass errorClass = env->FindClass("java/lang/IllegalStateException"); if (errorClass != nullptr) env->ThrowNew(errorClass, "Vulkan function pointer is null"); return  ; }
+    fn(H(VkDevice,device), H(VkAccelerationStructureKHR,structure), P(const VkAllocationCallbacks,allocator));
+}
+extern "C" JNIEXPORT void JNICALL Java_com_valoplay_flux_VulkanNative_vkGetAccelerationStructureBuildSizesKHR(JNIEnv* env, jclass, jlong functionAddress, jlong device, jint buildType, jlong info, jlong counts, jlong sizes) {
+    if (!(R(functionAddress) && R(device) && R(info) && R(counts) && R(sizes))) return  ;
+    auto fn = reinterpret_cast<PFN_vkGetAccelerationStructureBuildSizesKHR>(static_cast<uintptr_t>(functionAddress));
+    if (fn == nullptr) { jclass errorClass = env->FindClass("java/lang/IllegalStateException"); if (errorClass != nullptr) env->ThrowNew(errorClass, "Vulkan function pointer is null"); return  ; }
+    fn(H(VkDevice,device), static_cast<VkAccelerationStructureBuildTypeKHR>(buildType), P(const VkAccelerationStructureBuildGeometryInfoKHR,info), P(const uint32_t,counts), P(VkAccelerationStructureBuildSizesInfoKHR,sizes));
+}
+extern "C" JNIEXPORT void JNICALL Java_com_valoplay_flux_VulkanNative_vkCmdBuildAccelerationStructuresKHR(JNIEnv* env, jclass, jlong functionAddress, jlong cb, jint count, jlong infos, jlong ranges) {
+    if (!(R(functionAddress) && R(cb) && N(count) && (count == 0 || (R(infos) && R(ranges))))) return  ;
+    auto fn = reinterpret_cast<PFN_vkCmdBuildAccelerationStructuresKHR>(static_cast<uintptr_t>(functionAddress));
+    if (fn == nullptr) { jclass errorClass = env->FindClass("java/lang/IllegalStateException"); if (errorClass != nullptr) env->ThrowNew(errorClass, "Vulkan function pointer is null"); return  ; }
+    fn(H(VkCommandBuffer,cb), static_cast<uint32_t>(count), P(const VkAccelerationStructureBuildGeometryInfoKHR,infos), P(const VkAccelerationStructureBuildRangeInfoKHR* const,ranges));
+}
+extern "C" JNIEXPORT jlong JNICALL Java_com_valoplay_flux_VulkanNative_vkGetAccelerationStructureDeviceAddressKHR(JNIEnv* env, jclass, jlong functionAddress, jlong device, jlong info) {
+    if (!(R(functionAddress) && R(device) && R(info))) return 0;
+    auto fn = reinterpret_cast<PFN_vkGetAccelerationStructureDeviceAddressKHR>(static_cast<uintptr_t>(functionAddress));
+    if (fn == nullptr) { jclass errorClass = env->FindClass("java/lang/IllegalStateException"); if (errorClass != nullptr) env->ThrowNew(errorClass, "Vulkan function pointer is null"); return 0; }
+    return static_cast<jlong>(fn(H(VkDevice,device), P(const VkAccelerationStructureDeviceAddressInfoKHR,info)));
+}
+
 #undef VK4J_RESULT
 #undef VK4J_VOID
 #undef H

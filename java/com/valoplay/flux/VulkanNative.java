@@ -270,6 +270,14 @@ public final class VulkanNative {
     public static native void vkCmdEndRendering(long functionAddress, long commandBuffer);
     public static native void vkGetDeviceBufferMemoryRequirements(long functionAddress, long device, long info, long requirements);
 
+
+    // Vulkan command batch 19: KHR ray-tracing acceleration structures.
+    public static native int vkCreateAccelerationStructureKHR(long functionAddress, long device, long createInfo, long allocator, long outAccelerationStructure);
+    public static native void vkDestroyAccelerationStructureKHR(long functionAddress, long device, long accelerationStructure, long allocator);
+    public static native void vkGetAccelerationStructureBuildSizesKHR(long functionAddress, long device, int buildType, long buildInfo, long maxPrimitiveCounts, long sizeInfo);
+    public static native void vkCmdBuildAccelerationStructuresKHR(long functionAddress, long commandBuffer, int infoCount, long infos, long buildRangeInfos);
+    public static native long vkGetAccelerationStructureDeviceAddressKHR(long functionAddress, long device, long addressInfo);
+
     /** Returns VK_HEADER_VERSION from the NDK Vulkan headers used to build the library. */
     public static native int nativeGetHeaderVersion();
 
