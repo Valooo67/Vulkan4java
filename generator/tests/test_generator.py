@@ -218,6 +218,16 @@ class RegistryGeneratorSmokeTest(unittest.TestCase):
         direct_wrappers = set(re.findall(r"Java_com_valoplay_flux_VulkanNative_(vk\w+)\s*\(", bridge_source))
         self.assertEqual(declarations, macro_wrappers | direct_wrappers)
 
+    def test_native_fence_wait_rejects_negative_timeout_and_zero_fences(self):
+        root = SCRIPT.parents[1]
+        source = (root / "native/src/vulkan_commands.cpp").read_text(encoding="utf-8")
+        self.assertIn("N(count) && count > 0 && R(fences) && Q(timeout)", source)
+
+    def test_native_query_results_allow_null_data_only_for_zero_size(self):
+        root = SCRIPT.parents[1]
+        source = (root / "native/src/vulkan_commands.cpp").read_text(encoding="utf-8")
+        self.assertIn("Q(dataSize) && Q(stride) && (dataSize == 0 || R(data))", source)
+
     def test_native_query_methods_validate_unsigned_offsets(self):
         root = SCRIPT.parents[1]
         source = (root / "native/src/vulkan_commands.cpp").read_text(encoding="utf-8")
