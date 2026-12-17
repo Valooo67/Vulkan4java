@@ -71,6 +71,19 @@ class RegistryGeneratorSmokeTest(unittest.TestCase):
         self.assertEqual(result["features"][0]["blocks"][-1]["kind"], "deprecate")
         self.assertEqual(result["features"][0]["blocks"][-1]["entries"][0]["name"], "vkCreateInstance")
 
+    def test_nested_feature_require_entry_is_preserved(self):
+        xml = FIXTURE.replace(
+            '</require>',
+            '</require><require><feature name="VK_VERSION_1_1"/></require>'
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / "vk.xml"
+            path.write_text(xml, encoding="utf-8")
+            result = MODULE.parse_registry(path)
+        entry = result["features"][0]["blocks"][-1]["entries"][0]
+        self.assertEqual(entry["kind"], "feature")
+        self.assertEqual(entry["name"], "VK_VERSION_1_1")
+
     def test_unknown_require_node_fails_closed(self):
         xml = FIXTURE.replace("<command name=\"vkCreateInstance\"/>",
                               "<mystery name=\"vkCreateInstance\"/>")
