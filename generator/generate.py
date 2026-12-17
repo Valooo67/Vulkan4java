@@ -241,6 +241,7 @@ def parse_registry(path: pathlib.Path) -> dict:
         "type": {x["name"] for x in result["types"]},
         "command": {x["name"] for x in result["commands"]},
         "enum": {x["name"] for x in result["enums"]},
+        "feature": {x["name"] for x in result["features"]},
     }
     for section in ("features", "extensions"):
         for owner in result[section]:
