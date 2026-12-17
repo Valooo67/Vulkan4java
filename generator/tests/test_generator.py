@@ -238,7 +238,8 @@ class RegistryGeneratorSmokeTest(unittest.TestCase):
     def test_command_buffer_transfer_and_indirect_alignment_validation(self):
         root = SCRIPT.parents[1]
         source = (root / "native/src/vulkan_commands.cpp").read_text(encoding="utf-8")
-        self.assertIn("offset % 4 == 0 && size > 0 && size % 4 == 0", source)
+        self.assertIn("offset % 4 == 0 && size > 0 && size <= 65536 && size % 4 == 0", source)
+        self.assertIn("size == -1 || (size > 0 && size % 4 == 0)", source)
         self.assertIn("size <= 65536", source)
         self.assertIn("stride % 4 == 0", source)
         self.assertIn("sizeof(VkDrawIndirectCommand)", source)
@@ -329,7 +330,7 @@ class RegistryGeneratorSmokeTest(unittest.TestCase):
         cpp_source = (root / "native/src/vulkan_commands.cpp").read_text(encoding="utf-8")
         self.assertIn("VK_WHOLE_SIZE = -1L", java_source)
         self.assertIn("VK_TIMEOUT_INFINITE = -1L", java_source)
-        self.assertGreaterEqual(cpp_source.count("timeout == -1"), 2)
+        self.assertGreaterEqual(cpp_source.count("timeout == -1"), 3)
         self.assertIn("size == -1 || (size > 0 && size % 4 == 0)", cpp_source)
 
     def test_unknown_require_node_fails_closed(self):
