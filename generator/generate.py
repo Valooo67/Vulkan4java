@@ -21,7 +21,7 @@ KNOWN_FEATURE_TAGS = {"feature", "extension"}
 KNOWN_TOP_LEVEL = {
     "comment", "types", "enums", "commands", "feature", "extensions",
     "platforms", "tags", "formats", "sync", "spirvextensions",
-    "videocodecs", "registry",
+    "videocodecs", "dynamicstates", "spirvcapabilities", "registry",
 }
 
 
