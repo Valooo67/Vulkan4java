@@ -111,7 +111,7 @@ def parse_registry(path: pathlib.Path) -> dict:
                     "name": pname,
                     "type": ptype,
                     "declaration": text_of(param),
-                    "pointer_depth": text_of(param).count("*"),
+                    "pointer_depth": max(text_of(param).count("*"), 1 if "[" in text_of(param) else 0),
                     "const": "const" in (param.text or ""),
                     "len": param.get("len", ""),
                     "altlen": param.get("altlen", ""),
@@ -355,7 +355,7 @@ def emit_command_bindings(data: dict, out_dir: pathlib.Path) -> None:
         call_args = []
         for index, param in enumerate(params):
             arg_name = "arg" + str(index)
-            java_type = "long" if param["pointer_depth"] > 0 else java_scalar_type(param["type"], types)
+            java_type = "long" if param["pointer_depth"] > 0 or "[" in param["declaration"] else java_scalar_type(param["type"], types)
             java_args.append(java_type + " " + arg_name)
             cpp_args.append(("jdouble " if java_type == "double" else "jlong ") + arg_name)
 
@@ -367,7 +367,9 @@ def emit_command_bindings(data: dict, out_dir: pathlib.Path) -> None:
             )
             is_function_pointer = type_info.get("category") == "funcpointer"
             if is_pointer or is_dispatchable_handle or is_function_pointer:
-                pointer_type = (("const " if "const" in param["declaration"].split(param["name"])[0] else "") + param["type"] + ("*" * max(1, param["pointer_depth"])))
+                pointer_type = param["declaration"].replace(param["name"], "", 1).strip()
+                if "[" in pointer_type:
+                    pointer_type = pointer_type.split("[", 1)[0].strip() + "*"
                 call_args.append("vk4j_pointer<" + pointer_type + ">(" + arg_name + ")")
             elif java_type == "double":
                 call_args.append("static_cast<" + param["type"] + ">(" + arg_name + ")")
@@ -387,6 +389,8 @@ def emit_command_bindings(data: dict, out_dir: pathlib.Path) -> None:
         cpp.append("    (void)env; (void)clazz;")
         cpp.append("    auto fn = reinterpret_cast<PFN_" + name + ">(static_cast<uintptr_t>(functionAddress));")
         cpp.append("    if (fn == nullptr) {")
+        cpp.append('        jclass errorClass = env->FindClass("java/lang/IllegalStateException");')
+        cpp.append('        if (errorClass != nullptr) env->ThrowNew(errorClass, "Vulkan function pointer is null");')
         if return_type == "void":
             cpp.append("        return;")
         elif java_return == "double":
