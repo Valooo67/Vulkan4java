@@ -189,6 +189,14 @@ public final class VulkanNative {
     public static native int vkAcquireNextImageKHR(long device, long swapchain, long timeout, long semaphore, long fence, long imageIndex);
     public static native int vkQueuePresentKHR(long queue, long presentInfo);
 
+
+    // Vulkan command batch 5: surface capability queries.
+    public static native void vkDestroySurfaceKHR(long instance, long surface, long allocator);
+    public static native int vkGetPhysicalDeviceSurfaceSupportKHR(long physicalDevice, int queueFamilyIndex, long surface, long supported);
+    public static native int vkGetPhysicalDeviceSurfaceCapabilitiesKHR(long physicalDevice, long surface, long capabilities);
+    public static native int vkGetPhysicalDeviceSurfaceFormatsKHR(long physicalDevice, long surface, long formatCount, long formats);
+    public static native int vkGetPhysicalDeviceSurfacePresentModesKHR(long physicalDevice, long surface, long presentModeCount, long presentModes);
+
     /** Returns VK_HEADER_VERSION from the NDK Vulkan headers used to build the library. */
     public static native int nativeGetHeaderVersion();
 

@@ -300,6 +300,14 @@ VK4J_RESULT(vkGetSwapchainImagesKHR, (JNIEnv* env, jclass, jlong device, jlong s
 VK4J_RESULT(vkAcquireNextImageKHR, (JNIEnv* env, jclass, jlong device, jlong swapchain, jlong timeout, jlong semaphore, jlong fence, jlong imageIndex), (R(device) && R(swapchain) && Q(timeout) && R(imageIndex)), vkAcquireNextImageKHR(H(VkDevice,device), H(VkSwapchainKHR,swapchain), static_cast<uint64_t>(timeout), H(VkSemaphore,semaphore), H(VkFence,fence), P(uint32_t,imageIndex)))
 VK4J_RESULT(vkQueuePresentKHR, (JNIEnv* env, jclass, jlong queue, jlong info), (R(queue) && R(info)), vkQueuePresentKHR(H(VkQueue,queue), P(const VkPresentInfoKHR,info)))
 
+
+// Vulkan command batch 5: surface capability queries.
+VK4J_VOID(vkDestroySurfaceKHR, (JNIEnv* env, jclass, jlong instance, jlong surface, jlong allocator), (R(instance) && R(surface)), vkDestroySurfaceKHR(H(VkInstance,instance), H(VkSurfaceKHR,surface), P(const VkAllocationCallbacks,allocator)))
+VK4J_RESULT(vkGetPhysicalDeviceSurfaceSupportKHR, (JNIEnv* env, jclass, jlong physical, jint family, jlong surface, jlong supported), (R(physical) && N(family) && R(surface) && R(supported)), vkGetPhysicalDeviceSurfaceSupportKHR(H(VkPhysicalDevice,physical), static_cast<uint32_t>(family), H(VkSurfaceKHR,surface), P(VkBool32,supported)))
+VK4J_RESULT(vkGetPhysicalDeviceSurfaceCapabilitiesKHR, (JNIEnv* env, jclass, jlong physical, jlong surface, jlong capabilities), (R(physical) && R(surface) && R(capabilities)), vkGetPhysicalDeviceSurfaceCapabilitiesKHR(H(VkPhysicalDevice,physical), H(VkSurfaceKHR,surface), P(VkSurfaceCapabilitiesKHR,capabilities)))
+VK4J_RESULT(vkGetPhysicalDeviceSurfaceFormatsKHR, (JNIEnv* env, jclass, jlong physical, jlong surface, jlong count, jlong formats), (R(physical) && R(surface) && R(count)), vkGetPhysicalDeviceSurfaceFormatsKHR(H(VkPhysicalDevice,physical), H(VkSurfaceKHR,surface), P(uint32_t,count), P(VkSurfaceFormatKHR,formats)))
+VK4J_RESULT(vkGetPhysicalDeviceSurfacePresentModesKHR, (JNIEnv* env, jclass, jlong physical, jlong surface, jlong count, jlong modes), (R(physical) && R(surface) && R(count)), vkGetPhysicalDeviceSurfacePresentModesKHR(H(VkPhysicalDevice,physical), H(VkSurfaceKHR,surface), P(uint32_t,count), P(VkPresentModeKHR,modes)))
+
 #undef VK4J_RESULT
 #undef VK4J_VOID
 #undef H
