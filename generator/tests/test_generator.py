@@ -47,6 +47,18 @@ class RegistryGeneratorSmokeTest(unittest.TestCase):
         self.assertEqual(result["commands"][0]["name"], "vkCreateInstance")
         self.assertEqual(result["commands"][0]["params"][0]["name"], "pInstance")
 
+    def test_function_pointer_type_name_from_proto(self):
+        xml = FIXTURE.replace(
+            '<type category="handle"><type>VK_DEFINE_HANDLE</type>(<name>VkInstance</name>)</type>',
+            '<type category="funcpointer"><proto><type>void</type> <name>PFN_vkTestCallback</name></proto><param><type>void</type>* <name>pUserData</name></param></type>'
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / "vk.xml"
+            path.write_text(xml, encoding="utf-8")
+            result = MODULE.parse_registry(path)
+        self.assertEqual(result["types"][0]["name"], "PFN_vkTestCallback")
+        self.assertEqual(result["types"][0]["category"], "funcpointer")
+
     def test_unknown_require_node_fails_closed(self):
         xml = FIXTURE.replace("<command name=\"vkCreateInstance\"/>",
                               "<mystery name=\"vkCreateInstance\"/>")
