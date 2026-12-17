@@ -343,5 +343,17 @@ class RegistryGeneratorSmokeTest(unittest.TestCase):
                 MODULE.parse_registry(path)
 
 
+
+    def test_android_coverage_reports_platform_exclusions(self):
+        commands = [
+            {"name": "vkCore", "protects": []},
+            {"name": "vkAndroid", "protects": ["VK_USE_PLATFORM_ANDROID_KHR"]},
+            {"name": "vkWin32", "protects": ["VK_USE_PLATFORM_WIN32_KHR"]},
+        ]
+        report = MODULE.android_binding_coverage(commands)
+        self.assertEqual(report["registry_command_count"], 3)
+        self.assertEqual(report["generated_command_count"], 2)
+        self.assertEqual(report["platform_excluded_commands"][0]["name"], "vkWin32")
+
 if __name__ == "__main__":
     unittest.main()
