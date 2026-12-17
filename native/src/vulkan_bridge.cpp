@@ -156,7 +156,7 @@ Java_com_valoplay_flux_VulkanNative_vkDestroyDevice(JNIEnv*, jclass, jlong devic
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_valoplay_flux_VulkanNative_vkGetDeviceQueue(JNIEnv*, jclass, jlong device, jint queueFamilyIndex, jint queueIndex, jlong outQueue) {
+Java_com_valoplay_flux_VulkanNative_vkGetDeviceQueue(JNIEnv* env, jclass, jlong device, jint queueFamilyIndex, jint queueIndex, jlong outQueue) {
     if (!(vk4j::require(env, device, "device") &&
           vk4j::require_non_negative(env, queueFamilyIndex, "queueFamilyIndex") &&
           vk4j::require_non_negative(env, queueIndex, "queueIndex") &&
