@@ -229,6 +229,14 @@ public final class VulkanNative {
     public static native void vkCmdResetEvent(long commandBuffer, long event, int stageMask);
     public static native void vkCmdWaitEvents(long commandBuffer, int eventCount, long events, int srcStageMask, int dstStageMask, int memoryBarrierCount, long memoryBarriers, int bufferBarrierCount, long bufferBarriers, int imageBarrierCount, long imageBarriers);
 
+
+    // Vulkan command batch 10: Vulkan 1.1 physical-device query structures.
+    public static native void vkGetPhysicalDeviceProperties2(long physicalDevice, long properties);
+    public static native void vkGetPhysicalDeviceFeatures2(long physicalDevice, long features);
+    public static native void vkGetPhysicalDeviceMemoryProperties2(long physicalDevice, long memoryProperties);
+    public static native void vkGetPhysicalDeviceQueueFamilyProperties2(long physicalDevice, long propertyCount, long properties);
+    public static native void vkGetPhysicalDeviceFormatProperties2(long physicalDevice, int format, long properties);
+
     /** Returns VK_HEADER_VERSION from the NDK Vulkan headers used to build the library. */
     public static native int nativeGetHeaderVersion();
 

@@ -351,6 +351,14 @@ VK4J_VOID(vkCmdWaitEvents, (JNIEnv* env, jclass, jlong cb, jint ec, jlong events
     (R(cb) && N(ec) && (ec == 0 || R(events)) && N(mc) && (mc == 0 || R(mb)) && N(bc) && (bc == 0 || R(bb)) && N(ic) && (ic == 0 || R(ib))),
     vkCmdWaitEvents(H(VkCommandBuffer,cb), static_cast<uint32_t>(ec), P(const VkEvent,events), static_cast<VkPipelineStageFlags>(src), static_cast<VkPipelineStageFlags>(dst), static_cast<uint32_t>(mc), P(const VkMemoryBarrier,mb), static_cast<uint32_t>(bc), P(const VkBufferMemoryBarrier,bb), static_cast<uint32_t>(ic), P(const VkImageMemoryBarrier,ib)))
 
+
+// Vulkan command batch 10: Vulkan 1.1 physical-device query structures.
+VK4J_VOID(vkGetPhysicalDeviceProperties2, (JNIEnv* env, jclass, jlong physical, jlong properties), (R(physical) && R(properties)), vkGetPhysicalDeviceProperties2(H(VkPhysicalDevice,physical), P(VkPhysicalDeviceProperties2,properties)))
+VK4J_VOID(vkGetPhysicalDeviceFeatures2, (JNIEnv* env, jclass, jlong physical, jlong features), (R(physical) && R(features)), vkGetPhysicalDeviceFeatures2(H(VkPhysicalDevice,physical), P(VkPhysicalDeviceFeatures2,features)))
+VK4J_VOID(vkGetPhysicalDeviceMemoryProperties2, (JNIEnv* env, jclass, jlong physical, jlong properties), (R(physical) && R(properties)), vkGetPhysicalDeviceMemoryProperties2(H(VkPhysicalDevice,physical), P(VkPhysicalDeviceMemoryProperties2,properties)))
+VK4J_VOID(vkGetPhysicalDeviceQueueFamilyProperties2, (JNIEnv* env, jclass, jlong physical, jlong count, jlong properties), (R(physical) && R(count)), vkGetPhysicalDeviceQueueFamilyProperties2(H(VkPhysicalDevice,physical), P(uint32_t,count), P(VkQueueFamilyProperties2,properties)))
+VK4J_VOID(vkGetPhysicalDeviceFormatProperties2, (JNIEnv* env, jclass, jlong physical, jint format, jlong properties), (R(physical) && R(properties)), vkGetPhysicalDeviceFormatProperties2(H(VkPhysicalDevice,physical), static_cast<VkFormat>(format), P(VkFormatProperties2,properties)))
+
 #undef VK4J_RESULT
 #undef VK4J_VOID
 #undef H
