@@ -329,6 +329,7 @@ def emit_command_bindings(data: dict, out_dir: pathlib.Path) -> None:
         " * Obtain function addresses from VkDispatch before calling these methods.",
         " * Higher-level memory-safe wrappers are generated in a later stage. */",
         "public final class VkCommands {",
+        "    static { System.loadLibrary(\"Vulkan4java\"); }",
         "    private VkCommands() {}",
     ]
     cpp = [
@@ -380,7 +381,7 @@ def emit_command_bindings(data: dict, out_dir: pathlib.Path) -> None:
                     + "(" + ", ".join(java_args) + ");")
 
         jni_return = "void" if return_type == "void" else ("jdouble" if java_return == "double" else "jlong")
-        signature = "JNIEXPORT " + jni_return + " JNICALL Java_com_valoplay_flux_VkCommands_" + name
+        signature = "extern \"C\" JNIEXPORT " + jni_return + " JNICALL Java_com_valoplay_flux_VkCommands_" + name
         if command.get("protect"):
             cpp.append("#if defined(" + command["protect"] + ")")
         cpp.append(signature + "(JNIEnv* env, jclass clazz, " + ", ".join(cpp_args) + ") {")
