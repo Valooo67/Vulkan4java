@@ -83,7 +83,7 @@ VK4J_VOID(vkDestroyFence, (JNIEnv* env, jclass, jlong device, jlong fence, jlong
     (R(device) && R(fence)),
     vkDestroyFence(H(VkDevice,device), H(VkFence,fence), P(const VkAllocationCallbacks,allocator)))
 VK4J_RESULT(vkWaitForFences, (JNIEnv* env, jclass, jlong device, jint count, jlong fences, jint waitAll, jlong timeout),
-    (R(device) && N(count) && count > 0 && R(fences) && Q(timeout)),
+    (R(device) && N(count) && count > 0 && R(fences) && (timeout >= 0 || timeout == -1)),
     vkWaitForFences(H(VkDevice,device), static_cast<uint32_t>(count), P(const VkFence,fences), static_cast<VkBool32>(waitAll), static_cast<uint64_t>(timeout)))
 VK4J_RESULT(vkResetFences, (JNIEnv* env, jclass, jlong device, jint count, jlong fences),
     (R(device) && (N(count) && (count == 0 || R(fences)))),
@@ -315,7 +315,7 @@ VK4J_VOID(vkCmdClearColorImage, (JNIEnv* env, jclass, jlong cb, jlong image, jin
 VK4J_VOID(vkCmdClearDepthStencilImage, (JNIEnv* env, jclass, jlong cb, jlong image, jint layout, jlong value, jint count, jlong ranges), (R(cb) && R(image) && R(value) && N(count) && (count == 0 || R(ranges))), vkCmdClearDepthStencilImage(H(VkCommandBuffer,cb), H(VkImage,image), static_cast<VkImageLayout>(layout), P(const VkClearDepthStencilValue,value), static_cast<uint32_t>(count), P(const VkImageSubresourceRange,ranges)))
 VK4J_VOID(vkCmdBlitImage, (JNIEnv* env, jclass, jlong cb, jlong src, jint srcLayout, jlong dst, jint dstLayout, jint count, jlong regions, jint filter), (R(cb) && R(src) && R(dst) && N(count) && (count == 0 || R(regions))), vkCmdBlitImage(H(VkCommandBuffer,cb), H(VkImage,src), static_cast<VkImageLayout>(srcLayout), H(VkImage,dst), static_cast<VkImageLayout>(dstLayout), static_cast<uint32_t>(count), P(const VkImageBlit,regions), static_cast<VkFilter>(filter)))
 VK4J_VOID(vkCmdResolveImage, (JNIEnv* env, jclass, jlong cb, jlong src, jint srcLayout, jlong dst, jint dstLayout, jint count, jlong regions), (R(cb) && R(src) && R(dst) && N(count) && (count == 0 || R(regions))), vkCmdResolveImage(H(VkCommandBuffer,cb), H(VkImage,src), static_cast<VkImageLayout>(srcLayout), H(VkImage,dst), static_cast<VkImageLayout>(dstLayout), static_cast<uint32_t>(count), P(const VkImageResolve,regions)))
-VK4J_VOID(vkCmdFillBuffer, (JNIEnv* env, jclass, jlong cb, jlong buffer, jlong offset, jlong size, jint data), (R(cb) && R(buffer) && Q(offset) && Q(size) && offset % 4 == 0 && size > 0 && size % 4 == 0), vkCmdFillBuffer(H(VkCommandBuffer,cb), H(VkBuffer,buffer), static_cast<VkDeviceSize>(offset), static_cast<VkDeviceSize>(size), static_cast<uint32_t>(data)))
+VK4J_VOID(vkCmdFillBuffer, (JNIEnv* env, jclass, jlong cb, jlong buffer, jlong offset, jlong size, jint data), (R(cb) && R(buffer) && Q(offset) && (size == -1 || (size > 0 && size % 4 == 0)) && offset % 4 == 0), vkCmdFillBuffer(H(VkCommandBuffer,cb), H(VkBuffer,buffer), static_cast<VkDeviceSize>(offset), static_cast<VkDeviceSize>(size), static_cast<uint32_t>(data)))
 
 
 // Vulkan command batch 7: dynamic state and attachment updates.

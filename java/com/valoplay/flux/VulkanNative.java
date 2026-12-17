@@ -8,6 +8,10 @@ package com.valoplay.flux;
  * this API while preserving Vulkan's naming and semantics.</p>
  */
 public final class VulkanNative {
+    /** Bit pattern for Vulkan UINT64_MAX and VK_WHOLE_SIZE. */
+    public static final long VK_WHOLE_SIZE = -1L;
+    /** Bit pattern for an infinite Vulkan timeout. */
+    public static final long VK_TIMEOUT_INFINITE = -1L;
     static {
         System.loadLibrary("Vulkan4java");
     }
