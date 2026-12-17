@@ -254,6 +254,9 @@ def parse_registry(path: pathlib.Path) -> dict:
                     name = item["name"]
                     if not name:
                         raise RegistryError(f"{owner['name']}: unnamed {item['kind']} in {block['kind']} block")
+                    # A <feature> require entry names a VkPhysicalDeviceFeatures member.
+                    if item["kind"] == "feature":
+                        continue
                     if name not in known[item["kind"]]:
                         # Extension-added enum values can be declared inline in the block.
                         if item["kind"] == "enum" and item["extends"]:
