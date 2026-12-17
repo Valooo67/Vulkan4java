@@ -33,6 +33,16 @@ public final class VulkanNative {
     /** Resolves a device-level Vulkan command address. */
     public static native long nativeGetDeviceProcAddr(long device, String commandName);
 
+    // Core Vulkan object lifecycle. All struct and output parameters are native
+    // addresses; allocate correctly sized/aligned memory with the native memory API.
+    public static native int vkCreateInstance(long createInfo, long allocator, long outInstance);
+    public static native void vkDestroyInstance(long instance, long allocator);
+    public static native int vkEnumeratePhysicalDevices(long instance, long count, long physicalDevices);
+    public static native void vkGetPhysicalDeviceProperties(long physicalDevice, long properties);
+    public static native int vkCreateDevice(long physicalDevice, long createInfo, long allocator, long outDevice);
+    public static native void vkDestroyDevice(long device, long allocator);
+    public static native void vkGetDeviceQueue(long device, int queueFamilyIndex, int queueIndex, long outQueue);
+
     /** Returns VK_HEADER_VERSION from the NDK Vulkan headers used to build the library. */
     public static native int nativeGetHeaderVersion();
 
