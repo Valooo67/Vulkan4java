@@ -1,5 +1,6 @@
 #include <jni.h>
 #include <vulkan/vulkan.h>
+#include "vulkan4java/jni_handles.hpp"
 
 #include <cstdint>
 #include <string>
@@ -176,7 +177,7 @@ Java_com_valoplay_flux_VulkanNative_vkCreateBuffer(JNIEnv*, jclass, jlong device
 }
 extern "C" JNIEXPORT void JNICALL
 Java_com_valoplay_flux_VulkanNative_vkDestroyBuffer(JNIEnv*, jclass, jlong device, jlong buffer, jlong allocator) {
-    vkDestroyBuffer(reinterpret_cast<VkDevice>(static_cast<uintptr_t>(device)), static_cast<VkBuffer>(buffer), reinterpret_cast<const VkAllocationCallbacks*>(static_cast<uintptr_t>(allocator)));
+    vkDestroyBuffer(reinterpret_cast<VkDevice>(static_cast<uintptr_t>(device)), vk4j::handle<VkBuffer>(buffer), reinterpret_cast<const VkAllocationCallbacks*>(static_cast<uintptr_t>(allocator)));
 }
 extern "C" JNIEXPORT void JNICALL
 Java_com_valoplay_flux_VulkanNative_vkGetBufferMemoryRequirements(JNIEnv*, jclass, jlong device, jlong buffer, jlong requirements) {
@@ -188,7 +189,7 @@ Java_com_valoplay_flux_VulkanNative_vkAllocateMemory(JNIEnv*, jclass, jlong devi
 }
 extern "C" JNIEXPORT void JNICALL
 Java_com_valoplay_flux_VulkanNative_vkFreeMemory(JNIEnv*, jclass, jlong device, jlong memory, jlong allocator) {
-    vkFreeMemory(reinterpret_cast<VkDevice>(static_cast<uintptr_t>(device)), static_cast<VkDeviceMemory>(memory), reinterpret_cast<const VkAllocationCallbacks*>(static_cast<uintptr_t>(allocator)));
+    vkFreeMemory(reinterpret_cast<VkDevice>(static_cast<uintptr_t>(device)), vk4j::handle<VkDeviceMemory>(memory), reinterpret_cast<const VkAllocationCallbacks*>(static_cast<uintptr_t>(allocator)));
 }
 extern "C" JNIEXPORT jint JNICALL
 Java_com_valoplay_flux_VulkanNative_vkBindBufferMemory(JNIEnv*, jclass, jlong device, jlong buffer, jlong memory, jlong memoryOffset) {

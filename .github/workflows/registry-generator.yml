@@ -28,6 +28,12 @@ jobs:
         run: curl --fail --location --retry 3 https://raw.githubusercontent.com/KhronosGroup/Vulkan-Docs/main/xml/vk.xml -o ${RUNNER_TEMP}/vk.xml
       - name: Generate the complete command inventory and JNI sources
         run: python generator/generate.py --registry ${RUNNER_TEMP}/vk.xml --out-dir .
+      - name: Install host Vulkan and JNI headers
+        run: sudo apt-get update && sudo apt-get install -y libvulkan-dev default-jdk-headless
+      - name: Compile JNI sources against host Vulkan headers
+        run: |
+          JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")"
+          c++ -std=c++17 -fsyntax-only -Wall -Wextra -Inative/include -I"$JAVA_HOME/include" -I"$JAVA_HOME/include/linux" native/src/vulkan_bridge.cpp native/src/vulkan_commands.cpp
       - name: Verify generated outputs
         run: |
           test -s java/com/valoplay/flux/VkRegistry.java

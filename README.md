@@ -8,7 +8,7 @@ A Java-first, low-level Vulkan binding for Android. The project aims to expose V
 
 ## Project status
 
-Early development. The initial commit establishes the Android NDK/JNI foundation and a small loader-introspection API. It is **not yet a complete Vulkan binding**.
+Early development. The JNI surface currently covers core setup, buffers, images, memory, command buffers, synchronization, samplers, and basic recording/transfer commands. It is **not yet a complete Vulkan binding**.
 
 The long-term compatibility target is generated coverage of Vulkan core commands, types, constants, and extensions from the official Khronos Vulkan XML Registry. Unsupported commands must never be silently represented as implemented.
 
@@ -20,7 +20,8 @@ The long-term compatibility target is generated coverage of Vulkan core commands
 - Load the Android system Vulkan loader at runtime; do not bundle a vendor driver.
 - Discover device capabilities and extensions at runtime.
 - Keep all application-facing Java code in the `com.valoplay.flux` package.
-- Avoid requiring C/C++ in projects that consume the Java API.
+- Avoid requiring application-side C/C++ in projects that consume the Java API.
+- JNI struct parameters are raw native addresses (`long`); the caller must provide ABI-correct storage. Typed Java structs and safer memory ownership remain in progress.
 
 ## Repository layout
 
