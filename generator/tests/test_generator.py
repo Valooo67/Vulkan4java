@@ -235,6 +235,21 @@ class RegistryGeneratorSmokeTest(unittest.TestCase):
         self.assertIn("Q(offset) && Q(stride)", source)
         self.assertIn("N(firstSet) && N(setCount)", source)
 
+    def test_command_buffer_transfer_and_indirect_alignment_validation(self):
+        root = SCRIPT.parents[1]
+        source = (root / "native/src/vulkan_commands.cpp").read_text(encoding="utf-8")
+        self.assertIn("offset % 4 == 0 && size > 0 && size % 4 == 0", source)
+        self.assertIn("size <= 65536", source)
+        self.assertIn("stride % 4 == 0", source)
+        self.assertIn("sizeof(VkDrawIndirectCommand)", source)
+
+    def test_dynamic_state_rejects_invalid_floating_point_values(self):
+        root = SCRIPT.parents[1]
+        source = (root / "native/src/vulkan_commands.cpp").read_text(encoding="utf-8")
+        self.assertIn("std::isfinite(width) && width > 0.0f", source)
+        self.assertIn("minDepth <= maxDepth", source)
+        self.assertIn("std::isfinite(constantFactor)", source)
+
     def test_unknown_require_node_fails_closed(self):
         xml = FIXTURE.replace("<command name=\"vkCreateInstance\"/>",
                               "<mystery name=\"vkCreateInstance\"/>")

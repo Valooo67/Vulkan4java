@@ -2,6 +2,7 @@
 #include <vulkan/vulkan.h>
 #include "vulkan4java/jni_handles.hpp"
 #include <cstdint>
+#include <cmath>
 
 #define H(T, v) vk4j::handle<T>(v)
 #define P(T, v) vk4j::address<T>(v)
@@ -314,23 +315,23 @@ VK4J_VOID(vkCmdClearColorImage, (JNIEnv* env, jclass, jlong cb, jlong image, jin
 VK4J_VOID(vkCmdClearDepthStencilImage, (JNIEnv* env, jclass, jlong cb, jlong image, jint layout, jlong value, jint count, jlong ranges), (R(cb) && R(image) && R(value) && N(count) && (count == 0 || R(ranges))), vkCmdClearDepthStencilImage(H(VkCommandBuffer,cb), H(VkImage,image), static_cast<VkImageLayout>(layout), P(const VkClearDepthStencilValue,value), static_cast<uint32_t>(count), P(const VkImageSubresourceRange,ranges)))
 VK4J_VOID(vkCmdBlitImage, (JNIEnv* env, jclass, jlong cb, jlong src, jint srcLayout, jlong dst, jint dstLayout, jint count, jlong regions, jint filter), (R(cb) && R(src) && R(dst) && N(count) && (count == 0 || R(regions))), vkCmdBlitImage(H(VkCommandBuffer,cb), H(VkImage,src), static_cast<VkImageLayout>(srcLayout), H(VkImage,dst), static_cast<VkImageLayout>(dstLayout), static_cast<uint32_t>(count), P(const VkImageBlit,regions), static_cast<VkFilter>(filter)))
 VK4J_VOID(vkCmdResolveImage, (JNIEnv* env, jclass, jlong cb, jlong src, jint srcLayout, jlong dst, jint dstLayout, jint count, jlong regions), (R(cb) && R(src) && R(dst) && N(count) && (count == 0 || R(regions))), vkCmdResolveImage(H(VkCommandBuffer,cb), H(VkImage,src), static_cast<VkImageLayout>(srcLayout), H(VkImage,dst), static_cast<VkImageLayout>(dstLayout), static_cast<uint32_t>(count), P(const VkImageResolve,regions)))
-VK4J_VOID(vkCmdFillBuffer, (JNIEnv* env, jclass, jlong cb, jlong buffer, jlong offset, jlong size, jint data), (R(cb) && R(buffer) && Q(offset) && Q(size)), vkCmdFillBuffer(H(VkCommandBuffer,cb), H(VkBuffer,buffer), static_cast<VkDeviceSize>(offset), static_cast<VkDeviceSize>(size), static_cast<uint32_t>(data)))
+VK4J_VOID(vkCmdFillBuffer, (JNIEnv* env, jclass, jlong cb, jlong buffer, jlong offset, jlong size, jint data), (R(cb) && R(buffer) && Q(offset) && Q(size) && offset % 4 == 0 && size > 0 && size % 4 == 0), vkCmdFillBuffer(H(VkCommandBuffer,cb), H(VkBuffer,buffer), static_cast<VkDeviceSize>(offset), static_cast<VkDeviceSize>(size), static_cast<uint32_t>(data)))
 
 
 // Vulkan command batch 7: dynamic state and attachment updates.
-VK4J_VOID(vkCmdUpdateBuffer, (JNIEnv* env, jclass, jlong cb, jlong buffer, jlong offset, jlong size, jlong data), (R(cb) && R(buffer) && Q(offset) && Q(size) && R(data)), vkCmdUpdateBuffer(H(VkCommandBuffer,cb), H(VkBuffer,buffer), static_cast<VkDeviceSize>(offset), static_cast<VkDeviceSize>(size), P(const void,data)))
+VK4J_VOID(vkCmdUpdateBuffer, (JNIEnv* env, jclass, jlong cb, jlong buffer, jlong offset, jlong size, jlong data), (R(cb) && R(buffer) && Q(offset) && Q(size) && R(data) && offset % 4 == 0 && size > 0 && size <= 65536 && size % 4 == 0), vkCmdUpdateBuffer(H(VkCommandBuffer,cb), H(VkBuffer,buffer), static_cast<VkDeviceSize>(offset), static_cast<VkDeviceSize>(size), P(const void,data)))
 VK4J_VOID(vkCmdClearAttachments, (JNIEnv* env, jclass, jlong cb, jint ac, jlong attachments, jint rc, jlong rects), (R(cb) && N(ac) && (ac == 0 || R(attachments)) && N(rc) && (rc == 0 || R(rects))), vkCmdClearAttachments(H(VkCommandBuffer,cb), static_cast<uint32_t>(ac), P(const VkClearAttachment,attachments), static_cast<uint32_t>(rc), P(const VkClearRect,rects)))
 VK4J_VOID(vkCmdSetBlendConstants, (JNIEnv* env, jclass, jlong cb, jlong constants), (R(cb) && R(constants)), vkCmdSetBlendConstants(H(VkCommandBuffer,cb), P(const float,constants)))
-VK4J_VOID(vkCmdSetDepthBias, (JNIEnv* env, jclass, jlong cb, jfloat constantFactor, jfloat clamp, jfloat slopeFactor), (R(cb)), vkCmdSetDepthBias(H(VkCommandBuffer,cb), constantFactor, clamp, slopeFactor))
-VK4J_VOID(vkCmdSetLineWidth, (JNIEnv* env, jclass, jlong cb, jfloat width), (R(cb)), vkCmdSetLineWidth(H(VkCommandBuffer,cb), width))
+VK4J_VOID(vkCmdSetDepthBias, (JNIEnv* env, jclass, jlong cb, jfloat constantFactor, jfloat clamp, jfloat slopeFactor), (R(cb) && std::isfinite(constantFactor) && std::isfinite(clamp) && std::isfinite(slopeFactor)), vkCmdSetDepthBias(H(VkCommandBuffer,cb), constantFactor, clamp, slopeFactor))
+VK4J_VOID(vkCmdSetLineWidth, (JNIEnv* env, jclass, jlong cb, jfloat width), (R(cb) && std::isfinite(width) && width > 0.0f), vkCmdSetLineWidth(H(VkCommandBuffer,cb), width))
 
 
 // Vulkan command batch 8: stencil, depth and indirect draw state.
-VK4J_VOID(vkCmdSetDepthBounds, (JNIEnv* env, jclass, jlong cb, jfloat minDepth, jfloat maxDepth), (R(cb)), vkCmdSetDepthBounds(H(VkCommandBuffer,cb), minDepth, maxDepth))
+VK4J_VOID(vkCmdSetDepthBounds, (JNIEnv* env, jclass, jlong cb, jfloat minDepth, jfloat maxDepth), (R(cb) && std::isfinite(minDepth) && std::isfinite(maxDepth) && minDepth >= 0.0f && maxDepth <= 1.0f && minDepth <= maxDepth), vkCmdSetDepthBounds(H(VkCommandBuffer,cb), minDepth, maxDepth))
 VK4J_VOID(vkCmdSetStencilCompareMask, (JNIEnv* env, jclass, jlong cb, jint face, jint mask), (R(cb)), vkCmdSetStencilCompareMask(H(VkCommandBuffer,cb), static_cast<VkStencilFaceFlags>(face), mask))
 VK4J_VOID(vkCmdSetStencilWriteMask, (JNIEnv* env, jclass, jlong cb, jint face, jint mask), (R(cb)), vkCmdSetStencilWriteMask(H(VkCommandBuffer,cb), static_cast<VkStencilFaceFlags>(face), mask))
 VK4J_VOID(vkCmdSetStencilReference, (JNIEnv* env, jclass, jlong cb, jint face, jint reference), (R(cb)), vkCmdSetStencilReference(H(VkCommandBuffer,cb), static_cast<VkStencilFaceFlags>(face), reference))
-VK4J_VOID(vkCmdDrawIndirect, (JNIEnv* env, jclass, jlong cb, jlong buffer, jlong offset, jint count, jint stride), (R(cb) && R(buffer) && Q(offset) && N(count) && N(stride)), vkCmdDrawIndirect(H(VkCommandBuffer,cb), H(VkBuffer,buffer), static_cast<VkDeviceSize>(offset), static_cast<uint32_t>(count), static_cast<uint32_t>(stride)))
+VK4J_VOID(vkCmdDrawIndirect, (JNIEnv* env, jclass, jlong cb, jlong buffer, jlong offset, jint count, jint stride), (R(cb) && R(buffer) && Q(offset) && N(count) && N(stride) && offset % 4 == 0 && stride % 4 == 0 && (count <= 1 || stride >= static_cast<jint>(sizeof(VkDrawIndirectCommand)))), vkCmdDrawIndirect(H(VkCommandBuffer,cb), H(VkBuffer,buffer), static_cast<VkDeviceSize>(offset), static_cast<uint32_t>(count), static_cast<uint32_t>(stride)))
 
 #undef VK4J_RESULT
 #undef VK4J_VOID
