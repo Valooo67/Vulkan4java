@@ -16,7 +16,7 @@ import xml.etree.ElementTree as ET
 from collections import Counter
 
 ROOT_TAG = "registry"
-KNOWN_REQUIRE_CHILDREN = {"type", "command", "enum"}
+KNOWN_REQUIRE_CHILDREN = {"type", "command", "enum", "feature"}
 KNOWN_FEATURE_TAGS = {"feature", "extension"}
 KNOWN_TOP_LEVEL = {
     "comment", "types", "enums", "commands", "feature", "extensions",
@@ -206,7 +206,7 @@ def parse_registry(path: pathlib.Path) -> dict:
                 "blocks": [],
             }
             for block in list(node):
-                if block.tag not in {"require", "remove"}:
+                if block.tag not in {"require", "remove", "deprecate"}:
                     if block.tag in {"comment"}:
                         continue
                     raise RegistryError(f"{ext['name']}: unknown extension child <{block.tag}>")
