@@ -525,6 +525,39 @@ extern "C" JNIEXPORT jlong JNICALL Java_com_valoplay_flux_VulkanNative_vkGetAcce
     return static_cast<jlong>(fn(H(VkDevice,device), P(const VkAccelerationStructureDeviceAddressInfoKHR,info)));
 }
 
+
+// Vulkan command batch 20: KHR ray-tracing pipeline and dispatch commands.
+extern "C" JNIEXPORT jint JNICALL Java_com_valoplay_flux_VulkanNative_vkCreateRayTracingPipelinesKHR(JNIEnv* env, jclass, jlong functionAddress, jlong device, jlong deferred, jlong cache, jint count, jlong infos, jlong allocator, jlong out) {
+    if (!(R(functionAddress) && R(device) && N(count) && (count == 0 || (R(infos) && R(out)))) return VK_ERROR_INITIALIZATION_FAILED;
+    auto fn = reinterpret_cast<PFN_vkCreateRayTracingPipelinesKHR>(static_cast<uintptr_t>(functionAddress));
+    if (fn == nullptr) { jclass errorClass = env->FindClass("java/lang/IllegalStateException"); if (errorClass != nullptr) env->ThrowNew(errorClass, "Vulkan function pointer is null"); return VK_ERROR_INITIALIZATION_FAILED; }
+    return static_cast<jint>(fn(H(VkDevice,device), H(VkDeferredOperationKHR,deferred), H(VkPipelineCache,cache), static_cast<uint32_t>(count), P(const VkRayTracingPipelineCreateInfoKHR,infos), P(const VkAllocationCallbacks,allocator), P(VkPipeline,out)));
+}
+extern "C" JNIEXPORT jint JNICALL Java_com_valoplay_flux_VulkanNative_vkGetRayTracingShaderGroupHandlesKHR(JNIEnv* env, jclass, jlong functionAddress, jlong device, jlong pipeline, jint first, jint count, jlong dataSize, jlong data) {
+    if (!(R(functionAddress) && R(device) && R(pipeline) && N(first) && N(count) && Q(dataSize) && (dataSize == 0 || R(data))) return VK_ERROR_INITIALIZATION_FAILED;
+    auto fn = reinterpret_cast<PFN_vkGetRayTracingShaderGroupHandlesKHR>(static_cast<uintptr_t>(functionAddress));
+    if (fn == nullptr) { jclass errorClass = env->FindClass("java/lang/IllegalStateException"); if (errorClass != nullptr) env->ThrowNew(errorClass, "Vulkan function pointer is null"); return VK_ERROR_INITIALIZATION_FAILED; }
+    return static_cast<jint>(fn(H(VkDevice,device), H(VkPipeline,pipeline), static_cast<uint32_t>(first), static_cast<uint32_t>(count), static_cast<size_t>(dataSize), P(void,data)));
+}
+extern "C" JNIEXPORT void JNICALL Java_com_valoplay_flux_VulkanNative_vkCmdTraceRaysKHR(JNIEnv* env, jclass, jlong functionAddress, jlong cb, jlong raygen, jlong miss, jlong hit, jlong callable, jint width, jint height, jint depth) {
+    if (!(R(functionAddress) && R(cb) && R(raygen) && R(miss) && R(hit) && R(callable) && N(width) && N(height) && N(depth) && width > 0 && height > 0 && depth > 0)) return ;
+    auto fn = reinterpret_cast<PFN_vkCmdTraceRaysKHR>(static_cast<uintptr_t>(functionAddress));
+    if (fn == nullptr) { jclass errorClass = env->FindClass("java/lang/IllegalStateException"); if (errorClass != nullptr) env->ThrowNew(errorClass, "Vulkan function pointer is null"); return ; }
+    fn(H(VkCommandBuffer,cb), P(const VkStridedDeviceAddressRegionKHR,raygen), P(const VkStridedDeviceAddressRegionKHR,miss), P(const VkStridedDeviceAddressRegionKHR,hit), P(const VkStridedDeviceAddressRegionKHR,callable), static_cast<uint32_t>(width), static_cast<uint32_t>(height), static_cast<uint32_t>(depth));
+}
+extern "C" JNIEXPORT void JNICALL Java_com_valoplay_flux_VulkanNative_vkCmdTraceRaysIndirectKHR(JNIEnv* env, jclass, jlong functionAddress, jlong cb, jlong raygen, jlong miss, jlong hit, jlong callable, jlong address) {
+    if (!(R(functionAddress) && R(cb) && R(raygen) && R(miss) && R(hit) && R(callable) && Q(address))) return ;
+    auto fn = reinterpret_cast<PFN_vkCmdTraceRaysIndirectKHR>(static_cast<uintptr_t>(functionAddress));
+    if (fn == nullptr) { jclass errorClass = env->FindClass("java/lang/IllegalStateException"); if (errorClass != nullptr) env->ThrowNew(errorClass, "Vulkan function pointer is null"); return ; }
+    fn(H(VkCommandBuffer,cb), P(const VkStridedDeviceAddressRegionKHR,raygen), P(const VkStridedDeviceAddressRegionKHR,miss), P(const VkStridedDeviceAddressRegionKHR,hit), P(const VkStridedDeviceAddressRegionKHR,callable), static_cast<VkDeviceAddress>(address));
+}
+extern "C" JNIEXPORT jint JNICALL Java_com_valoplay_flux_VulkanNative_vkGetRayTracingCaptureReplayShaderGroupHandlesKHR(JNIEnv* env, jclass, jlong functionAddress, jlong device, jlong pipeline, jint first, jint count, jlong dataSize, jlong data) {
+    if (!(R(functionAddress) && R(device) && R(pipeline) && N(first) && N(count) && Q(dataSize) && (dataSize == 0 || R(data))) return VK_ERROR_INITIALIZATION_FAILED;
+    auto fn = reinterpret_cast<PFN_vkGetRayTracingCaptureReplayShaderGroupHandlesKHR>(static_cast<uintptr_t>(functionAddress));
+    if (fn == nullptr) { jclass errorClass = env->FindClass("java/lang/IllegalStateException"); if (errorClass != nullptr) env->ThrowNew(errorClass, "Vulkan function pointer is null"); return VK_ERROR_INITIALIZATION_FAILED; }
+    return static_cast<jint>(fn(H(VkDevice,device), H(VkPipeline,pipeline), static_cast<uint32_t>(first), static_cast<uint32_t>(count), static_cast<size_t>(dataSize), P(void,data)));
+}
+
 #undef VK4J_RESULT
 #undef VK4J_VOID
 #undef H
