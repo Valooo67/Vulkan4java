@@ -82,7 +82,7 @@ VK4J_VOID(vkDestroyFence, (JNIEnv* env, jclass, jlong device, jlong fence, jlong
     (R(device) && R(fence)),
     vkDestroyFence(H(VkDevice,device), H(VkFence,fence), P(const VkAllocationCallbacks,allocator)))
 VK4J_RESULT(vkWaitForFences, (JNIEnv* env, jclass, jlong device, jint count, jlong fences, jint waitAll, jlong timeout),
-    (R(device) && (N(count) && (count == 0 || R(fences)))),
+    (R(device) && N(count) && count > 0 && R(fences) && Q(timeout)),
     vkWaitForFences(H(VkDevice,device), static_cast<uint32_t>(count), P(const VkFence,fences), static_cast<VkBool32>(waitAll), static_cast<uint64_t>(timeout)))
 VK4J_RESULT(vkResetFences, (JNIEnv* env, jclass, jlong device, jint count, jlong fences),
     (R(device) && (N(count) && (count == 0 || R(fences)))),
@@ -250,7 +250,7 @@ VK4J_VOID(vkDestroyQueryPool, (JNIEnv* env, jclass, jlong device, jlong pool, jl
     (R(device) && R(pool)),
     vkDestroyQueryPool(H(VkDevice,device), H(VkQueryPool,pool), P(const VkAllocationCallbacks,allocator)))
 VK4J_RESULT(vkGetQueryPoolResults, (JNIEnv* env, jclass, jlong device, jlong pool, jint first, jint count, jlong dataSize, jlong data, jlong stride, jint flags),
-    (R(device) && R(pool) && N(first) && N(count) && Q(dataSize) && Q(stride) && R(data)),
+    (R(device) && R(pool) && N(first) && N(count) && Q(dataSize) && Q(stride) && (dataSize == 0 || R(data))),
     vkGetQueryPoolResults(H(VkDevice,device), H(VkQueryPool,pool), static_cast<uint32_t>(first), static_cast<uint32_t>(count), static_cast<size_t>(dataSize), P(void,data), static_cast<VkDeviceSize>(stride), static_cast<VkQueryResultFlags>(flags)))
 VK4J_VOID(vkCmdResetQueryPool, (JNIEnv* env, jclass, jlong cb, jlong pool, jint first, jint count),
     (R(cb) && R(pool) && N(first) && N(count)),
