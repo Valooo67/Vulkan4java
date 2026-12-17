@@ -2,7 +2,16 @@ add_library(Vulkan4java SHARED
     src/vulkan_bridge.cpp
 )
 
+# Generated from the pinned Khronos vk.xml by generator/generate.py.
+set(VK4J_GENERATED_COMMANDS ${CMAKE_CURRENT_SOURCE_DIR}/generated/vk_commands_jni.cpp)
+if(EXISTS ${VK4J_GENERATED_COMMANDS})
+    target_sources(Vulkan4java PRIVATE ${VK4J_GENERATED_COMMANDS})
+else()
+    message(WARNING "Vulkan command JNI bindings are not generated yet. Run generator/generate.py with --out-dir at the repository root.")
+endif()
+
 target_compile_features(Vulkan4java PRIVATE cxx_std_17)
+target_compile_definitions(Vulkan4java PRIVATE VK_USE_PLATFORM_ANDROID_KHR)
 target_compile_options(Vulkan4java PRIVATE
     -Wall
     -Wextra
