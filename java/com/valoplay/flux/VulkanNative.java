@@ -213,6 +213,14 @@ public final class VulkanNative {
     public static native void vkCmdSetDepthBias(long commandBuffer, float constantFactor, float clamp, float slopeFactor);
     public static native void vkCmdSetLineWidth(long commandBuffer, float lineWidth);
 
+
+    // Vulkan command batch 8: stencil, depth and indirect draw state.
+    public static native void vkCmdSetDepthBounds(long commandBuffer, float minDepthBounds, float maxDepthBounds);
+    public static native void vkCmdSetStencilCompareMask(long commandBuffer, int faceMask, int compareMask);
+    public static native void vkCmdSetStencilWriteMask(long commandBuffer, int faceMask, int writeMask);
+    public static native void vkCmdSetStencilReference(long commandBuffer, int faceMask, int reference);
+    public static native void vkCmdDrawIndirect(long commandBuffer, long buffer, long offset, int drawCount, int stride);
+
     /** Returns VK_HEADER_VERSION from the NDK Vulkan headers used to build the library. */
     public static native int nativeGetHeaderVersion();
 

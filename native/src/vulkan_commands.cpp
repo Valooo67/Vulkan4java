@@ -324,6 +324,14 @@ VK4J_VOID(vkCmdSetBlendConstants, (JNIEnv* env, jclass, jlong cb, jlong constant
 VK4J_VOID(vkCmdSetDepthBias, (JNIEnv* env, jclass, jlong cb, jfloat constantFactor, jfloat clamp, jfloat slopeFactor), (R(cb)), vkCmdSetDepthBias(H(VkCommandBuffer,cb), constantFactor, clamp, slopeFactor))
 VK4J_VOID(vkCmdSetLineWidth, (JNIEnv* env, jclass, jlong cb, jfloat width), (R(cb)), vkCmdSetLineWidth(H(VkCommandBuffer,cb), width))
 
+
+// Vulkan command batch 8: stencil, depth and indirect draw state.
+VK4J_VOID(vkCmdSetDepthBounds, (JNIEnv* env, jclass, jlong cb, jfloat minDepth, jfloat maxDepth), (R(cb)), vkCmdSetDepthBounds(H(VkCommandBuffer,cb), minDepth, maxDepth))
+VK4J_VOID(vkCmdSetStencilCompareMask, (JNIEnv* env, jclass, jlong cb, jint face, jint mask), (R(cb)), vkCmdSetStencilCompareMask(H(VkCommandBuffer,cb), static_cast<VkStencilFaceFlags>(face), mask))
+VK4J_VOID(vkCmdSetStencilWriteMask, (JNIEnv* env, jclass, jlong cb, jint face, jint mask), (R(cb)), vkCmdSetStencilWriteMask(H(VkCommandBuffer,cb), static_cast<VkStencilFaceFlags>(face), mask))
+VK4J_VOID(vkCmdSetStencilReference, (JNIEnv* env, jclass, jlong cb, jint face, jint reference), (R(cb)), vkCmdSetStencilReference(H(VkCommandBuffer,cb), static_cast<VkStencilFaceFlags>(face), reference))
+VK4J_VOID(vkCmdDrawIndirect, (JNIEnv* env, jclass, jlong cb, jlong buffer, jlong offset, jint count, jint stride), (R(cb) && R(buffer) && Q(offset) && N(count) && N(stride)), vkCmdDrawIndirect(H(VkCommandBuffer,cb), H(VkBuffer,buffer), static_cast<VkDeviceSize>(offset), static_cast<uint32_t>(count), static_cast<uint32_t>(stride)))
+
 #undef VK4J_RESULT
 #undef VK4J_VOID
 #undef H
