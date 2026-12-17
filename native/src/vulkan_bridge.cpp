@@ -57,26 +57,18 @@ Java_com_valoplay_flux_VulkanNative_nativeEnumerateInstanceExtensions(
     const jsize copied = static_cast<jsize>(count < static_cast<uint32_t>(capacity)
         ? count : static_cast<uint32_t>(capacity));
 
-    jclass stringClass = env->FindClass("java/lang/String");
-    if (stringClass == nullptr) {
-        return static_cast<jint>(VK_ERROR_OUT_OF_HOST_MEMORY);
-    }
-
     for (jsize i = 0; i < copied; ++i) {
         jstring name = env->NewStringUTF(properties[static_cast<size_t>(i)].extensionName);
         if (name == nullptr) {
-            env->DeleteLocalRef(stringClass);
             return static_cast<jint>(VK_ERROR_OUT_OF_HOST_MEMORY);
         }
         env->SetObjectArrayElement(output, i, name);
         env->DeleteLocalRef(name);
         if (env->ExceptionCheck()) {
-            env->DeleteLocalRef(stringClass);
             return static_cast<jint>(VK_ERROR_OUT_OF_HOST_MEMORY);
         }
     }
 
-    env->DeleteLocalRef(stringClass);
     return static_cast<jint>(count);
 }
 
@@ -165,6 +157,10 @@ Java_com_valoplay_flux_VulkanNative_vkDestroyDevice(JNIEnv*, jclass, jlong devic
 
 extern "C" JNIEXPORT void JNICALL
 Java_com_valoplay_flux_VulkanNative_vkGetDeviceQueue(JNIEnv*, jclass, jlong device, jint queueFamilyIndex, jint queueIndex, jlong outQueue) {
+    if (!(vk4j::require(env, device, "device") &&
+          vk4j::require_non_negative(env, queueFamilyIndex, "queueFamilyIndex") &&
+          vk4j::require_non_negative(env, queueIndex, "queueIndex") &&
+          vk4j::require(env, outQueue, "outQueue"))) return;
     vkGetDeviceQueue(
         reinterpret_cast<VkDevice>(static_cast<uintptr_t>(device)),
         static_cast<uint32_t>(queueFamilyIndex), static_cast<uint32_t>(queueIndex),
@@ -181,7 +177,7 @@ Java_com_valoplay_flux_VulkanNative_vkDestroyBuffer(JNIEnv*, jclass, jlong devic
 }
 extern "C" JNIEXPORT void JNICALL
 Java_com_valoplay_flux_VulkanNative_vkGetBufferMemoryRequirements(JNIEnv*, jclass, jlong device, jlong buffer, jlong requirements) {
-    vkGetBufferMemoryRequirements(reinterpret_cast<VkDevice>(static_cast<uintptr_t>(device)), static_cast<VkBuffer>(buffer), reinterpret_cast<VkMemoryRequirements*>(static_cast<uintptr_t>(requirements)));
+    vkGetBufferMemoryRequirements(reinterpret_cast<VkDevice>(static_cast<uintptr_t>(device)), vk4j::handle<VkBuffer>(buffer), reinterpret_cast<VkMemoryRequirements*>(static_cast<uintptr_t>(requirements)));
 }
 extern "C" JNIEXPORT jint JNICALL
 Java_com_valoplay_flux_VulkanNative_vkAllocateMemory(JNIEnv*, jclass, jlong device, jlong allocateInfo, jlong allocator, jlong outMemory) {
@@ -193,13 +189,13 @@ Java_com_valoplay_flux_VulkanNative_vkFreeMemory(JNIEnv*, jclass, jlong device, 
 }
 extern "C" JNIEXPORT jint JNICALL
 Java_com_valoplay_flux_VulkanNative_vkBindBufferMemory(JNIEnv*, jclass, jlong device, jlong buffer, jlong memory, jlong memoryOffset) {
-    return static_cast<jint>(vkBindBufferMemory(reinterpret_cast<VkDevice>(static_cast<uintptr_t>(device)), static_cast<VkBuffer>(buffer), static_cast<VkDeviceMemory>(memory), static_cast<VkDeviceSize>(memoryOffset)));
+    return static_cast<jint>(vkBindBufferMemory(reinterpret_cast<VkDevice>(static_cast<uintptr_t>(device)), vk4j::handle<VkBuffer>(buffer), vk4j::handle<VkDeviceMemory>(memory), static_cast<VkDeviceSize>(memoryOffset)));
 }
 extern "C" JNIEXPORT jint JNICALL
 Java_com_valoplay_flux_VulkanNative_vkMapMemory(JNIEnv*, jclass, jlong device, jlong memory, jlong offset, jlong size, jint flags, jlong outData) {
-    return static_cast<jint>(vkMapMemory(reinterpret_cast<VkDevice>(static_cast<uintptr_t>(device)), static_cast<VkDeviceMemory>(memory), static_cast<VkDeviceSize>(offset), static_cast<VkDeviceSize>(size), static_cast<VkMemoryMapFlags>(flags), reinterpret_cast<void**>(static_cast<uintptr_t>(outData))));
+    return static_cast<jint>(vkMapMemory(reinterpret_cast<VkDevice>(static_cast<uintptr_t>(device)), vk4j::handle<VkDeviceMemory>(memory), static_cast<VkDeviceSize>(offset), static_cast<VkDeviceSize>(size), static_cast<VkMemoryMapFlags>(flags), reinterpret_cast<void**>(static_cast<uintptr_t>(outData))));
 }
 extern "C" JNIEXPORT void JNICALL
 Java_com_valoplay_flux_VulkanNative_vkUnmapMemory(JNIEnv*, jclass, jlong device, jlong memory) {
-    vkUnmapMemory(reinterpret_cast<VkDevice>(static_cast<uintptr_t>(device)), static_cast<VkDeviceMemory>(memory));
+    vkUnmapMemory(reinterpret_cast<VkDevice>(static_cast<uintptr_t>(device)), vk4j::handle<VkDeviceMemory>(memory));
 }
