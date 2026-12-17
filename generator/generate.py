@@ -170,6 +170,8 @@ def parse_registry(path: pathlib.Path) -> dict:
                 raise RegistryError(f"{feature['name']}: unknown feature child <{block.tag}>")
             entries = []
             for entry in list(block):
+                if entry.tag == "comment":
+                    continue
                 if entry.tag not in KNOWN_REQUIRE_CHILDREN:
                     raise RegistryError(f"{feature['name']}: unknown <{block.tag}> child <{entry.tag}>")
                 entries.append({
@@ -212,6 +214,8 @@ def parse_registry(path: pathlib.Path) -> dict:
                     raise RegistryError(f"{ext['name']}: unknown extension child <{block.tag}>")
                 entries = []
                 for entry in list(block):
+                    if entry.tag == "comment":
+                        continue
                     if entry.tag not in KNOWN_REQUIRE_CHILDREN:
                         raise RegistryError(f"{ext['name']}: unknown <{block.tag}> child <{entry.tag}>")
                     entries.append({
