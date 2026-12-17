@@ -205,6 +205,14 @@ public final class VulkanNative {
     public static native void vkCmdResolveImage(long commandBuffer, long srcImage, int srcLayout, long dstImage, int dstLayout, int regionCount, long regions);
     public static native void vkCmdFillBuffer(long commandBuffer, long dstBuffer, long dstOffset, long size, int data);
 
+
+    // Vulkan command batch 7: dynamic state and attachment updates.
+    public static native void vkCmdUpdateBuffer(long commandBuffer, long dstBuffer, long dstOffset, long dataSize, long data);
+    public static native void vkCmdClearAttachments(long commandBuffer, int attachmentCount, long attachments, int rectCount, long rects);
+    public static native void vkCmdSetBlendConstants(long commandBuffer, long blendConstants);
+    public static native void vkCmdSetDepthBias(long commandBuffer, float constantFactor, float clamp, float slopeFactor);
+    public static native void vkCmdSetLineWidth(long commandBuffer, float lineWidth);
+
     /** Returns VK_HEADER_VERSION from the NDK Vulkan headers used to build the library. */
     public static native int nativeGetHeaderVersion();
 

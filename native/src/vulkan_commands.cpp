@@ -316,6 +316,14 @@ VK4J_VOID(vkCmdBlitImage, (JNIEnv* env, jclass, jlong cb, jlong src, jint srcLay
 VK4J_VOID(vkCmdResolveImage, (JNIEnv* env, jclass, jlong cb, jlong src, jint srcLayout, jlong dst, jint dstLayout, jint count, jlong regions), (R(cb) && R(src) && R(dst) && N(count) && (count == 0 || R(regions))), vkCmdResolveImage(H(VkCommandBuffer,cb), H(VkImage,src), static_cast<VkImageLayout>(srcLayout), H(VkImage,dst), static_cast<VkImageLayout>(dstLayout), static_cast<uint32_t>(count), P(const VkImageResolve,regions)))
 VK4J_VOID(vkCmdFillBuffer, (JNIEnv* env, jclass, jlong cb, jlong buffer, jlong offset, jlong size, jint data), (R(cb) && R(buffer) && Q(offset) && Q(size)), vkCmdFillBuffer(H(VkCommandBuffer,cb), H(VkBuffer,buffer), static_cast<VkDeviceSize>(offset), static_cast<VkDeviceSize>(size), static_cast<uint32_t>(data)))
 
+
+// Vulkan command batch 7: dynamic state and attachment updates.
+VK4J_VOID(vkCmdUpdateBuffer, (JNIEnv* env, jclass, jlong cb, jlong buffer, jlong offset, jlong size, jlong data), (R(cb) && R(buffer) && Q(offset) && Q(size) && R(data)), vkCmdUpdateBuffer(H(VkCommandBuffer,cb), H(VkBuffer,buffer), static_cast<VkDeviceSize>(offset), static_cast<VkDeviceSize>(size), P(const void,data)))
+VK4J_VOID(vkCmdClearAttachments, (JNIEnv* env, jclass, jlong cb, jint ac, jlong attachments, jint rc, jlong rects), (R(cb) && N(ac) && (ac == 0 || R(attachments)) && N(rc) && (rc == 0 || R(rects))), vkCmdClearAttachments(H(VkCommandBuffer,cb), static_cast<uint32_t>(ac), P(const VkClearAttachment,attachments), static_cast<uint32_t>(rc), P(const VkClearRect,rects)))
+VK4J_VOID(vkCmdSetBlendConstants, (JNIEnv* env, jclass, jlong cb, jlong constants), (R(cb) && R(constants)), vkCmdSetBlendConstants(H(VkCommandBuffer,cb), P(const float,constants)))
+VK4J_VOID(vkCmdSetDepthBias, (JNIEnv* env, jclass, jlong cb, jfloat constantFactor, jfloat clamp, jfloat slopeFactor), (R(cb)), vkCmdSetDepthBias(H(VkCommandBuffer,cb), constantFactor, clamp, slopeFactor))
+VK4J_VOID(vkCmdSetLineWidth, (JNIEnv* env, jclass, jlong cb, jfloat width), (R(cb)), vkCmdSetLineWidth(H(VkCommandBuffer,cb), width))
+
 #undef VK4J_RESULT
 #undef VK4J_VOID
 #undef H
