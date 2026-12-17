@@ -169,3 +169,36 @@ Java_com_valoplay_flux_VulkanNative_vkGetDeviceQueue(JNIEnv*, jclass, jlong devi
         static_cast<uint32_t>(queueFamilyIndex), static_cast<uint32_t>(queueIndex),
         reinterpret_cast<VkQueue*>(static_cast<uintptr_t>(outQueue)));
 }
+
+extern "C" JNIEXPORT jint JNICALL
+Java_com_valoplay_flux_VulkanNative_vkCreateBuffer(JNIEnv*, jclass, jlong device, jlong createInfo, jlong allocator, jlong outBuffer) {
+    return static_cast<jint>(vkCreateBuffer(reinterpret_cast<VkDevice>(static_cast<uintptr_t>(device)), reinterpret_cast<const VkBufferCreateInfo*>(static_cast<uintptr_t>(createInfo)), reinterpret_cast<const VkAllocationCallbacks*>(static_cast<uintptr_t>(allocator)), reinterpret_cast<VkBuffer*>(static_cast<uintptr_t>(outBuffer))));
+}
+extern "C" JNIEXPORT void JNICALL
+Java_com_valoplay_flux_VulkanNative_vkDestroyBuffer(JNIEnv*, jclass, jlong device, jlong buffer, jlong allocator) {
+    vkDestroyBuffer(reinterpret_cast<VkDevice>(static_cast<uintptr_t>(device)), static_cast<VkBuffer>(buffer), reinterpret_cast<const VkAllocationCallbacks*>(static_cast<uintptr_t>(allocator)));
+}
+extern "C" JNIEXPORT void JNICALL
+Java_com_valoplay_flux_VulkanNative_vkGetBufferMemoryRequirements(JNIEnv*, jclass, jlong device, jlong buffer, jlong requirements) {
+    vkGetBufferMemoryRequirements(reinterpret_cast<VkDevice>(static_cast<uintptr_t>(device)), static_cast<VkBuffer>(buffer), reinterpret_cast<VkMemoryRequirements*>(static_cast<uintptr_t>(requirements)));
+}
+extern "C" JNIEXPORT jint JNICALL
+Java_com_valoplay_flux_VulkanNative_vkAllocateMemory(JNIEnv*, jclass, jlong device, jlong allocateInfo, jlong allocator, jlong outMemory) {
+    return static_cast<jint>(vkAllocateMemory(reinterpret_cast<VkDevice>(static_cast<uintptr_t>(device)), reinterpret_cast<const VkMemoryAllocateInfo*>(static_cast<uintptr_t>(allocateInfo)), reinterpret_cast<const VkAllocationCallbacks*>(static_cast<uintptr_t>(allocator)), reinterpret_cast<VkDeviceMemory*>(static_cast<uintptr_t>(outMemory))));
+}
+extern "C" JNIEXPORT void JNICALL
+Java_com_valoplay_flux_VulkanNative_vkFreeMemory(JNIEnv*, jclass, jlong device, jlong memory, jlong allocator) {
+    vkFreeMemory(reinterpret_cast<VkDevice>(static_cast<uintptr_t>(device)), static_cast<VkDeviceMemory>(memory), reinterpret_cast<const VkAllocationCallbacks*>(static_cast<uintptr_t>(allocator)));
+}
+extern "C" JNIEXPORT jint JNICALL
+Java_com_valoplay_flux_VulkanNative_vkBindBufferMemory(JNIEnv*, jclass, jlong device, jlong buffer, jlong memory, jlong memoryOffset) {
+    return static_cast<jint>(vkBindBufferMemory(reinterpret_cast<VkDevice>(static_cast<uintptr_t>(device)), static_cast<VkBuffer>(buffer), static_cast<VkDeviceMemory>(memory), static_cast<VkDeviceSize>(memoryOffset)));
+}
+extern "C" JNIEXPORT jint JNICALL
+Java_com_valoplay_flux_VulkanNative_vkMapMemory(JNIEnv*, jclass, jlong device, jlong memory, jlong offset, jlong size, jint flags, jlong outData) {
+    return static_cast<jint>(vkMapMemory(reinterpret_cast<VkDevice>(static_cast<uintptr_t>(device)), static_cast<VkDeviceMemory>(memory), static_cast<VkDeviceSize>(offset), static_cast<VkDeviceSize>(size), static_cast<VkMemoryMapFlags>(flags), reinterpret_cast<void**>(static_cast<uintptr_t>(outData))));
+}
+extern "C" JNIEXPORT void JNICALL
+Java_com_valoplay_flux_VulkanNative_vkUnmapMemory(JNIEnv*, jclass, jlong device, jlong memory) {
+    vkUnmapMemory(reinterpret_cast<VkDevice>(static_cast<uintptr_t>(device)), static_cast<VkDeviceMemory>(memory));
+}
