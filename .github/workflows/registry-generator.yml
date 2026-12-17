@@ -1,0 +1,24 @@
+name: Registry generator
+
+on:
+  push:
+    paths:
+      - "generator/**"
+      - ".github/workflows/registry-generator.yml"
+  pull_request:
+    paths:
+      - "generator/**"
+      - ".github/workflows/registry-generator.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile generator
+        run: python -m py_compile generator/generate.py
+      - name: Run generator tests
+        run: python -m unittest discover -s generator/tests -v
