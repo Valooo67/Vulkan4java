@@ -59,6 +59,18 @@ class RegistryGeneratorSmokeTest(unittest.TestCase):
         self.assertEqual(result["types"][1]["name"], "PFN_vkTestCallback")
         self.assertEqual(result["types"][1]["category"], "funcpointer")
 
+    def test_feature_deprecate_block_is_preserved(self):
+        xml = FIXTURE.replace(
+            '</require>',
+            '</require><deprecate><command name="vkCreateInstance"/></deprecate>'
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / "vk.xml"
+            path.write_text(xml, encoding="utf-8")
+            result = MODULE.parse_registry(path)
+        self.assertEqual(result["features"][0]["blocks"][-1]["kind"], "deprecate")
+        self.assertEqual(result["features"][0]["blocks"][-1]["entries"][0]["name"], "vkCreateInstance")
+
     def test_unknown_require_node_fails_closed(self):
         xml = FIXTURE.replace("<command name=\"vkCreateInstance\"/>",
                               "<mystery name=\"vkCreateInstance\"/>")
