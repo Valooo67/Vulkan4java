@@ -142,6 +142,58 @@ class RegistryGeneratorSmokeTest(unittest.TestCase):
         self.assertEqual(commands[2]["return_type"], "VkResult")
         self.assertEqual(commands[2]["params"][0]["name"], "pOut")
 
+    def test_vulkansc_only_extension_command_is_excluded(self):
+        xml = FIXTURE.replace(
+            '</commands>',
+            '<command><proto><type>VkResult</type> <name>vkOnlyScCommand</name></proto>'
+            '<param><type>VkInstance</type> <name>instance</name></param></command></commands>'
+        ).replace(
+            '</extensions>',
+            '<extension name="VK_SC_only" supported="vulkansc"><require>'
+            '<command name="vkOnlyScCommand"/></require></extension></extensions>'
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / "vk.xml"
+            path.write_text(xml, encoding="utf-8")
+            data = MODULE.parse_registry(path)
+        self.assertNotIn("vkOnlyScCommand", {c["name"] for c in data["commands"]})
+
+    def test_sc_only_parameter_variant_is_removed(self):
+        xml = FIXTURE.replace(
+            '</param></command>',
+            '</param><param api="vulkansc"><type>VkInstance</type>* <name>pScOnly</name></param></command>'
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / "vk.xml"
+            path.write_text(xml, encoding="utf-8")
+            data = MODULE.parse_registry(path)
+        self.assertEqual(len(data["commands"][0]["params"]), 1)
+
+    def test_android_platform_guard_is_inherited_from_extension(self):
+        xml = FIXTURE.replace(
+            '</commands>',
+            '<command><proto><type>VkResult</type> <name>vkCreateAndroidTestSurface</name></proto>'
+            '<param><type>VkInstance</type> <name>instance</name></param></command></commands>'
+        ).replace(
+            '</extensions>',
+            '<extension name="VK_ANDROID_test" supported="vulkan" platform="android">'
+            '<require><command name="vkCreateAndroidTestSurface"/></require>'
+            '</extension></extensions>'
+        ).replace(
+            '</registry>',
+            '<platforms><platform name="android" protect="VK_USE_PLATFORM_ANDROID_KHR"/></platforms></registry>'
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / "vk.xml"
+            path.write_text(xml, encoding="utf-8")
+            data = MODULE.parse_registry(path)
+            MODULE.emit_command_bindings(data, pathlib.Path(directory))
+            generated = (pathlib.Path(directory) / "native/generated/vk_commands_jni.cpp").read_text()
+        command = next(c for c in data["commands"] if c["name"] == "vkCreateAndroidTestSurface")
+        self.assertEqual(command["protects"], ["VK_USE_PLATFORM_ANDROID_KHR"])
+        self.assertIn("#if defined(VK_USE_PLATFORM_ANDROID_KHR)", generated)
+        self.assertIn("vkCreateAndroidTestSurface", generated)
+
     def test_unknown_require_node_fails_closed(self):
         xml = FIXTURE.replace("<command name=\"vkCreateInstance\"/>",
                               "<mystery name=\"vkCreateInstance\"/>")

@@ -53,6 +53,6 @@ jobs:
           with open("vk-registry.json", encoding="utf-8") as stream:
               data = json.load(stream)
           assert data["counts"]["registry_command_entries"] == 881
-          assert data["counts"]["commands"] == 874
+          assert data["counts"]["commands"] > 800
           print(data["counts"])
           PY

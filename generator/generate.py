@@ -136,6 +136,8 @@ def parse_registry(path: pathlib.Path) -> dict:
                     raise RegistryError("command prototype missing name or return type")
             params = []
             for param in node.findall("param"):
+                if not supports_vulkan(param.get("api", "")):
+                    continue
                 pname = text_of(param.find("name"))
                 ptype = text_of(param.find("type"))
                 declaration = declaration_of(param)
@@ -166,9 +168,6 @@ def parse_registry(path: pathlib.Path) -> dict:
                 "protect": node.get("protect", ""),
                 "protects": [],
             })
-
-    deduplicate_commands(result["commands"])
-    resolve_command_aliases(result["commands"])
 
     for group in root.findall("enums"):
         if not supports_vulkan(group.get("api", "")):
@@ -269,6 +268,9 @@ def parse_registry(path: pathlib.Path) -> dict:
     platforms_node = root.find("platforms")
     if platforms_node is not None:
         result["platforms"] = [dict(node.attrib) for node in platforms_node.findall("platform")]
+    filter_vulkan_commands(result["commands"], result["features"], result["extensions"])
+    deduplicate_commands(result["commands"])
+    resolve_command_aliases(result["commands"])
     apply_command_platform_protects(result["commands"], result["extensions"], result["platforms"])
     tags_node = root.find("tags")
     if tags_node is not None:
@@ -395,6 +397,35 @@ def resolve_command_aliases(commands: list[dict]) -> None:
 
 
 ANDROID_PROTECTS = {"VK_USE_PLATFORM_ANDROID_KHR"}
+
+
+def filter_vulkan_commands(commands: list[dict], features: list[dict],
+                          extensions: list[dict]) -> None:
+    """Drop shared command declarations used only by Vulkan SC extensions."""
+    required_by_vulkan: set[str] = set()
+    for feature in features:
+        if not supports_vulkan(feature.get("api", "")):
+            continue
+        for block in feature["blocks"]:
+            if block["kind"] == "require":
+                required_by_vulkan.update(
+                    entry["name"] for entry in block["entries"]
+                    if entry["kind"] == "command" and entry["name"]
+                )
+    for extension in extensions:
+        if extension.get("supported") and not supports_vulkan(extension["supported"]):
+            continue
+        for block in extension["blocks"]:
+            if block["kind"] == "require":
+                required_by_vulkan.update(
+                    entry["name"] for entry in block["entries"]
+                    if entry["kind"] == "command" and entry["name"]
+                )
+
+    commands[:] = [
+        command for command in commands
+        if command.get("api") or command["name"] in required_by_vulkan
+    ]
 
 
 def apply_command_platform_protects(commands: list[dict], extensions: list[dict],
