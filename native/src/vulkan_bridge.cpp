@@ -83,3 +83,37 @@ extern "C" JNIEXPORT jint JNICALL
 Java_com_valoplay_flux_VulkanNative_nativeGetHeaderVersion(JNIEnv*, jclass) {
     return static_cast<jint>(VK_HEADER_VERSION);
 }
+
+extern "C" JNIEXPORT jlong JNICALL
+Java_com_valoplay_flux_VulkanNative_nativeGetInstanceProcAddr(
+    JNIEnv* env, jclass, jlong instanceAddress, jstring commandName) {
+    if (commandName == nullptr) {
+        return 0;
+    }
+    const char* name = env->GetStringUTFChars(commandName, nullptr);
+    if (name == nullptr) {
+        return 0;
+    }
+    const auto instance = reinterpret_cast<VkInstance>(
+        static_cast<uintptr_t>(instanceAddress));
+    const auto function = vkGetInstanceProcAddr(instance, name);
+    env->ReleaseStringUTFChars(commandName, name);
+    return static_cast<jlong>(reinterpret_cast<uintptr_t>(function));
+}
+
+extern "C" JNIEXPORT jlong JNICALL
+Java_com_valoplay_flux_VulkanNative_nativeGetDeviceProcAddr(
+    JNIEnv* env, jclass, jlong deviceAddress, jstring commandName) {
+    if (commandName == nullptr) {
+        return 0;
+    }
+    const char* name = env->GetStringUTFChars(commandName, nullptr);
+    if (name == nullptr) {
+        return 0;
+    }
+    const auto device = reinterpret_cast<VkDevice>(
+        static_cast<uintptr_t>(deviceAddress));
+    const auto function = vkGetDeviceProcAddr(device, name);
+    env->ReleaseStringUTFChars(commandName, name);
+    return static_cast<jlong>(reinterpret_cast<uintptr_t>(function));
+}
