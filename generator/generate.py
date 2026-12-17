@@ -164,7 +164,7 @@ def parse_registry(path: pathlib.Path) -> dict:
             "blocks": [],
         }
         for block in list(node):
-            if block.tag not in {"require", "remove"}:
+            if block.tag not in {"require", "remove", "deprecate"}:
                 if block.tag == "comment":
                     continue
                 raise RegistryError(f"{feature['name']}: unknown feature child <{block.tag}>")
