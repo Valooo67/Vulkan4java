@@ -269,6 +269,15 @@ class RegistryGeneratorSmokeTest(unittest.TestCase):
             self.assertIn(" " + name + "(", java_source)
             self.assertIn(name + ",", cpp_source)
 
+    def test_batch_fifteen_dispatch_based_physical_device_queries(self):
+        root = SCRIPT.parents[1]
+        java_source = (root / "java/com/valoplay/flux/VulkanNative.java").read_text(encoding="utf-8")
+        cpp_source = (root / "native/src/vulkan_commands.cpp").read_text(encoding="utf-8")
+        for name in ("vkGetPhysicalDeviceProperties2", "vkGetPhysicalDeviceFeatures2", "vkGetPhysicalDeviceMemoryProperties2", "vkGetPhysicalDeviceQueueFamilyProperties2", "vkGetPhysicalDeviceFormatProperties2"):
+            self.assertIn(" " + name + "(", java_source)
+            self.assertIn("Java_com_valoplay_flux_VulkanNative_" + name, cpp_source)
+            self.assertIn("PFN_" + name, cpp_source)
+
     def test_unknown_require_node_fails_closed(self):
         xml = FIXTURE.replace("<command name=\"vkCreateInstance\"/>",
                               "<mystery name=\"vkCreateInstance\"/>")

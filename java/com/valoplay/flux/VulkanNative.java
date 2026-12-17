@@ -238,6 +238,14 @@ public final class VulkanNative {
     public static native void vkGetRenderAreaGranularity(long device, long renderPass, long granularity);
     public static native void vkCmdExecuteCommands(long commandBuffer, int commandBufferCount, long commandBuffers);
 
+
+    // Vulkan command batch 15: dispatch-address Vulkan 1.1 physical-device queries.
+    public static native void vkGetPhysicalDeviceProperties2(long functionAddress, long physicalDevice, long properties);
+    public static native void vkGetPhysicalDeviceFeatures2(long functionAddress, long physicalDevice, long features);
+    public static native void vkGetPhysicalDeviceMemoryProperties2(long functionAddress, long physicalDevice, long memoryProperties);
+    public static native void vkGetPhysicalDeviceQueueFamilyProperties2(long functionAddress, long physicalDevice, long propertyCount, long properties);
+    public static native void vkGetPhysicalDeviceFormatProperties2(long functionAddress, long physicalDevice, int format, long properties);
+
     /** Returns VK_HEADER_VERSION from the NDK Vulkan headers used to build the library. */
     public static native int nativeGetHeaderVersion();
 

@@ -360,6 +360,39 @@ VK4J_RESULT(vkEnumerateDeviceExtensionProperties, (JNIEnv* env, jclass, jlong ph
 VK4J_VOID(vkGetRenderAreaGranularity, (JNIEnv* env, jclass, jlong device, jlong renderPass, jlong granularity), (R(device) && R(renderPass) && R(granularity)), vkGetRenderAreaGranularity(H(VkDevice,device), H(VkRenderPass,renderPass), P(VkExtent2D,granularity)))
 VK4J_VOID(vkCmdExecuteCommands, (JNIEnv* env, jclass, jlong cb, jint count, jlong buffers), (R(cb) && N(count) && count > 0 && R(buffers)), vkCmdExecuteCommands(H(VkCommandBuffer,cb), static_cast<uint32_t>(count), P(const VkCommandBuffer,buffers)))
 
+
+// Vulkan command batch 15: dispatch-address Vulkan 1.1 physical-device queries.
+extern "C" JNIEXPORT void JNICALL Java_com_valoplay_flux_VulkanNative_vkGetPhysicalDeviceProperties2(JNIEnv* env, jclass, jlong functionAddress, jlong physical, jlong properties) {
+    if (!(R(functionAddress) && R(physical) && R(properties))) return;
+    auto fn = reinterpret_cast<PFN_vkGetPhysicalDeviceProperties2>(static_cast<uintptr_t>(functionAddress));
+    if (fn == nullptr) { jclass errorClass = env->FindClass("java/lang/IllegalStateException"); if (errorClass != nullptr) env->ThrowNew(errorClass, "Vulkan function pointer is null"); return; }
+    fn(H(VkPhysicalDevice,physical), P(VkPhysicalDeviceProperties2,properties));
+}
+extern "C" JNIEXPORT void JNICALL Java_com_valoplay_flux_VulkanNative_vkGetPhysicalDeviceFeatures2(JNIEnv* env, jclass, jlong functionAddress, jlong physical, jlong features) {
+    if (!(R(functionAddress) && R(physical) && R(features))) return;
+    auto fn = reinterpret_cast<PFN_vkGetPhysicalDeviceFeatures2>(static_cast<uintptr_t>(functionAddress));
+    if (fn == nullptr) { jclass errorClass = env->FindClass("java/lang/IllegalStateException"); if (errorClass != nullptr) env->ThrowNew(errorClass, "Vulkan function pointer is null"); return; }
+    fn(H(VkPhysicalDevice,physical), P(VkPhysicalDeviceFeatures2,features));
+}
+extern "C" JNIEXPORT void JNICALL Java_com_valoplay_flux_VulkanNative_vkGetPhysicalDeviceMemoryProperties2(JNIEnv* env, jclass, jlong functionAddress, jlong physical, jlong properties) {
+    if (!(R(functionAddress) && R(physical) && R(properties))) return;
+    auto fn = reinterpret_cast<PFN_vkGetPhysicalDeviceMemoryProperties2>(static_cast<uintptr_t>(functionAddress));
+    if (fn == nullptr) { jclass errorClass = env->FindClass("java/lang/IllegalStateException"); if (errorClass != nullptr) env->ThrowNew(errorClass, "Vulkan function pointer is null"); return; }
+    fn(H(VkPhysicalDevice,physical), P(VkPhysicalDeviceMemoryProperties2,properties));
+}
+extern "C" JNIEXPORT void JNICALL Java_com_valoplay_flux_VulkanNative_vkGetPhysicalDeviceQueueFamilyProperties2(JNIEnv* env, jclass, jlong functionAddress, jlong physical, jlong count, jlong properties) {
+    if (!(R(functionAddress) && R(physical) && R(count))) return;
+    auto fn = reinterpret_cast<PFN_vkGetPhysicalDeviceQueueFamilyProperties2>(static_cast<uintptr_t>(functionAddress));
+    if (fn == nullptr) { jclass errorClass = env->FindClass("java/lang/IllegalStateException"); if (errorClass != nullptr) env->ThrowNew(errorClass, "Vulkan function pointer is null"); return; }
+    fn(H(VkPhysicalDevice,physical), P(uint32_t,count), P(VkQueueFamilyProperties2,properties));
+}
+extern "C" JNIEXPORT void JNICALL Java_com_valoplay_flux_VulkanNative_vkGetPhysicalDeviceFormatProperties2(JNIEnv* env, jclass, jlong functionAddress, jlong physical, jint format, jlong properties) {
+    if (!(R(functionAddress) && R(physical) && R(properties))) return;
+    auto fn = reinterpret_cast<PFN_vkGetPhysicalDeviceFormatProperties2>(static_cast<uintptr_t>(functionAddress));
+    if (fn == nullptr) { jclass errorClass = env->FindClass("java/lang/IllegalStateException"); if (errorClass != nullptr) env->ThrowNew(errorClass, "Vulkan function pointer is null"); return; }
+    fn(H(VkPhysicalDevice,physical), static_cast<VkFormat>(format), P(VkFormatProperties2,properties));
+}
+
 #undef VK4J_RESULT
 #undef VK4J_VOID
 #undef H
