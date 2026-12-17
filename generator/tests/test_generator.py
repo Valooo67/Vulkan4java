@@ -49,8 +49,8 @@ class RegistryGeneratorSmokeTest(unittest.TestCase):
 
     def test_function_pointer_type_name_from_proto(self):
         xml = FIXTURE.replace(
-            '<type category="handle"><type>VK_DEFINE_HANDLE</type>(<name>VkInstance</name>)</type>',
-            '<type category="funcpointer"><proto><type>void</type> <name>PFN_vkTestCallback</name></proto><param><type>void</type>* <name>pUserData</name></param></type>'
+            '</types>',
+            '<type category="funcpointer"><proto><type>void</type> <name>PFN_vkTestCallback</name></proto><param><type>void</type>* <name>pUserData</name></param></type></types>'
         )
         with tempfile.TemporaryDirectory() as directory:
             path = pathlib.Path(directory) / "vk.xml"
