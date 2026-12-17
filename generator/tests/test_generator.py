@@ -213,9 +213,9 @@ class RegistryGeneratorSmokeTest(unittest.TestCase):
         java_source = (root / "java/com/valoplay/flux/VulkanNative.java").read_text(encoding="utf-8")
         command_source = (root / "native/src/vulkan_commands.cpp").read_text(encoding="utf-8")
         bridge_source = (root / "native/src/vulkan_bridge.cpp").read_text(encoding="utf-8")
-        declarations = set(re.findall(r"public static native \\w+ (vk\\w+)\\(", java_source))
-        macro_wrappers = set(re.findall(r"VK4J_(?:RESULT|VOID)\\((vk\\w+),", command_source))
-        direct_wrappers = set(re.findall(r"Java_com_valoplay_flux_VulkanNative_(vk\\w+)\\s*\\(", bridge_source))
+        declarations = set(re.findall(r"public static native \w+ (vk\w+)\(", java_source))
+        macro_wrappers = set(re.findall(r"VK4J_(?:RESULT|VOID)\((vk\w+),", command_source))
+        direct_wrappers = set(re.findall(r"Java_com_valoplay_flux_VulkanNative_(vk\w+)\s*\(", bridge_source))
         self.assertEqual(declarations, macro_wrappers | direct_wrappers)
 
     def test_unknown_require_node_fails_closed(self):
