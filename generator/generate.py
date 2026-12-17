@@ -76,7 +76,7 @@ def parse_registry(path: pathlib.Path) -> dict:
     types_node = root.find("types")
     if types_node is not None:
         for node in types_node.findall("type"):
-            name = node.get("name") or text_of(node.find("name"))
+            name = node.get("name") or text_of(node.find("name")) or text_of(node.find("proto/name"))
             if not name:
                 # Some type declarations are intentionally unnamed category wrappers.
                 if node.get("category") in {"include", "define"}:
