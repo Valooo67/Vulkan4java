@@ -1,0 +1,23 @@
+add_library(Vulkan4java SHARED
+    src/vulkan_bridge.cpp
+)
+
+target_compile_features(Vulkan4java PRIVATE cxx_std_17)
+target_compile_options(Vulkan4java PRIVATE
+    -Wall
+    -Wextra
+    -Werror=return-type
+)
+
+find_library(ANDROID_LOG_LIB log REQUIRED)
+find_library(ANDROID_VULKAN_LIB vulkan REQUIRED)
+
+target_link_libraries(Vulkan4java
+    PRIVATE
+    ${ANDROID_VULKAN_LIB}
+    ${ANDROID_LOG_LIB}
+)
+
+target_include_directories(Vulkan4java PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
