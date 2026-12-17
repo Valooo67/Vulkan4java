@@ -254,6 +254,14 @@ public final class VulkanNative {
     public static native void vkGetBufferMemoryRequirements2(long functionAddress, long device, long info, long requirements);
     public static native void vkGetImageMemoryRequirements2(long functionAddress, long device, long info, long requirements);
 
+
+    // Vulkan command batch 17: Vulkan 1.2 timeline semaphores and buffer device addresses.
+    public static native int vkGetSemaphoreCounterValue(long functionAddress, long device, long semaphore, long value);
+    public static native int vkWaitSemaphores(long functionAddress, long device, long waitInfo, long timeout);
+    public static native int vkSignalSemaphore(long functionAddress, long device, long signalInfo);
+    public static native long vkGetBufferDeviceAddress(long functionAddress, long device, long info);
+    public static native long vkGetBufferOpaqueCaptureAddress(long functionAddress, long device, long info);
+
     /** Returns VK_HEADER_VERSION from the NDK Vulkan headers used to build the library. */
     public static native int nativeGetHeaderVersion();
 

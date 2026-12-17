@@ -426,6 +426,39 @@ extern "C" JNIEXPORT void JNICALL Java_com_valoplay_flux_VulkanNative_vkGetImage
     fn(H(VkDevice,device), P(const VkImageMemoryRequirementsInfo2,info), P(VkMemoryRequirements2,requirements));
 }
 
+
+// Vulkan command batch 17: Vulkan 1.2 timeline semaphores and buffer device addresses.
+extern "C" JNIEXPORT jint JNICALL Java_com_valoplay_flux_VulkanNative_vkGetSemaphoreCounterValue(JNIEnv* env, jclass, jlong functionAddress, jlong device, jlong semaphore, jlong value) {
+    if (!(R(functionAddress) && R(device) && R(semaphore) && R(value))) return VK_ERROR_INITIALIZATION_FAILED;
+    auto fn = reinterpret_cast<PFN_vkGetSemaphoreCounterValue>(static_cast<uintptr_t>(functionAddress));
+    if (fn == nullptr) { jclass errorClass = env->FindClass("java/lang/IllegalStateException"); if (errorClass != nullptr) env->ThrowNew(errorClass, "Vulkan function pointer is null"); return VK_ERROR_INITIALIZATION_FAILED; }
+    return static_cast<jint>(fn(H(VkDevice,device), H(VkSemaphore,semaphore), P(uint64_t,value)));
+}
+extern "C" JNIEXPORT jint JNICALL Java_com_valoplay_flux_VulkanNative_vkWaitSemaphores(JNIEnv* env, jclass, jlong functionAddress, jlong device, jlong info, jlong timeout) {
+    if (!(R(functionAddress) && R(device) && R(info) && Q(timeout))) return VK_ERROR_INITIALIZATION_FAILED;
+    auto fn = reinterpret_cast<PFN_vkWaitSemaphores>(static_cast<uintptr_t>(functionAddress));
+    if (fn == nullptr) { jclass errorClass = env->FindClass("java/lang/IllegalStateException"); if (errorClass != nullptr) env->ThrowNew(errorClass, "Vulkan function pointer is null"); return VK_ERROR_INITIALIZATION_FAILED; }
+    return static_cast<jint>(fn(H(VkDevice,device), P(const VkSemaphoreWaitInfo,info), static_cast<uint64_t>(timeout)));
+}
+extern "C" JNIEXPORT jint JNICALL Java_com_valoplay_flux_VulkanNative_vkSignalSemaphore(JNIEnv* env, jclass, jlong functionAddress, jlong device, jlong info) {
+    if (!(R(functionAddress) && R(device) && R(info))) return VK_ERROR_INITIALIZATION_FAILED;
+    auto fn = reinterpret_cast<PFN_vkSignalSemaphore>(static_cast<uintptr_t>(functionAddress));
+    if (fn == nullptr) { jclass errorClass = env->FindClass("java/lang/IllegalStateException"); if (errorClass != nullptr) env->ThrowNew(errorClass, "Vulkan function pointer is null"); return VK_ERROR_INITIALIZATION_FAILED; }
+    return static_cast<jint>(fn(H(VkDevice,device), P(const VkSemaphoreSignalInfo,info)));
+}
+extern "C" JNIEXPORT jlong JNICALL Java_com_valoplay_flux_VulkanNative_vkGetBufferDeviceAddress(JNIEnv* env, jclass, jlong functionAddress, jlong device, jlong info) {
+    if (!(R(functionAddress) && R(device) && R(info))) return 0;
+    auto fn = reinterpret_cast<PFN_vkGetBufferDeviceAddress>(static_cast<uintptr_t>(functionAddress));
+    if (fn == nullptr) { jclass errorClass = env->FindClass("java/lang/IllegalStateException"); if (errorClass != nullptr) env->ThrowNew(errorClass, "Vulkan function pointer is null"); return 0; }
+    return static_cast<jlong>(fn(H(VkDevice,device), P(const VkBufferDeviceAddressInfo,info)));
+}
+extern "C" JNIEXPORT jlong JNICALL Java_com_valoplay_flux_VulkanNative_vkGetBufferOpaqueCaptureAddress(JNIEnv* env, jclass, jlong functionAddress, jlong device, jlong info) {
+    if (!(R(functionAddress) && R(device) && R(info))) return 0;
+    auto fn = reinterpret_cast<PFN_vkGetBufferOpaqueCaptureAddress>(static_cast<uintptr_t>(functionAddress));
+    if (fn == nullptr) { jclass errorClass = env->FindClass("java/lang/IllegalStateException"); if (errorClass != nullptr) env->ThrowNew(errorClass, "Vulkan function pointer is null"); return 0; }
+    return static_cast<jlong>(fn(H(VkDevice,device), P(const VkBufferDeviceAddressInfo,info)));
+}
+
 #undef VK4J_RESULT
 #undef VK4J_VOID
 #undef H
