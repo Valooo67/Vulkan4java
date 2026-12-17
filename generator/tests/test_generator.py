@@ -99,6 +99,49 @@ class RegistryGeneratorSmokeTest(unittest.TestCase):
             result = MODULE.parse_registry(path)
         self.assertEqual(len(result["features"][0]["blocks"][0]["entries"]), 3)
 
+    def test_android_handle_output_pointer_and_function_pointer_return(self):
+        xml = FIXTURE.replace(
+            '</commands>',
+            '<command><proto><type>PFN_vkVoidFunction</type> <name>vkGetTestFunction</name></proto>'
+            '<param><type>VkInstance</type> <name>instance</name></param></command>'
+            '<command><proto><type>VkResult</type> <name>vkGetTestBuffer</name></proto>'
+            '<param><type>VkBuffer</type>* <name>pBuffer</name></param></command></commands>'
+        ).replace(
+            '</types>',
+            '<type category="handle"><type>VK_DEFINE_NON_DISPATCHABLE_HANDLE</type>(<name>VkBuffer</name>)</type>'
+            '<type category="funcpointer"><proto><type>void</type> <name>PFN_vkVoidFunction</name></proto></type></types>'
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / "vk.xml"
+            path.write_text(xml, encoding="utf-8")
+            data = MODULE.parse_registry(path)
+            MODULE.emit_command_bindings(data, pathlib.Path(directory))
+            generated = (pathlib.Path(directory) / "native/generated/vk_commands_jni.cpp").read_text()
+        self.assertIn("vk4j_pointer<VkBuffer*>(arg0)", generated)
+        self.assertIn("reinterpret_cast<uintptr_t>(result)", generated)
+
+    def test_vulkansc_duplicate_prototype_is_excluded(self):
+        xml = FIXTURE.replace(
+            '</commands>',
+            '<command api="vulkansc"><proto><type>VkResult</type> <name>vkCreateInstance</name></proto>'
+            '<param><type>VkInstance</type>* <name>pOther</name></param></command></commands>'
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / "vk.xml"
+            path.write_text(xml, encoding="utf-8")
+            data = MODULE.parse_registry(path)
+        self.assertEqual(len([c for c in data["commands"] if c["name"] == "vkCreateInstance"]), 1)
+
+    def test_command_alias_chains_resolve_to_terminal_signature(self):
+        commands = [
+            {"name":"vkTerminal","alias":"","return_type":"VkResult","params":[{"name":"pOut","type":"VkInstance","declaration":"VkInstance*","pointer_depth":1} ]},
+            {"name":"vkMiddle","alias":"vkTerminal","return_type":"","params":[]},
+            {"name":"vkTop","alias":"vkMiddle","return_type":"","params":[]},
+        ]
+        MODULE.resolve_command_aliases(commands)
+        self.assertEqual(commands[2]["return_type"], "VkResult")
+        self.assertEqual(commands[2]["params"][0]["name"], "pOut")
+
     def test_unknown_require_node_fails_closed(self):
         xml = FIXTURE.replace("<command name=\"vkCreateInstance\"/>",
                               "<mystery name=\"vkCreateInstance\"/>")

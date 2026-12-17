@@ -42,6 +42,23 @@ def text_of(node: ET.Element | None) -> str:
     return "".join(node.itertext()).strip()
 
 
+def declaration_of(node: ET.Element) -> str:
+    """Return a C declarator without XML documentation comments."""
+    parts = [node.text or ""]
+    for child in node:
+        if child.tag == "comment":
+            break
+        parts.append(child.text or "")
+        parts.append(child.tail or "")
+    return "".join(parts).strip()
+
+
+def supports_vulkan(api_list: str) -> bool:
+    if not api_list:
+        return True
+    return any(item.strip() in {"vulkan", "vulkanbase"} for item in api_list.split(","))
+
+
 def parse_registry(path: pathlib.Path) -> dict:
     try:
         tree = ET.parse(path)
@@ -76,6 +93,9 @@ def parse_registry(path: pathlib.Path) -> dict:
     types_node = root.find("types")
     if types_node is not None:
         for node in types_node.findall("type"):
+            api = node.get("api", "")
+            if not supports_vulkan(api):
+                continue
             name = node.get("name") or text_of(node.find("name")) or text_of(node.find("proto/name"))
             if not name:
                 # Some type declarations are intentionally unnamed category wrappers.
@@ -84,6 +104,7 @@ def parse_registry(path: pathlib.Path) -> dict:
                 raise RegistryError("unnamed <type> declaration: category=" + repr(node.get("category")) + ", attributes=" + repr(dict(node.attrib)) + ", xml=" + ET.tostring(node, encoding="unicode")[:500])
             result["types"].append({
                 "name": name,
+                "api": api,
                 "category": node.get("category", ""),
                 "alias": node.get("alias", ""),
                 "requires": node.get("requires", ""),
@@ -93,8 +114,14 @@ def parse_registry(path: pathlib.Path) -> dict:
             })
 
     commands_node = root.find("commands")
+    registry_command_entries = 0
     if commands_node is not None:
-        for node in commands_node.findall("command"):
+        command_nodes = commands_node.findall("command")
+        registry_command_entries = len(command_nodes)
+        for node in command_nodes:
+            api = node.get("api", "")
+            if not supports_vulkan(api):
+                continue
             alias = node.get("alias", "")
             proto = node.find("proto")
             if node.get("name") and alias:
@@ -111,14 +138,15 @@ def parse_registry(path: pathlib.Path) -> dict:
             for param in node.findall("param"):
                 pname = text_of(param.find("name"))
                 ptype = text_of(param.find("type"))
+                declaration = declaration_of(param)
                 if not pname or not ptype:
                     raise RegistryError(f"{name}: parameter missing name or type")
                 params.append({
                     "name": pname,
                     "type": ptype,
-                    "declaration": text_of(param),
-                    "pointer_depth": max(text_of(param).count("*"), 1 if "[" in text_of(param) else 0),
-                    "const": "const" in (param.text or ""),
+                    "declaration": declaration,
+                    "pointer_depth": max(declaration.count("*"), 1 if "[" in declaration else 0),
+                    "const": "const" in declaration,
                     "len": param.get("len", ""),
                     "altlen": param.get("altlen", ""),
                     "optional": param.get("optional", ""),
@@ -126,6 +154,7 @@ def parse_registry(path: pathlib.Path) -> dict:
                 })
             result["commands"].append({
                 "name": name,
+                "api": api,
                 "alias": alias,
                 "return_type": return_type,
                 "params": params,
@@ -135,11 +164,15 @@ def parse_registry(path: pathlib.Path) -> dict:
                 "render_pass": node.get("renderpass", ""),
                 "video_coding": node.get("videocoding", ""),
                 "protect": node.get("protect", ""),
+                "protects": [],
             })
 
+    deduplicate_commands(result["commands"])
     resolve_command_aliases(result["commands"])
 
     for group in root.findall("enums"):
+        if not supports_vulkan(group.get("api", "")):
+            continue
         group_name = require_attr(group, "name", "<enums>")
         for node in group.findall("enum"):
             result["enums"].append({
@@ -236,6 +269,7 @@ def parse_registry(path: pathlib.Path) -> dict:
     platforms_node = root.find("platforms")
     if platforms_node is not None:
         result["platforms"] = [dict(node.attrib) for node in platforms_node.findall("platform")]
+    apply_command_platform_protects(result["commands"], result["extensions"], result["platforms"])
     tags_node = root.find("tags")
     if tags_node is not None:
         result["tags"] = [dict(node.attrib) for node in tags_node.findall("tag")]
@@ -259,6 +293,10 @@ def parse_registry(path: pathlib.Path) -> dict:
     }
     for section in ("features", "extensions"):
         for owner in result[section]:
+            if section == "features" and not supports_vulkan(owner.get("api", "")):
+                continue
+            if section == "extensions" and owner.get("supported") and not supports_vulkan(owner["supported"]):
+                continue
             for block in owner["blocks"]:
                 for item in block["entries"]:
                     name = item["name"]
@@ -276,6 +314,7 @@ def parse_registry(path: pathlib.Path) -> dict:
     result["counts"] = {
         "types": len(result["types"]),
         "commands": len(result["commands"]),
+        "registry_command_entries": registry_command_entries,
         "enum_values": len(result["enums"]),
         "features": len(result["features"]),
         "extensions": len(result["extensions"]),
@@ -311,23 +350,90 @@ def emit_java(data: dict, out: pathlib.Path) -> None:
 
 
 
+def deduplicate_commands(commands: list[dict]) -> None:
+    """Remove only byte-for-byte compatible repeated Vulkan declarations."""
+    unique: dict[str, dict] = {}
+    ordered: list[dict] = []
+    for command in commands:
+        name = command["name"]
+        previous = unique.get(name)
+        if previous is None:
+            unique[name] = command
+            ordered.append(command)
+            continue
+        signature = (command["alias"], command["return_type"], command["params"])
+        previous_signature = (previous["alias"], previous["return_type"], previous["params"])
+        if signature != previous_signature:
+            raise RegistryError(f"{name}: conflicting Vulkan command declarations")
+    commands[:] = ordered
+
+
 def resolve_command_aliases(commands: list[dict]) -> None:
     by_name = {item["name"]: item for item in commands}
+    state: dict[str, int] = {}
+
+    def resolve(name: str, chain: list[str]) -> dict:
+        if name not in by_name:
+            raise RegistryError(f"{chain[-1]}: unknown command alias target {name}")
+        status = state.get(name, 0)
+        if status == 1:
+            raise RegistryError("command alias cycle: " + " -> ".join(chain + [name]))
+        command = by_name[name]
+        if status == 2 or not command["alias"]:
+            return command
+        state[name] = 1
+        target = resolve(command["alias"], chain + [name])
+        if not command["params"]:
+            command["params"] = [dict(param) for param in target["params"]]
+        if not command["return_type"]:
+            command["return_type"] = target["return_type"]
+        state[name] = 2
+        return command
+
     for command in commands:
-        seen = set()
-        current = command
-        while current["alias"]:
-            if current["name"] in seen:
-                raise RegistryError("command alias cycle at " + current["name"])
-            seen.add(current["name"])
-            target = by_name.get(current["alias"])
-            if target is None:
-                raise RegistryError(f"{current['name']}: unknown command alias target {current['alias']}")
-            if not current["params"]:
-                current["params"] = [dict(p) for p in target["params"]]
-            if not current["return_type"]:
-                current["return_type"] = target["return_type"]
-            current = target
+        resolve(command["name"], [])
+
+
+ANDROID_PROTECTS = {"VK_USE_PLATFORM_ANDROID_KHR"}
+
+
+def apply_command_platform_protects(commands: list[dict], extensions: list[dict],
+                                    platforms: list[dict]) -> None:
+    """Inherit platform guards from extensions that introduce platform commands."""
+    platform_guards = {
+        item.get("name", ""): item.get("protect", "")
+        for item in platforms if item.get("name") and item.get("protect")
+    }
+    guarded_usage: dict[str, set[str]] = {}
+    unguarded_usage: set[str] = set()
+    for extension in extensions:
+        if extension.get("supported") and not supports_vulkan(extension["supported"]):
+            continue
+        guard = platform_guards.get(extension.get("platform", ""), "")
+        for block in extension["blocks"]:
+            if block["kind"] != "require":
+                continue
+            for entry in block["entries"]:
+                if entry["kind"] != "command" or not entry["name"]:
+                    continue
+                name = entry["name"]
+                if guard:
+                    guarded_usage.setdefault(name, set()).add(guard)
+                else:
+                    unguarded_usage.add(name)
+
+    for command in commands:
+        explicit = command.get("protect", "")
+        inherited = guarded_usage.get(command["name"], set())
+        if explicit:
+            protects = [explicit]
+        elif inherited and command["name"] not in unguarded_usage:
+            protects = sorted(inherited)
+        else:
+            protects = []
+        command["protects"] = protects
+        # Keep the original single-guard field for registry consumers.
+        command["protect"] = protects[0] if len(protects) == 1 else ""
 
 
 def java_scalar_type(c_type: str, types: dict[str, dict]) -> str:
@@ -342,9 +448,25 @@ def java_scalar_type(c_type: str, types: dict[str, dict]) -> str:
     return "long"
 
 
+def resolve_type_info(c_type: str, types: dict[str, dict]) -> dict:
+    seen = set()
+    current = c_type
+    while current in types and types[current].get("alias"):
+        if current in seen:
+            raise RegistryError("type alias cycle at " + current)
+        seen.add(current)
+        current = types[current]["alias"]
+    return types.get(current, {})
+
+
+def command_available_for_android(command: dict) -> bool:
+    protects = command.get("protects") or ([command["protect"]] if command.get("protect") else [])
+    return not protects or any(item in ANDROID_PROTECTS for item in protects)
+
+
 def emit_command_bindings(data: dict, out_dir: pathlib.Path) -> None:
     types = {item["name"]: item for item in data["types"]}
-    commands = data["commands"]
+    commands = [item for item in data["commands"] if command_available_for_android(item)]
     java = [
         "// Generated by Vulkan4java from Khronos vk.xml. DO NOT EDIT.",
         "package com.valoplay.flux;",
@@ -382,35 +504,38 @@ def emit_command_bindings(data: dict, out_dir: pathlib.Path) -> None:
             java_args.append(java_type + " " + arg_name)
             cpp_args.append(("jdouble " if java_type == "double" else "jlong ") + arg_name)
 
-            type_info = types.get(param["type"], {})
+            type_info = resolve_type_info(param["type"], types)
             is_pointer = param["pointer_depth"] > 0 or "[" in param["declaration"]
             is_handle = type_info.get("category") == "handle"
             is_function_pointer = type_info.get("category") == "funcpointer"
-            if is_pointer or is_handle or is_function_pointer:
+            if is_pointer:
+                # Preserve the complete declarator: VkHandle**, const T*, T* const*, etc.
                 pointer_type = param["declaration"].replace(param["name"], "", 1).strip()
                 if "[" in pointer_type:
                     pointer_type = pointer_type.split("[", 1)[0].strip() + "*"
-                elif is_handle:
-                    # Android arm64 uses pointer representations for both
-                    # dispatchable and non-dispatchable Vulkan handles.
-                    pointer_type = param["type"]
                 call_args.append("vk4j_pointer<" + pointer_type + ">(" + arg_name + ")")
+            elif is_handle or is_function_pointer:
+                call_args.append("vk4j_pointer<" + param["type"] + ">(" + arg_name + ")")
             elif java_type == "double":
                 call_args.append("static_cast<" + param["type"] + ">(" + arg_name + ")")
             else:
                 call_args.append("static_cast<" + param["type"] + ">(" + arg_name + ")")
 
         return_type = command["return_type"]
+        return_info = resolve_type_info(return_type, types)
+        function_pointer_return = return_info.get("category") == "funcpointer"
         java_return = "void" if return_type == "void" else java_scalar_type(return_type, types)
         java.append("    public static native " + java_return + " " + name
                     + "(" + ", ".join(java_args) + ");")
 
         jni_return = "void" if return_type == "void" else ("jdouble" if java_return == "double" else "jlong")
         signature = "extern \"C\" JNIEXPORT " + jni_return + " JNICALL Java_com_valoplay_flux_VkCommands_" + name
-        if command.get("protect"):
-            cpp.append("#if defined(" + command["protect"] + ")")
+        protects = command.get("protects") or ([command["protect"]] if command.get("protect") else [])
+        if protects:
+            guard_expression = " || ".join("defined(" + protect + ")" for protect in protects)
+            cpp.append("#if " + guard_expression)
         cpp.append(signature + "(JNIEnv* env, jclass clazz, " + ", ".join(cpp_args) + ") {")
-        cpp.append("    (void)env; (void)clazz;")
+        cpp.append("    (void)clazz;")
         cpp.append("    auto fn = reinterpret_cast<PFN_" + name + ">(static_cast<uintptr_t>(functionAddress));")
         cpp.append("    if (fn == nullptr) {")
         cpp.append('        jclass errorClass = env->FindClass("java/lang/IllegalStateException");')
@@ -429,10 +554,14 @@ def emit_command_bindings(data: dict, out_dir: pathlib.Path) -> None:
         elif java_return == "double":
             cpp.append("    return static_cast<jdouble>(" + invocation + ");")
             cpp.append("}")
+        elif function_pointer_return:
+            cpp.append("    auto result = " + invocation + ";")
+            cpp.append("    return static_cast<jlong>(reinterpret_cast<uintptr_t>(result));")
+            cpp.append("}")
         else:
             cpp.append("    return static_cast<jlong>(" + invocation + ");")
             cpp.append("}")
-        if command.get("protect"):
+        if protects:
             cpp.append("#endif")
 
     java.append("}")
