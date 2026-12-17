@@ -12,6 +12,8 @@ Early development. The JNI surface currently covers core setup, buffers, images,
 
 The long-term compatibility target is generated coverage of Vulkan core commands, types, constants, and extensions from the official Khronos Vulkan XML Registry. Unsupported commands must never be silently represented as implemented.
 
+As checked against the Khronos registry on 2026-12-17, it contains **881 command entries**: 773 command prototypes and 108 alias entries. The generated registry inventory parses all 881 entries. The hand-written Android JNI surface currently exposes 54 Vulkan command methods; 39 of them were added in the image/command/synchronization batch. This is still partial coverage.
+
 ## Design goals
 
 - Preserve Vulkan's explicit, low-level programming model.
