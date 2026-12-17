@@ -133,23 +133,21 @@ def parse_registry(path: pathlib.Path) -> dict:
 
     resolve_command_aliases(result["commands"])
 
-    enums_node = root.find("enums")
-    if enums_node is not None:
-        for group in enums_node.findall("enums"):
-            group_name = require_attr(group, "name", "<enums>")
-            for node in group.findall("enum"):
-                result["enums"].append({
-                    "group": group_name,
-                    "name": node.get("name", ""),
-                    "value": node.get("value", ""),
-                    "bitpos": node.get("bitpos", ""),
-                    "alias": node.get("alias", ""),
-                    "extends": node.get("extends", ""),
-                    "offset": node.get("offset", ""),
-                    "extnumber": node.get("extnumber", ""),
-                    "dir": node.get("dir", ""),
-                    "protect": node.get("protect", ""),
-                })
+    for group in root.findall("enums"):
+        group_name = require_attr(group, "name", "<enums>")
+        for node in group.findall("enum"):
+            result["enums"].append({
+                "group": group_name,
+                "name": node.get("name", ""),
+                "value": node.get("value", ""),
+                "bitpos": node.get("bitpos", ""),
+                "alias": node.get("alias", ""),
+                "extends": node.get("extends", ""),
+                "offset": node.get("offset", ""),
+                "extnumber": node.get("extnumber", ""),
+                "dir": node.get("dir", ""),
+                "protect": node.get("protect", ""),
+            })
 
     for node in root.findall("feature"):
         feature = {
