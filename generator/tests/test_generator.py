@@ -221,7 +221,7 @@ class RegistryGeneratorSmokeTest(unittest.TestCase):
     def test_native_fence_wait_rejects_negative_timeout_and_zero_fences(self):
         root = SCRIPT.parents[1]
         source = (root / "native/src/vulkan_commands.cpp").read_text(encoding="utf-8")
-        self.assertIn("N(count) && count > 0 && R(fences) && Q(timeout)", source)
+        self.assertIn("N(count) && count > 0 && R(fences) && (timeout >= 0 || timeout == -1)", source)
 
     def test_native_query_results_allow_null_data_only_for_zero_size(self):
         root = SCRIPT.parents[1]
