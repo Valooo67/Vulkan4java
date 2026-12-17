@@ -366,15 +366,16 @@ def emit_command_bindings(data: dict, out_dir: pathlib.Path) -> None:
 
             type_info = types.get(param["type"], {})
             is_pointer = param["pointer_depth"] > 0 or "[" in param["declaration"]
-            is_dispatchable_handle = (
-                type_info.get("category") == "handle"
-                and "VK_DEFINE_HANDLE" in type_info.get("declaration", "")
-            )
+            is_handle = type_info.get("category") == "handle"
             is_function_pointer = type_info.get("category") == "funcpointer"
-            if is_pointer or is_dispatchable_handle or is_function_pointer:
+            if is_pointer or is_handle or is_function_pointer:
                 pointer_type = param["declaration"].replace(param["name"], "", 1).strip()
                 if "[" in pointer_type:
                     pointer_type = pointer_type.split("[", 1)[0].strip() + "*"
+                elif is_handle:
+                    # Android arm64 uses pointer representations for both
+                    # dispatchable and non-dispatchable Vulkan handles.
+                    pointer_type = param["type"]
                 call_args.append("vk4j_pointer<" + pointer_type + ">(" + arg_name + ")")
             elif java_type == "double":
                 call_args.append("static_cast<" + param["type"] + ">(" + arg_name + ")")
