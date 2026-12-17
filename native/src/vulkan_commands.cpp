@@ -7,6 +7,7 @@
 #define P(T, v) vk4j::address<T>(v)
 #define R(v) vk4j::require(env, v, #v)
 #define N(v) vk4j::require_non_negative(env, v, #v)
+#define Q(v) vk4j::require_non_negative_long(env, v, #v)
 #define VK4J_RESULT(name, params, valid, call) \
 extern "C" JNIEXPORT jint JNICALL Java_com_valoplay_flux_VulkanNative_##name params { \
     if (!(valid)) return VK_ERROR_INITIALIZATION_FAILED; \
@@ -28,7 +29,7 @@ VK4J_VOID(vkGetImageMemoryRequirements, (JNIEnv* env, jclass, jlong device, jlon
     (R(device) && R(image) && R(req)),
     vkGetImageMemoryRequirements(H(VkDevice,device), H(VkImage,image), P(VkMemoryRequirements,req)))
 VK4J_RESULT(vkBindImageMemory, (JNIEnv* env, jclass, jlong device, jlong image, jlong memory, jlong offset),
-    (R(device) && R(image) && R(memory)),
+    (R(device) && R(image) && R(memory) && Q(offset)),
     vkBindImageMemory(H(VkDevice,device), H(VkImage,image), H(VkDeviceMemory,memory), static_cast<VkDeviceSize>(offset)))
 VK4J_RESULT(vkCreateImageView, (JNIEnv* env, jclass, jlong device, jlong ci, jlong allocator, jlong out),
     (R(device) && R(ci) && R(out)),
@@ -214,7 +215,7 @@ VK4J_VOID(vkDestroyFramebuffer, (JNIEnv* env, jclass, jlong device, jlong frameb
     vkDestroyFramebuffer(H(VkDevice,device), H(VkFramebuffer,framebuffer), P(const VkAllocationCallbacks,allocator)))
 
 VK4J_VOID(vkCmdBindDescriptorSets, (JNIEnv* env, jclass, jlong commandBuffer, jint bindPoint, jlong layout, jint firstSet, jint setCount, jlong sets, jint dynamicOffsetCount, jlong dynamicOffsets),
-    (R(commandBuffer) && R(layout) && N(setCount) && (setCount == 0 || R(sets)) && N(dynamicOffsetCount) && (dynamicOffsetCount == 0 || R(dynamicOffsets))),
+    (R(commandBuffer) && R(layout) && N(firstSet) && N(setCount) && (setCount == 0 || R(sets)) && N(dynamicOffsetCount) && (dynamicOffsetCount == 0 || R(dynamicOffsets))),
     vkCmdBindDescriptorSets(H(VkCommandBuffer,commandBuffer), static_cast<VkPipelineBindPoint>(bindPoint), H(VkPipelineLayout,layout), static_cast<uint32_t>(firstSet), static_cast<uint32_t>(setCount), P(const VkDescriptorSet,sets), static_cast<uint32_t>(dynamicOffsetCount), P(const uint32_t,dynamicOffsets)))
 VK4J_VOID(vkCmdSetViewport, (JNIEnv* env, jclass, jlong commandBuffer, jint firstViewport, jint count, jlong viewports),
     (R(commandBuffer) && N(firstViewport) && N(count) && (count == 0 || R(viewports))),
@@ -226,7 +227,7 @@ VK4J_VOID(vkCmdBindVertexBuffers, (JNIEnv* env, jclass, jlong commandBuffer, jin
     (R(commandBuffer) && N(firstBinding) && N(count) && (count == 0 || (R(buffers) && R(offsets)))),
     vkCmdBindVertexBuffers(H(VkCommandBuffer,commandBuffer), static_cast<uint32_t>(firstBinding), static_cast<uint32_t>(count), P(const VkBuffer,buffers), P(const VkDeviceSize,offsets)))
 VK4J_VOID(vkCmdBindIndexBuffer, (JNIEnv* env, jclass, jlong commandBuffer, jlong buffer, jlong offset, jint indexType),
-    (R(commandBuffer) && R(buffer)),
+    (R(commandBuffer) && R(buffer) && Q(offset)),
     vkCmdBindIndexBuffer(H(VkCommandBuffer,commandBuffer), H(VkBuffer,buffer), static_cast<VkDeviceSize>(offset), static_cast<VkIndexType>(indexType)))
 VK4J_VOID(vkCmdPushConstants, (JNIEnv* env, jclass, jlong commandBuffer, jlong layout, jint stages, jint offset, jint size, jlong values),
     (R(commandBuffer) && R(layout) && N(offset) && N(size) && R(values)),
@@ -241,9 +242,36 @@ VK4J_VOID(vkCmdEndRenderPass, (JNIEnv* env, jclass, jlong commandBuffer),
     (R(commandBuffer)),
     vkCmdEndRenderPass(H(VkCommandBuffer,commandBuffer)))
 
+
+VK4J_RESULT(vkCreateQueryPool, (JNIEnv* env, jclass, jlong device, jlong info, jlong allocator, jlong out),
+    (R(device) && R(info) && R(out)),
+    vkCreateQueryPool(H(VkDevice,device), P(const VkQueryPoolCreateInfo,info), P(const VkAllocationCallbacks,allocator), P(VkQueryPool,out)))
+VK4J_VOID(vkDestroyQueryPool, (JNIEnv* env, jclass, jlong device, jlong pool, jlong allocator),
+    (R(device) && R(pool)),
+    vkDestroyQueryPool(H(VkDevice,device), H(VkQueryPool,pool), P(const VkAllocationCallbacks,allocator)))
+VK4J_RESULT(vkGetQueryPoolResults, (JNIEnv* env, jclass, jlong device, jlong pool, jint first, jint count, jlong dataSize, jlong data, jlong stride, jint flags),
+    (R(device) && R(pool) && N(first) && N(count) && Q(dataSize) && Q(stride) && R(data)),
+    vkGetQueryPoolResults(H(VkDevice,device), H(VkQueryPool,pool), static_cast<uint32_t>(first), static_cast<uint32_t>(count), static_cast<size_t>(dataSize), P(void,data), static_cast<VkDeviceSize>(stride), static_cast<VkQueryResultFlags>(flags)))
+VK4J_VOID(vkCmdResetQueryPool, (JNIEnv* env, jclass, jlong cb, jlong pool, jint first, jint count),
+    (R(cb) && R(pool) && N(first) && N(count)),
+    vkCmdResetQueryPool(H(VkCommandBuffer,cb), H(VkQueryPool,pool), static_cast<uint32_t>(first), static_cast<uint32_t>(count)))
+VK4J_VOID(vkCmdBeginQuery, (JNIEnv* env, jclass, jlong cb, jlong pool, jint query, jint flags),
+    (R(cb) && R(pool) && N(query)),
+    vkCmdBeginQuery(H(VkCommandBuffer,cb), H(VkQueryPool,pool), static_cast<uint32_t>(query), static_cast<VkQueryControlFlags>(flags)))
+VK4J_VOID(vkCmdEndQuery, (JNIEnv* env, jclass, jlong cb, jlong pool, jint query),
+    (R(cb) && R(pool) && N(query)),
+    vkCmdEndQuery(H(VkCommandBuffer,cb), H(VkQueryPool,pool), static_cast<uint32_t>(query)))
+VK4J_VOID(vkCmdWriteTimestamp, (JNIEnv* env, jclass, jlong cb, jint stage, jlong pool, jint query),
+    (R(cb) && R(pool) && N(query)),
+    vkCmdWriteTimestamp(H(VkCommandBuffer,cb), static_cast<VkPipelineStageFlagBits>(stage), H(VkQueryPool,pool), static_cast<uint32_t>(query)))
+VK4J_VOID(vkCmdCopyQueryPoolResults, (JNIEnv* env, jclass, jlong cb, jlong pool, jint first, jint count, jlong buffer, jlong offset, jlong stride, jint flags),
+    (R(cb) && R(pool) && N(first) && N(count) && R(buffer) && Q(offset) && Q(stride)),
+    vkCmdCopyQueryPoolResults(H(VkCommandBuffer,cb), H(VkQueryPool,pool), static_cast<uint32_t>(first), static_cast<uint32_t>(count), H(VkBuffer,buffer), static_cast<VkDeviceSize>(offset), static_cast<VkDeviceSize>(stride), static_cast<VkQueryResultFlags>(flags)))
+
 #undef VK4J_RESULT
 #undef VK4J_VOID
 #undef H
 #undef P
+#undef Q
 #undef N
 #undef R

@@ -218,6 +218,13 @@ class RegistryGeneratorSmokeTest(unittest.TestCase):
         direct_wrappers = set(re.findall(r"Java_com_valoplay_flux_VulkanNative_(vk\w+)\s*\(", bridge_source))
         self.assertEqual(declarations, macro_wrappers | direct_wrappers)
 
+    def test_native_query_methods_validate_unsigned_offsets(self):
+        root = SCRIPT.parents[1]
+        source = (root / "native/src/vulkan_commands.cpp").read_text(encoding="utf-8")
+        self.assertIn("Q(dataSize) && Q(stride)", source)
+        self.assertIn("Q(offset) && Q(stride)", source)
+        self.assertIn("N(firstSet) && N(setCount)", source)
+
     def test_unknown_require_node_fails_closed(self):
         xml = FIXTURE.replace("<command name=\"vkCreateInstance\"/>",
                               "<mystery name=\"vkCreateInstance\"/>")

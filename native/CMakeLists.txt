@@ -31,3 +31,6 @@ target_link_libraries(Vulkan4java
 target_include_directories(Vulkan4java PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
+if(DEFINED VULKAN_HEADERS_DIR)
+    target_include_directories(Vulkan4java BEFORE PRIVATE "${VULKAN_HEADERS_DIR}")
+endif()

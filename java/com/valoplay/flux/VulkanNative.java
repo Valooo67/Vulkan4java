@@ -146,6 +146,17 @@ public final class VulkanNative {
     public static native void vkCmdNextSubpass(long commandBuffer, int contents);
     public static native void vkCmdEndRenderPass(long commandBuffer);
 
+
+    // Query pools and GPU timestamp/result collection.
+    public static native int vkCreateQueryPool(long device, long createInfo, long allocator, long outQueryPool);
+    public static native void vkDestroyQueryPool(long device, long queryPool, long allocator);
+    public static native int vkGetQueryPoolResults(long device, long queryPool, int firstQuery, int queryCount, long dataSize, long data, long stride, int flags);
+    public static native void vkCmdResetQueryPool(long commandBuffer, long queryPool, int firstQuery, int queryCount);
+    public static native void vkCmdBeginQuery(long commandBuffer, long queryPool, int query, int flags);
+    public static native void vkCmdEndQuery(long commandBuffer, long queryPool, int query);
+    public static native void vkCmdWriteTimestamp(long commandBuffer, int pipelineStage, long queryPool, int query);
+    public static native void vkCmdCopyQueryPoolResults(long commandBuffer, long queryPool, int firstQuery, int queryCount, long dstBuffer, long dstOffset, long stride, int flags);
+
     /** Returns VK_HEADER_VERSION from the NDK Vulkan headers used to build the library. */
     public static native int nativeGetHeaderVersion();
 

@@ -22,6 +22,12 @@ inline bool require_non_negative(JNIEnv* env, jint value, const char* parameter)
     if (exceptionClass != nullptr) env->ThrowNew(exceptionClass, parameter);
     return false;
 }
+inline bool require_non_negative_long(JNIEnv* env, jlong value, const char* parameter) {
+    if (value >= 0) return true;
+    jclass exceptionClass = env->FindClass("java/lang/IllegalArgumentException");
+    if (exceptionClass != nullptr) env->ThrowNew(exceptionClass, parameter);
+    return false;
+}
 inline bool require(JNIEnv* env, jlong value, const char* parameter) {
     if (value != 0) return true;
     jclass exceptionClass = env->FindClass("java/lang/IllegalArgumentException");
