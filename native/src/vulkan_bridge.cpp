@@ -117,3 +117,55 @@ Java_com_valoplay_flux_VulkanNative_nativeGetDeviceProcAddr(
     env->ReleaseStringUTFChars(commandName, name);
     return static_cast<jlong>(reinterpret_cast<uintptr_t>(function));
 }
+
+extern "C" JNIEXPORT jint JNICALL
+Java_com_valoplay_flux_VulkanNative_vkCreateInstance(JNIEnv*, jclass, jlong createInfo, jlong allocator, jlong outInstance) {
+    return static_cast<jint>(vkCreateInstance(
+        reinterpret_cast<const VkInstanceCreateInfo*>(static_cast<uintptr_t>(createInfo)),
+        reinterpret_cast<const VkAllocationCallbacks*>(static_cast<uintptr_t>(allocator)),
+        reinterpret_cast<VkInstance*>(static_cast<uintptr_t>(outInstance))));
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_valoplay_flux_VulkanNative_vkDestroyInstance(JNIEnv*, jclass, jlong instance, jlong allocator) {
+    vkDestroyInstance(reinterpret_cast<VkInstance>(static_cast<uintptr_t>(instance)),
+        reinterpret_cast<const VkAllocationCallbacks*>(static_cast<uintptr_t>(allocator)));
+}
+
+extern "C" JNIEXPORT jint JNICALL
+Java_com_valoplay_flux_VulkanNative_vkEnumeratePhysicalDevices(JNIEnv*, jclass, jlong instance, jlong count, jlong physicalDevices) {
+    return static_cast<jint>(vkEnumeratePhysicalDevices(
+        reinterpret_cast<VkInstance>(static_cast<uintptr_t>(instance)),
+        reinterpret_cast<uint32_t*>(static_cast<uintptr_t>(count)),
+        reinterpret_cast<VkPhysicalDevice*>(static_cast<uintptr_t>(physicalDevices))));
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_valoplay_flux_VulkanNative_vkGetPhysicalDeviceProperties(JNIEnv*, jclass, jlong physicalDevice, jlong properties) {
+    vkGetPhysicalDeviceProperties(
+        reinterpret_cast<VkPhysicalDevice>(static_cast<uintptr_t>(physicalDevice)),
+        reinterpret_cast<VkPhysicalDeviceProperties*>(static_cast<uintptr_t>(properties)));
+}
+
+extern "C" JNIEXPORT jint JNICALL
+Java_com_valoplay_flux_VulkanNative_vkCreateDevice(JNIEnv*, jclass, jlong physicalDevice, jlong createInfo, jlong allocator, jlong outDevice) {
+    return static_cast<jint>(vkCreateDevice(
+        reinterpret_cast<VkPhysicalDevice>(static_cast<uintptr_t>(physicalDevice)),
+        reinterpret_cast<const VkDeviceCreateInfo*>(static_cast<uintptr_t>(createInfo)),
+        reinterpret_cast<const VkAllocationCallbacks*>(static_cast<uintptr_t>(allocator)),
+        reinterpret_cast<VkDevice*>(static_cast<uintptr_t>(outDevice))));
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_valoplay_flux_VulkanNative_vkDestroyDevice(JNIEnv*, jclass, jlong device, jlong allocator) {
+    vkDestroyDevice(reinterpret_cast<VkDevice>(static_cast<uintptr_t>(device)),
+        reinterpret_cast<const VkAllocationCallbacks*>(static_cast<uintptr_t>(allocator)));
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_valoplay_flux_VulkanNative_vkGetDeviceQueue(JNIEnv*, jclass, jlong device, jint queueFamilyIndex, jint queueIndex, jlong outQueue) {
+    vkGetDeviceQueue(
+        reinterpret_cast<VkDevice>(static_cast<uintptr_t>(device)),
+        static_cast<uint32_t>(queueFamilyIndex), static_cast<uint32_t>(queueIndex),
+        reinterpret_cast<VkQueue*>(static_cast<uintptr_t>(outQueue)));
+}
