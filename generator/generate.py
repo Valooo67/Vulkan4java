@@ -361,7 +361,6 @@ def deduplicate_commands(commands: list[dict]) -> None:
     """Remove only byte-for-byte compatible repeated Vulkan declarations."""
     unique: dict[str, dict] = {}
     ordered: list[dict] = []
-    signature_prefix = 'extern "C" JNIEXPORT '
     for command in commands:
         name = command["name"]
         previous = unique.get(name)
@@ -578,6 +577,7 @@ def emit_command_bindings(data: dict, out_dir: pathlib.Path) -> dict:
         "",
     ]
 
+    signature_prefix = 'extern "C" JNIEXPORT '
     for command in commands:
         name = command["name"]
         params = command["params"]
