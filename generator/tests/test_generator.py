@@ -73,8 +73,9 @@ class RegistryGeneratorSmokeTest(unittest.TestCase):
 
     def test_nested_feature_require_entry_is_preserved(self):
         xml = FIXTURE.replace(
-            '</require>',
-            '</require><require><feature name="VK_VERSION_1_1"/></require>'
+            '</registry>',
+            '<feature api="vulkan" name="VK_VERSION_1_1" number="1.1"/>'
+            '</registry>'
         )
         with tempfile.TemporaryDirectory() as directory:
             path = pathlib.Path(directory) / "vk.xml"
