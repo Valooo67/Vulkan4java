@@ -27,6 +27,12 @@ public final class VulkanNative {
      */
     public static native int nativeEnumerateInstanceExtensions(String[] output);
 
+    /** Resolves a global or instance-level Vulkan command address. */
+    public static native long nativeGetInstanceProcAddr(long instance, String commandName);
+
+    /** Resolves a device-level Vulkan command address. */
+    public static native long nativeGetDeviceProcAddr(long device, String commandName);
+
     /** Returns VK_HEADER_VERSION from the NDK Vulkan headers used to build the library. */
     public static native int nativeGetHeaderVersion();
 
