@@ -83,7 +83,7 @@ public final class VulkanCapabilities {
                 throw new VulkanEnumerationException("Vulkan extension enumeration failed", actual);
             }
             if (actual <= names.length) {
-                return Arrays.copyOf(names, actual);
+                return actual == names.length ? names : Arrays.copyOf(names, actual);
             }
             count = actual;
         }
