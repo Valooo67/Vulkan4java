@@ -64,6 +64,7 @@ public final class VulkanCapabilities {
 
     /** Runtime exception retaining the native VkResult or enumeration error. */
     public static final class VulkanEnumerationException extends RuntimeException {
+        private static final long serialVersionUID = 1L;
         private final int result;
 
         VulkanEnumerationException(String message, int result) {
