@@ -411,7 +411,7 @@ def emit_typed_views(structs: list[dict], package_dir: pathlib.Path) -> None:
             "}",
             "",
         ]
-        (package_dir / f"{name}.java").write_text("\\n".join(lines), encoding="utf-8")
+        (package_dir / f"{name}.java").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 
