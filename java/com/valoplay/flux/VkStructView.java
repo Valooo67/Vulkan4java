@@ -73,6 +73,16 @@ public class VkStructView {
         return memberNames[memberIndex];
     }
 
+    public boolean memberIsConst(int memberIndex) {
+        checkMemberIndex(memberIndex);
+        return VkStructRegistry.memberIsConst(typeIndex)[memberIndex];
+    }
+
+    public boolean memberIsOptional(int memberIndex) {
+        checkMemberIndex(memberIndex);
+        return VkStructRegistry.memberIsOptional(typeIndex)[memberIndex];
+    }
+
     /** Reads an 8-bit integer field. Use Byte.toUnsignedInt for uint8_t values. */
     public byte getByte(int memberIndex) {
         requireInteger(memberIndex, Byte.BYTES);
