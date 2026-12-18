@@ -23,7 +23,9 @@ class NativeMemoryLayerTest(unittest.TestCase):
         source = (ROOT / "java/com/valoplay/flux/NativeMemoryBlock.java").read_text(encoding="utf-8")
         for token in (
             "implements AutoCloseable",
-            "public synchronized long address()",
+            "private volatile long address",
+            "public long address()",
+            "public boolean isOpen()",
             "public synchronized ByteBuffer buffer()",
             "public synchronized ByteBuffer slice(int offset, int length)",
             "public synchronized long getPointer(int index)",
