@@ -5,6 +5,7 @@ add_library(Vulkan4java SHARED
     src/vulkan_bridge.cpp
     src/vulkan_commands.cpp
     src/native_memory.cpp
+    generated/vk_struct_layouts.cpp
 )
 
 # Generated from the pinned Khronos vk.xml by generator/generate.py.
