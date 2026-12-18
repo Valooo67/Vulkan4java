@@ -1,5 +1,8 @@
 package com.valoplay.flux;
 
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
+
 /**
  * Target-ABI layout information for one Vulkan structure or union.
  *
@@ -7,6 +10,7 @@ package com.valoplay.flux;
  * library. They are not portable across ABIs or header revisions.</p>
  */
 public final class VkStructLayout {
+    private static final ConcurrentMap<Integer, VkStructLayout> CACHE = new ConcurrentHashMap<>();
     static {
         System.loadLibrary("Vulkan4java");
     }
@@ -39,6 +43,12 @@ public final class VkStructLayout {
 
     /** Queries the ABI layout for a generated registry type index. */
     public static VkStructLayout query(int typeIndex) {
+        Integer key = Integer.valueOf(typeIndex);
+        VkStructLayout cached = CACHE.get(key);
+        if (cached != null) {
+            return cached;
+        }
+
         String name = VkStructRegistry.typeName(typeIndex);
         String[] members = VkStructRegistry.memberNames(typeIndex);
         long[] values = nativeGetLayout(name);
@@ -46,7 +56,9 @@ public final class VkStructLayout {
             throw new UnsupportedOperationException(
                     "Vulkan type is not available in this native build: " + name);
         }
-        return new VkStructLayout(name, values, members);
+        VkStructLayout created = new VkStructLayout(name, values, members);
+        VkStructLayout previous = CACHE.putIfAbsent(key, created);
+        return previous == null ? created : previous;
     }
 
     public String typeName() { return typeName; }
