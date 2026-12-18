@@ -229,6 +229,63 @@ def emit(structs: list[dict], out_dir: pathlib.Path) -> None:
         java += ["            default: throw new AssertionError();", "        }", "    }"]
     java.append("}")
     (package_dir / "VkStructRegistry.java").write_text("\n".join(java) + "\n", encoding="utf-8")
+    emit_native_layouts(structs, out_dir)
+
+
+def emit_native_layouts(structs: list[dict], out_dir: pathlib.Path) -> None:
+    """Emit target-compiler ABI queries; never infer layout from vk.xml."""
+    native_dir = out_dir / "native/generated"
+    native_dir.mkdir(parents=True, exist_ok=True)
+    lines = [
+        "// Generated from Khronos vk.xml. DO NOT EDIT.",
+        "#include <jni.h>",
+        "#include <vulkan/vulkan.h>",
+        "#include <cstddef>",
+        "#include <cstdint>",
+        "#include <cstring>",
+        "",
+        'extern "C" JNIEXPORT jlongArray JNICALL',
+        "Java_com_valoplay_flux_VkStructLayout_nativeGetLayout(",
+        "        JNIEnv* env, jclass, jstring requestedName) {",
+        "    if (requestedName == nullptr) return nullptr;",
+        "    const char* name = env->GetStringUTFChars(requestedName, nullptr);",
+        "    if (name == nullptr) return nullptr;",
+    ]
+    for item in structs:
+        name = item["name"]
+        protect = item.get("protect", "")
+        if item.get("is_alias"):
+            # Vulkan aliases are typedefs in the matching headers. Query their ABI too.
+            pass
+        lines.append(f'    {"#if defined(" + protect + ")" if protect else ""}')
+        lines.append(f'    if (std::strcmp(name, "{name}") == 0) {{')
+        offsets = []
+        for member in item["members"]:
+            if member.get("bitfield"):
+                offsets.append("static_cast<jlong>(-1)")
+            else:
+                offsets.append(f"static_cast<jlong>(offsetof({name}, {member['name']}))")
+        values = [f"static_cast<jlong>(sizeof({name}))",
+                  f"static_cast<jlong>(alignof({name}))"] + offsets
+        lines.append(f"        const jlong values[] = {{{', '.join(values)}}};")
+        lines.append(f"        jlongArray result = env->NewLongArray({len(values)});")
+        lines.append("        if (result != nullptr) env->SetLongArrayRegion(result, 0, "
+                     f"{len(values)}, values);")
+        lines.append("        env->ReleaseStringUTFChars(requestedName, name);")
+        lines.append("        return result;")
+        lines.append("    }")
+        if protect:
+            lines.append("#endif")
+    lines += [
+        "    env->ReleaseStringUTFChars(requestedName, name);",
+        "    return nullptr;",
+        "}",
+        "",
+    ]
+    (native_dir / "vk_struct_layouts.cpp").write_text(
+        "\n".join(line for line in lines if line) + "\n", encoding="utf-8")
+
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
