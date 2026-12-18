@@ -1,0 +1,69 @@
+import importlib.util
+import pathlib
+import tempfile
+import unittest
+
+SCRIPT = pathlib.Path(__file__).parents[1] / "generate_struct_metadata.py"
+SPEC = importlib.util.spec_from_file_location("struct_generator", SCRIPT)
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
+
+FIXTURE = """<registry><types>
+<type category="struct" name="VkExample">
+  <member values="VK_STRUCTURE_TYPE_EXAMPLE"><type>VkStructureType</type> <name>sType</name></member>
+  <member optional="true"><type>void</type>* <name>pNext</name></member>
+  <member><type>uint32_t</type> <name>count</name></member>
+  <member len="count"><type>VkThing</type>* <name>pThings</name></member>
+</type>
+<type category="union" name="VkExampleUnion">
+  <member><type>uint64_t</type> <name>value</name></member>
+  <member><type>float</type> <name>real</name></member>
+</type>
+<type category="struct" name="VkExampleAlias" alias="VkExample"/>
+<type category="handle" name="VkDevice"/>
+</types></registry>"""
+
+
+class StructMetadataTests(unittest.TestCase):
+    def parse(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / "vk.xml"
+            path.write_text(FIXTURE, encoding="utf-8")
+            return MODULE.parse_structs(path)
+
+    def test_extracts_struct_union_and_member_declarations(self):
+        structs = self.parse()
+        self.assertEqual([x["name"] for x in structs],
+                         ["VkExample", "VkExampleUnion", "VkExampleAlias"])
+        self.assertEqual(structs[0]["stype_member_index"], 0)
+        self.assertEqual(structs[0]["pnext_member_index"], 1)
+        self.assertEqual(structs[0]["members"][1]["declaration"], "void*")
+        self.assertEqual(structs[0]["members"][3]["len"], "count")
+        self.assertEqual(structs[1]["category"], "union")
+        self.assertEqual(structs[2]["alias"], "VkExample")
+
+    def test_emits_java_schema_and_json_without_guessing_abi(self):
+        structs = self.parse()
+        with tempfile.TemporaryDirectory() as directory:
+            out = pathlib.Path(directory)
+            MODULE.emit(structs, out)
+            java = (out / "java/com/valoplay/flux/VkStructRegistry.java").read_text()
+            metadata = (out / "vk-struct-metadata.json").read_text()
+        self.assertIn("TYPE_COUNT = 3", java)
+        self.assertIn('"VkExampleUnion"', java)
+        self.assertIn("STYPE_MEMBER_INDEX", java)
+        self.assertIn("PNEXT_MEMBER_INDEX", java)
+        self.assertIn('"category": "union"', metadata)
+        self.assertNotIn("sizeof", java)
+
+    def test_rejects_duplicate_type_names(self):
+        xml = FIXTURE.replace("</types>", '<type category="struct" name="VkExample"/></types>')
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / "vk.xml"
+            path.write_text(xml, encoding="utf-8")
+            with self.assertRaises(MODULE.StructRegistryError):
+                MODULE.parse_structs(path)
+
+
+if __name__ == "__main__":
+    unittest.main()
