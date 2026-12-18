@@ -77,9 +77,9 @@ The struct generator emits a Java wrapper for each Vulkan struct/union in the se
 
 ### Runtime extension discovery
 
-`VulkanCapabilities.getInstanceExtensions()` returns the instance extensions exposed by the active system loader. After enumerating physical devices, `VulkanCapabilities.getDeviceExtensions(physicalDevice)` returns the extensions exposed by that physical device.
+`VulkanCapabilities.getInstanceLayers()` returns the instance layer names exposed by the active loader. `getInstanceExtensions()` and `getDeviceExtensions(physicalDevice)` return globally exposed extensions. The overloads accepting `layerName` query extensions exposed by that named layer.
 
-These helpers perform the Vulkan count/data enumeration sequence and retry if the extension list changes during enumeration. They only report availability: they do not enable extensions, enable feature bits, select a device, or guarantee that a requested workflow is supported. The application must still pass enabled extension names and feature structures through the normal Vulkan instance/device creation calls.
+The native bridge performs the Vulkan count/data enumeration sequence and retries if a list changes during enumeration. The Java helpers return names only; they do not enable layers or extensions, enable feature bits, select a device, or guarantee that a requested workflow is supported. The application remains responsible for passing enabled layer/extension names and feature structures through the normal Vulkan instance/device creation calls.
 
 ### Android Surface ownership
 
