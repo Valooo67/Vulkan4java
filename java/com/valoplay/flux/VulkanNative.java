@@ -31,6 +31,9 @@ public final class VulkanNative {
      */
     public static native int nativeEnumerateInstanceExtensions(String[] output);
 
+    /** Enumerates device extension names for a physical device. */
+    public static native int nativeEnumerateDeviceExtensions(long physicalDevice, String[] output);
+
     /** Resolves a global or instance-level Vulkan command address. */
     public static native long nativeGetInstanceProcAddr(long instance, String commandName);
 
