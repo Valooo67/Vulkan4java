@@ -598,7 +598,13 @@ def emit_command_bindings(data: dict, out_dir: pathlib.Path) -> dict:
                 # Preserve the complete declarator: VkHandle**, const T*, T* const*, etc.
                 pointer_type = param["declaration"].strip()
                 if "[" in pointer_type:
-                    pointer_type = pointer_type.split("[", 1)[0].strip() + "*"
+                    array_start = pointer_type.index("[")
+                    base_type = pointer_type[:array_start].strip()
+                    dimensions = re.findall(r"\\[[^\\]]*\\]", pointer_type[array_start:])
+                    if len(dimensions) > 1:
+                        pointer_type = base_type + " (*)" + "".join(dimensions[1:])
+                    else:
+                        pointer_type = base_type + "*"
                 call_args.append("vk4j_pointer<" + pointer_type + ">(" + arg_name + ")")
             elif is_handle or is_function_pointer:
                 call_args.append("vk4j_pointer<" + param["type"] + ">(" + arg_name + ")")
