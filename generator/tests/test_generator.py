@@ -403,6 +403,7 @@ class RegistryGeneratorSmokeTest(unittest.TestCase):
             cpp = (pathlib.Path(directory) / "native/generated/vk_commands_jni.cpp").read_text()
         self.assertEqual(report["generated_command_count"], 1)
         self.assertEqual(report["java_native_method_count"], 1)
+        self.assertEqual(report["java_dispatch_overload_count"], 1)
         self.assertEqual(report["jni_wrapper_count"], 1)
         self.assertIn("COMMAND_COUNT = 1", java)
         java_names = set(re.findall(r"public static native \w+ (vk\w+)\(", java))
