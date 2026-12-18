@@ -16,9 +16,10 @@ public final class VkStructLayout {
     private final long alignment;
     private final String[] memberNames;
     private final long[] memberOffsets;
+    private final long[] memberSizes;
 
     private VkStructLayout(String typeName, long[] values, String[] memberNames) {
-        if (values == null || values.length != memberNames.length + 2) {
+        if (values == null || values.length != memberNames.length * 2 + 2) {
             throw new IllegalArgumentException("Invalid native ABI layout for " + typeName);
         }
         this.typeName = typeName;
@@ -26,7 +27,11 @@ public final class VkStructLayout {
         this.alignment = values[1];
         this.memberNames = memberNames.clone();
         this.memberOffsets = new long[memberNames.length];
-        System.arraycopy(values, 2, this.memberOffsets, 0, memberNames.length);
+        this.memberSizes = new long[memberNames.length];
+        for (int i = 0; i < memberNames.length; i++) {
+            this.memberOffsets[i] = values[2 + i * 2];
+            this.memberSizes[i] = values[3 + i * 2];
+        }
         if (size <= 0 || alignment <= 0) {
             throw new IllegalStateException("Native ABI returned an invalid layout for " + typeName);
         }
@@ -56,11 +61,27 @@ public final class VkStructLayout {
         return memberOffsets[memberIndex];
     }
 
+    /** Returns the native byte size of a member, or -1 for a C bitfield. */
+    public long memberSize(int memberIndex) {
+        if (memberIndex < 0 || memberIndex >= memberSizes.length) {
+            throw new IndexOutOfBoundsException("member index: " + memberIndex);
+        }
+        return memberSizes[memberIndex];
+    }
+
     /** Returns the byte offset for a named member. */
     public long memberOffset(String memberName) {
         if (memberName == null) throw new NullPointerException("memberName");
         for (int i = 0; i < memberNames.length; i++) {
             if (memberNames[i].equals(memberName)) return memberOffsets[i];
+        }
+        throw new IllegalArgumentException(typeName + " has no member named " + memberName);
+    }
+
+    public long memberSize(String memberName) {
+        if (memberName == null) throw new NullPointerException("memberName");
+        for (int i = 0; i < memberNames.length; i++) {
+            if (memberNames[i].equals(memberName)) return memberSizes[i];
         }
         throw new IllegalArgumentException(typeName + " has no member named " + memberName);
     }
