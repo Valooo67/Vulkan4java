@@ -37,10 +37,6 @@ jobs:
           python generator/generate.py --registry "$VULKAN_HEADERS/registry/vk.xml" --out-dir .
       - name: Install host Vulkan and JNI headers
         run: sudo apt-get update && sudo apt-get install -y default-jdk-headless
-      - name: Download matching Khronos Vulkan-Headers
-        run: |
-          curl --fail --location --retry 3 https://codeload.github.com/KhronosGroup/Vulkan-Headers/tar.gz/refs/heads/main -o "$RUNNER_TEMP/vulkan-headers.tar.gz"
-          tar -xzf "$RUNNER_TEMP/vulkan-headers.tar.gz" -C "$RUNNER_TEMP"
       - name: Compile JNI sources against matching Vulkan headers
         run: |
           JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")"
