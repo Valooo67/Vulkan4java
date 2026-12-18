@@ -6,9 +6,9 @@ import java.nio.ByteOrder;
 /**
  * Owns an aligned CPU-native allocation.
  *
- * <p>All ByteBuffer views become invalid after close(). Do not retain or use a
- * view after closing this block, and do not close while native Vulkan calls
- * are using its address.</p>
+ * <p>Closing this block releases its native allocation. Previously returned
+ * ByteBuffer views cannot be revoked by Java and must never be accessed after
+ * close(). Do not close while native Vulkan calls are using its address.</p>
  */
 public final class NativeMemoryBlock implements AutoCloseable {
     private long address;
@@ -53,6 +53,31 @@ public final class NativeMemoryBlock implements AutoCloseable {
         duplicate.position(offset);
         duplicate.limit(offset + length);
         return duplicate.slice().order(ByteOrder.nativeOrder());
+    }
+
+    /** Reads one native pointer from an aligned pointer-array slot. */
+    public synchronized long getPointer(int index) {
+        ensureOpen();
+        int offset = pointerOffset(index);
+        return view.getLong(offset);
+    }
+
+    /** Writes one native pointer to an aligned pointer-array slot. Zero represents NULL. */
+    public synchronized void putPointer(int index, long pointer) {
+        ensureOpen();
+        int offset = pointerOffset(index);
+        view.putLong(offset, pointer);
+    }
+
+    private int pointerOffset(int index) {
+        if (index < 0) {
+            throw new IndexOutOfBoundsException("Pointer index must be non-negative");
+        }
+        long offset = (long) index * Long.BYTES;
+        if (offset + Long.BYTES > size) {
+            throw new IndexOutOfBoundsException("Pointer slot is outside this allocation");
+        }
+        return (int) offset;
     }
 
     private void ensureOpen() {
