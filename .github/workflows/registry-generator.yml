@@ -91,7 +91,7 @@ jobs:
         run: |
           PACKAGE="$RUNNER_TEMP/vulkan4java-package"
           mkdir -p "$PACKAGE/java/com/valoplay/flux" "$PACKAGE/native/generated" "$PACKAGE/jni/arm64-v8a"
-          cp java/com/valoplay/flux/VkRegistry.java java/com/valoplay/flux/VkCommands.java java/com/valoplay/flux/VkStructRegistry.java "$PACKAGE/java/com/valoplay/flux/"
+          cp java/com/valoplay/flux/*.java "$PACKAGE/java/com/valoplay/flux/"
           cp vk-struct-metadata.json "$PACKAGE/"
           cp native/generated/vk_commands_jni.cpp "$PACKAGE/native/generated/"
           cp vk-binding-coverage.json "$PACKAGE/"
