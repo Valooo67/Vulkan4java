@@ -36,6 +36,19 @@ class AndroidIntegrationTests(unittest.TestCase):
         self.assertIn("${ANDROID_NATIVE_LIB}", cmake)
         self.assertIn("VK_USE_PLATFORM_ANDROID_KHR", cmake)
 
+    def test_android_hardware_buffer_uses_an_independent_native_reference(self):
+        java = (ROOT / "java/com/valoplay/flux/AndroidHardwareBuffer.java").read_text(
+            encoding="utf-8")
+        native = (ROOT / "native/src/android_hardware_buffer.cpp").read_text(
+            encoding="utf-8")
+        cmake = (ROOT / "native/CMakeLists.txt").read_text(encoding="utf-8")
+        self.assertIn("implements AutoCloseable", java)
+        self.assertIn("fromHardwareBuffer(Object hardwareBuffer)", java)
+        self.assertIn("AHardwareBuffer_fromHardwareBuffer", native)
+        self.assertIn("AHardwareBuffer_acquire(buffer)", native)
+        self.assertIn("AHardwareBuffer_release", native)
+        self.assertIn("src/android_hardware_buffer.cpp", cmake)
+
 
 if __name__ == "__main__":
     unittest.main()
