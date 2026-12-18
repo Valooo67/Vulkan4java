@@ -197,7 +197,7 @@ def emit(structs: list[dict], out_dir: pathlib.Path) -> None:
         "        if (index < 0 || index >= TYPE_COUNT) throw new IndexOutOfBoundsException(\"type index: \" + index);",
         "        return index % PART_SIZE;",
         "    }",
-        "    private static int part(int index) { return index / PART_SIZE; }",
+        "    private static int part(int index) { if (index < 0 || index >= TYPE_COUNT) throw new IndexOutOfBoundsException(\"type index: \" + index); return index / PART_SIZE; }",
         "    public static String typeName(int index) {",
         "        switch (part(index)) {",
     ]
