@@ -6,6 +6,7 @@ add_library(Vulkan4java SHARED
     src/vulkan_commands.cpp
     src/native_memory.cpp
     src/android_native_window.cpp
+    src/android_hardware_buffer.cpp
     generated/vk_struct_layouts.cpp
 )
 
