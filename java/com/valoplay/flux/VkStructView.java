@@ -15,6 +15,9 @@ public class VkStructView {
     private final ByteBuffer view;
     private final VkStructLayout layout;
     private final String[] memberNames;
+    private final String[] memberTypes;
+    private final boolean[] memberConstFlags;
+    private final boolean[] memberOptionalFlags;
     private final int[] pointerDepths;
     private final String[] arrayDimensions;
 
@@ -29,6 +32,9 @@ public class VkStructView {
         this.view = memory.buffer();
         this.layout = layout;
         this.memberNames = VkStructRegistry.memberNames(typeIndex);
+        this.memberTypes = VkStructRegistry.memberTypes(typeIndex);
+        this.memberConstFlags = VkStructRegistry.memberIsConst(typeIndex);
+        this.memberOptionalFlags = VkStructRegistry.memberIsOptional(typeIndex);
         this.pointerDepths = VkStructRegistry.memberPointerDepths(typeIndex);
         this.arrayDimensions = VkStructRegistry.memberArrayDimensions(typeIndex);
     }
@@ -89,12 +95,12 @@ public class VkStructView {
 
     public boolean memberIsConst(int memberIndex) {
         checkMemberIndex(memberIndex);
-        return VkStructRegistry.memberIsConst(typeIndex)[memberIndex];
+        return memberConstFlags[memberIndex];
     }
 
     public boolean memberIsOptional(int memberIndex) {
         checkMemberIndex(memberIndex);
-        return VkStructRegistry.memberIsOptional(typeIndex)[memberIndex];
+        return memberOptionalFlags[memberIndex];
     }
 
     /** Reads an 8-bit integer field. Use Byte.toUnsignedInt for uint8_t values. */
@@ -152,7 +158,7 @@ public class VkStructView {
 
     public float getFloat(int memberIndex) {
         requireScalar(memberIndex, Float.BYTES);
-        if (!"float".equals(VkStructRegistry.memberTypes(typeIndex)[memberIndex])) {
+        if (!"float".equals(memberTypes[memberIndex])) {
             throw new IllegalArgumentException("Member is not a float");
         }
         return view.getFloat(offset(memberIndex));
