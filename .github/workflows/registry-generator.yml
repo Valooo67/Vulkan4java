@@ -80,6 +80,7 @@ jobs:
               coverage = json.load(stream)
           assert coverage["generated"]["generated_command_count"] == coverage["android"]["generated_command_count"]
           assert coverage["generated"]["java_native_method_count"] == coverage["generated"]["jni_wrapper_count"]
+          assert coverage["generated"]["java_dispatch_overload_count"] == coverage["generated"]["generated_command_count"]
           assert coverage["android"]["registry_command_count"] == data["counts"]["commands"]
           print({"registry": data["counts"], "bindings": coverage})
           PY
