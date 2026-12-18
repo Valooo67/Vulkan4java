@@ -81,6 +81,10 @@ The struct generator emits a Java wrapper for each Vulkan struct/union in the se
 
 These helpers perform the Vulkan count/data enumeration sequence and retry if the extension list changes during enumeration. They only report availability: they do not enable extensions, enable feature bits, select a device, or guarantee that a requested workflow is supported. The application must still pass enabled extension names and feature structures through the normal Vulkan instance/device creation calls.
 
+### Android Surface ownership
+
+On Android, `AndroidNativeWindow.fromSurface(surface)` retains an `ANativeWindow` reference from a live `android.view.Surface`. Its native address can be written to the `window` member of `VkAndroidSurfaceCreateInfoKHR` before calling the generated `vkCreateAndroidSurfaceKHR` binding. Keep the owner open while the Vulkan surface uses the window, and close it when that ownership is no longer needed. This wrapper releases only its retained native-window reference; it does not destroy the Java `Surface` or the Vulkan surface.
+
 ### pNext chains
 
 `VkStructChain` links extension structures to a root structure. It checks the extension's `structextends` relationship, rejects already-linked nodes, and respects the registry's duplicate policy. It borrows native memory blocks and clears links on close; it never owns or frees those blocks.
