@@ -16,7 +16,7 @@ The generator consumes the official Khronos `vk.xml` registry and emits raw Java
 python3 generator/generate.py --registry path/to/vk.xml --out-dir .
 ```
 
-`VkCommands` methods are intentionally low-level: each method receives a function address resolved through `VkDispatch`, followed by Vulkan parameters represented as Java primitives or native addresses. Structs, arrays and output buffers must be allocated with correct native size, alignment and lifetime by the caller. This is a binding layer, not a renderer or a device-feature validation layer.
+`VkCommands` exposes two overloads for every generated command: a raw native overload that accepts an explicit function address, and a dispatch-aware Java overload that accepts `VkDispatch` and resolves the correct global, instance, or device address automatically. Vulkan parameters remain Java primitives or native addresses. Structs, arrays and output buffers must be allocated with correct native size, alignment and lifetime by the caller. This is a binding layer, not a renderer or a device-feature validation layer.
 
 The generator resolves command aliases before emission, filters Vulkan SC-only declarations, applies Android platform guards, checks identifiers and pointer-depth metadata, and fails if generated Java and JNI command counts differ. The coverage report lists commands excluded from the Android build instead of silently counting them as generated.
 
