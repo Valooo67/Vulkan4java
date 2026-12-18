@@ -13,6 +13,18 @@ Java_com_valoplay_flux_AndroidNativeWindow_nativeAcquire(
         return 0;
     }
 
+    jclass surfaceClass = env->FindClass("android/view/Surface");
+    if (surfaceClass == nullptr) return 0;
+    const jboolean isSurface = env->IsInstanceOf(surface, surfaceClass);
+    env->DeleteLocalRef(surfaceClass);
+    if (isSurface != JNI_TRUE) {
+        jclass errorClass = env->FindClass("java/lang/IllegalArgumentException");
+        if (errorClass != nullptr) {
+            env->ThrowNew(errorClass, "surface must be an android.view.Surface");
+        }
+        return 0;
+    }
+
     ANativeWindow* window = ANativeWindow_fromSurface(env, surface);
     if (window == nullptr && !env->ExceptionCheck()) {
         jclass errorClass = env->FindClass("java/lang/IllegalArgumentException");
