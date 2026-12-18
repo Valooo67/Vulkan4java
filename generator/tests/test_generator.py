@@ -434,5 +434,31 @@ class RegistryGeneratorSmokeTest(unittest.TestCase):
         self.assertIn('vkDeviceProbe(dispatch.requireDevice("vkDeviceProbe"), arg0)', java)
         self.assertIn('vkGetDeviceProcAddr(dispatch.requireInstance("vkGetDeviceProcAddr"), arg0)', java)
 
+    def test_android_surface_command_is_included_and_other_platforms_are_excluded(self):
+        commands = [
+            {
+                "name": "vkCreateAndroidSurfaceKHR",
+                "return_type": "VkResult",
+                "params": [],
+                "protects": ["VK_USE_PLATFORM_ANDROID_KHR"],
+            },
+            {
+                "name": "vkCreateWin32SurfaceKHR",
+                "return_type": "VkResult",
+                "params": [],
+                "protects": ["VK_USE_PLATFORM_WIN32_KHR"],
+            },
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            report = MODULE.emit_command_bindings(
+                {"types": [], "commands": commands}, pathlib.Path(directory))
+            java = (pathlib.Path(directory)
+                    / "java/com/valoplay/flux/VkCommands.java").read_text()
+        self.assertIn("vkCreateAndroidSurfaceKHR", java)
+        self.assertNotIn("vkCreateWin32SurfaceKHR", java)
+        self.assertEqual(report["generated_command_count"], 1)
+        self.assertEqual(report["android"]["platform_excluded_commands"][0]["name"],
+                         "vkCreateWin32SurfaceKHR")
+
 if __name__ == "__main__":
     unittest.main()
