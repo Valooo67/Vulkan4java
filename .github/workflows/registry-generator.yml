@@ -106,12 +106,13 @@ jobs:
           PACKAGE="$RUNNER_TEMP/vulkan4java-package"
           mkdir -p "$PACKAGE/java/com/valoplay/flux" "$PACKAGE/native/generated" "$PACKAGE/jni/arm64-v8a"
           cp java/com/valoplay/flux/*.java "$PACKAGE/java/com/valoplay/flux/"
-          cp vk-struct-metadata.json "$PACKAGE/"
+          cp vk-struct-metadata.json vk-struct-generated-files.json "$PACKAGE/"
           cp native/generated/vk_commands_jni.cpp "$PACKAGE/native/generated/"
           cp native/generated/vk_struct_layouts.cpp "$PACKAGE/native/generated/"
           cp vk-binding-coverage.json "$PACKAGE/"
           cp "$RUNNER_TEMP/vk4j-arm64/libVulkan4java.so" "$PACKAGE/jni/arm64-v8a/"
           cp generator/README.md "$PACKAGE/README-generator.md"
+          cp README.md "$PACKAGE/README.md"
       - name: Upload generated binding package
         uses: actions/upload-artifact@v4
         with:
