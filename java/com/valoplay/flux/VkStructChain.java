@@ -31,7 +31,9 @@ public final class VkStructChain implements AutoCloseable {
     public VkStructChain append(VkStructView extension) {
         ensureOpen();
         if (extension == null) throw new NullPointerException("extension");
-        if (extension == root) throw new IllegalArgumentException("Root cannot be appended to itself");
+        if (extension == root || extension.address() == root.address()) {
+            throw new IllegalArgumentException("Root memory cannot be appended to itself");
+        }
 
         int nextIndex = VkStructRegistry.pNextMemberIndex(extension.typeIndex());
         if (nextIndex < 0) {
@@ -56,8 +58,12 @@ public final class VkStructChain implements AutoCloseable {
                     + " does not declare structextends for " + root.typeName());
         }
 
+        String extensionCanonical = canonicalName(extension);
         for (VkStructView existing : nodes) {
-            if (existing.typeName().equals(extension.typeName())
+            if (existing.address() == extension.address()) {
+                throw new IllegalArgumentException("A native structure cannot appear twice in one chain");
+            }
+            if (canonicalName(existing).equals(extensionCanonical)
                     && !Boolean.parseBoolean(
                             VkStructRegistry.allowDuplicate(extension.typeIndex()))) {
                 throw new IllegalArgumentException("Duplicate pNext structure: "
