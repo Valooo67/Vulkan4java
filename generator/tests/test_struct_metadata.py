@@ -75,6 +75,31 @@ class StructMetadataTests(unittest.TestCase):
         self.assertIn("offsetof(VkExampleUnion, real)", native)
         self.assertIn("Java_com_valoplay_flux_VkStructLayout_nativeGetLayout", native)
 
+    def test_filters_require_level_vulkan_sc_types(self):
+        extra = '''
+<type category="struct" name="VkScOnly">
+  <member><type>uint32_t</type> <name>value</name></member>
+</type>
+</types>
+<extensions>
+  <extension name="VK_EXAMPLE" supported="vulkan,vulkansc">
+    <require api="vulkansc"><type name="VkScOnly"/></require>
+  </extension>
+</extensions>
+</registry>'''
+        xml = FIXTURE.replace("</types></registry>", extra)
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / "vk.xml"
+            path.write_text(xml, encoding="utf-8")
+            structs = MODULE.parse_structs(path)
+        self.assertNotIn("VkScOnly", [item["name"] for item in structs])
+
+    def test_detects_c_bitfield_width(self):
+        import xml.etree.ElementTree as ET
+        member = ET.fromstring(
+            '<member><type>uint32_t</type> <name>mask</name>:24</member>')
+        self.assertEqual(MODULE.parse_bitfield(member), "24")
+
     def test_rejects_duplicate_type_names(self):
         xml = FIXTURE.replace("</types>", '<type category="struct" name="VkExample"/></types>')
         with tempfile.TemporaryDirectory() as directory:
