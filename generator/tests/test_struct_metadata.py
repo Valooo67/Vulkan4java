@@ -70,6 +70,8 @@ class StructMetadataTests(unittest.TestCase):
         self.assertIn("extends VkStructView", typed)
         self.assertIn("MEMBER_S_TYPE", typed)
         self.assertIn("memberPointerDepths", java)
+        self.assertIn("memberIsConst", java)
+        self.assertIn("memberIsOptional", java)
         self.assertIn("memberTypes", java)
         self.assertIn("memberArrayDimensions", java)
         self.assertIn('"category": "union"', metadata)
