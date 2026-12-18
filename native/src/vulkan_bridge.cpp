@@ -46,12 +46,14 @@ Java_com_valoplay_flux_VulkanNative_nativeEnumerateInstanceExtensions(
         uint32_t written = count;
         result = vkEnumerateInstanceExtensionProperties(
             nullptr, &written, properties.empty() ? nullptr : properties.data());
-        if (result == VK_SUCCESS) {
+        if (result == VK_SUCCESS && written <= properties.size()) {
             properties.resize(written);
             count = written;
             break;
         }
-        if (result != VK_INCOMPLETE) return static_cast<jint>(result);
+        if (result != VK_INCOMPLETE && result != VK_SUCCESS) {
+            return static_cast<jint>(result);
+        }
         count = written;
         if (attempt == 3) return static_cast<jint>(VK_ERROR_INITIALIZATION_FAILED);
     }
