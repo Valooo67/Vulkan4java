@@ -1,7 +1,6 @@
 package com.valoplay.flux;
 
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.atomic.AtomicReferenceArray;
 
 /**
  * Target-ABI layout information for one Vulkan structure or union.
@@ -10,7 +9,8 @@ import java.util.concurrent.ConcurrentMap;
  * library. They are not portable across ABIs or header revisions.</p>
  */
 public final class VkStructLayout {
-    private static final ConcurrentMap<Integer, VkStructLayout> CACHE = new ConcurrentHashMap<>();
+    private static final AtomicReferenceArray<VkStructLayout> CACHE =
+            new AtomicReferenceArray<>(VkStructRegistry.TYPE_COUNT);
     static {
         System.loadLibrary("Vulkan4java");
     }
@@ -43,8 +43,7 @@ public final class VkStructLayout {
 
     /** Queries the ABI layout for a generated registry type index. */
     public static VkStructLayout query(int typeIndex) {
-        Integer key = Integer.valueOf(typeIndex);
-        VkStructLayout cached = CACHE.get(key);
+        VkStructLayout cached = CACHE.get(typeIndex);
         if (cached != null) {
             return cached;
         }
@@ -57,8 +56,10 @@ public final class VkStructLayout {
                     "Vulkan type is not available in this native build: " + name);
         }
         VkStructLayout created = new VkStructLayout(name, values, members);
-        VkStructLayout previous = CACHE.putIfAbsent(key, created);
-        return previous == null ? created : previous;
+        if (CACHE.compareAndSet(typeIndex, null, created)) {
+            return created;
+        }
+        return CACHE.get(typeIndex);
     }
 
     public String typeName() { return typeName; }
