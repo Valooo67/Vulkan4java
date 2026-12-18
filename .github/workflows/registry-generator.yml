@@ -61,6 +61,12 @@ jobs:
             -d "$RUNNER_TEMP/vk4j-classes" generator/tests/StructRuntimeSmoke.java
           java -Djava.library.path="$RUNNER_TEMP" \
             -cp "$RUNNER_TEMP/vk4j-classes" com.valoplay.flux.StructRuntimeSmoke
+      - name: Run native buffer access diagnostic benchmark
+        run: |
+          javac -Xlint:all -cp "$RUNNER_TEMP/vk4j-classes" \
+            -d "$RUNNER_TEMP/vk4j-classes" generator/tests/NativeBufferAccessBenchmark.java
+          java -Djava.library.path="$RUNNER_TEMP" \
+            -cp "$RUNNER_TEMP/vk4j-classes" com.valoplay.flux.NativeBufferAccessBenchmark
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
         with:
