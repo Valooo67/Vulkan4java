@@ -84,3 +84,19 @@ jobs:
           assert coverage["android"]["registry_command_count"] == data["counts"]["commands"]
           print({"registry": data["counts"], "bindings": coverage})
           PY
+      - name: Package generated Java and Android arm64 bindings
+        run: |
+          PACKAGE="$RUNNER_TEMP/vulkan4java-package"
+          mkdir -p "$PACKAGE/java/com/valoplay/flux" "$PACKAGE/native/generated" "$PACKAGE/jni/arm64-v8a"
+          cp java/com/valoplay/flux/VkRegistry.java java/com/valoplay/flux/VkCommands.java "$PACKAGE/java/com/valoplay/flux/"
+          cp native/generated/vk_commands_jni.cpp "$PACKAGE/native/generated/"
+          cp vk-binding-coverage.json "$PACKAGE/"
+          cp "$RUNNER_TEMP/vk4j-arm64/libVulkan4java.so" "$PACKAGE/jni/arm64-v8a/"
+          cp generator/README.md "$PACKAGE/README-generator.md"
+      - name: Upload generated binding package
+        uses: actions/upload-artifact@v4
+        with:
+          name: Vulkan4java-Android-arm64-bindings
+          path: ${{ runner.temp }}/vulkan4java-package
+          if-no-files-found: error
+          retention-days: 30
