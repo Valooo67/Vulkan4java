@@ -1,0 +1,183 @@
+package com.valoplay.flux;
+
+import java.nio.ByteBuffer;
+
+/**
+ * Bounds-checked view over one native Vulkan structure or union.
+ *
+ * <p>The view does not own its NativeMemoryBlock. The block must remain open
+ * for the entire lifetime of this view and any Vulkan call using its address.</p>
+ */
+public final class VkStructView {
+    private final int typeIndex;
+    private final NativeMemoryBlock memory;
+    private final VkStructLayout layout;
+    private final String[] memberNames;
+    private final int[] pointerDepths;
+    private final String[] arrayDimensions;
+
+    private VkStructView(int typeIndex, NativeMemoryBlock memory, VkStructLayout layout) {
+        this.typeIndex = typeIndex;
+        this.memory = memory;
+        this.layout = layout;
+        this.memberNames = VkStructRegistry.memberNames(typeIndex);
+        this.pointerDepths = VkStructRegistry.memberPointerDepths(typeIndex);
+        this.arrayDimensions = VkStructRegistry.memberArrayDimensions(typeIndex);
+    }
+
+    public static VkStructView wrap(int typeIndex, NativeMemoryBlock memory) {
+        if (memory == null) throw new NullPointerException("memory");
+        VkStructLayout layout = VkStructLayout.query(typeIndex);
+        if (!memory.isOpen()) throw new IllegalStateException("Native memory block is closed");
+        if (memory.size() < layout.size()) {
+            throw new IllegalArgumentException("Block is smaller than " + layout.typeName());
+        }
+        if (memory.address() % layout.alignment() != 0) {
+            throw new IllegalArgumentException("Block does not satisfy " + layout.typeName()
+                    + " alignment of " + layout.alignment());
+        }
+        return new VkStructView(typeIndex, memory, layout);
+    }
+
+    /** Allocates correctly sized and aligned CPU memory for a registry type. */
+    public static NativeMemoryBlock allocateMemory(int typeIndex) {
+        VkStructLayout layout = VkStructLayout.query(typeIndex);
+        return NativeMemory.allocate(layout.size(), Math.toIntExact(layout.alignment()));
+    }
+
+    public String typeName() { return layout.typeName(); }
+    public long address() { return memory.address(); }
+    public long size() { return layout.size(); }
+    public long alignment() { return layout.alignment(); }
+    public int memberCount() { return memberNames.length; }
+
+    public int memberIndex(String name) {
+        if (name == null) throw new NullPointerException("name");
+        for (int i = 0; i < memberNames.length; i++) {
+            if (memberNames[i].equals(name)) return i;
+        }
+        throw new IllegalArgumentException(typeName() + " has no member named " + name);
+    }
+
+    public long memberOffset(int memberIndex) { return layout.memberOffset(memberIndex); }
+    public long memberSize(int memberIndex) { return layout.memberSize(memberIndex); }
+    public String memberName(int memberIndex) {
+        checkMemberIndex(memberIndex);
+        return memberNames[memberIndex];
+    }
+
+    public int getInt(int memberIndex) {
+        requireScalar(memberIndex, Integer.BYTES);
+        return memory.buffer().getInt(offset(memberIndex));
+    }
+
+    public void putInt(int memberIndex, int value) {
+        requireScalar(memberIndex, Integer.BYTES);
+        memory.buffer().putInt(offset(memberIndex), value);
+    }
+
+    public long getLong(int memberIndex) {
+        requireScalar(memberIndex, Long.BYTES);
+        return memory.buffer().getLong(offset(memberIndex));
+    }
+
+    public void putLong(int memberIndex, long value) {
+        requireScalar(memberIndex, Long.BYTES);
+        memory.buffer().putLong(offset(memberIndex), value);
+    }
+
+    public float getFloat(int memberIndex) {
+        requireScalar(memberIndex, Float.BYTES);
+        if (!"float".equals(VkStructRegistry.memberTypes(typeIndex)[memberIndex])) {
+            throw new IllegalArgumentException("Member is not a float");
+        }
+        return memory.buffer().getFloat(offset(memberIndex));
+    }
+
+    public void putFloat(int memberIndex, float value) {
+        requireScalar(memberIndex, Float.BYTES);
+        if (!"float".equals(VkStructRegistry.memberTypes(typeIndex)[memberIndex])) {
+            throw new IllegalArgumentException("Member is not a float");
+        }
+        memory.buffer().putFloat(offset(memberIndex), value);
+    }
+
+    public double getDouble(int memberIndex) {
+        requireScalar(memberIndex, Double.BYTES);
+        if (!"double".equals(VkStructRegistry.memberTypes(typeIndex)[memberIndex])) {
+            throw new IllegalArgumentException("Member is not a double");
+        }
+        return memory.buffer().getDouble(offset(memberIndex));
+    }
+
+    public void putDouble(int memberIndex, double value) {
+        requireScalar(memberIndex, Double.BYTES);
+        if (!"double".equals(VkStructRegistry.memberTypes(typeIndex)[memberIndex])) {
+            throw new IllegalArgumentException("Member is not a double");
+        }
+        memory.buffer().putDouble(offset(memberIndex), value);
+    }
+
+    public long getPointer(int memberIndex) {
+        requirePointer(memberIndex);
+        return memory.buffer().getLong(offset(memberIndex));
+    }
+
+    public void putPointer(int memberIndex, long address) {
+        requirePointer(memberIndex);
+        memory.buffer().putLong(offset(memberIndex), address);
+    }
+
+    /** Returns a bounded view of an inline array member. */
+    public ByteBuffer arrayBytes(int memberIndex) {
+        checkMemberIndex(memberIndex);
+        if (pointerDepths[memberIndex] != 0 || arrayDimensions[memberIndex].isEmpty()) {
+            throw new IllegalArgumentException("Member is not an inline fixed array");
+        }
+        long bytes = layout.memberSize(memberIndex);
+        if (bytes < 0 || bytes > Integer.MAX_VALUE) {
+            throw new IllegalStateException("Invalid array member size");
+        }
+        return memory.slice(offset(memberIndex), (int) bytes);
+    }
+
+    /** Links another structure through this structure's pNext member. */
+    public void setNext(VkStructView next) {
+        int pNext = VkStructRegistry.pNextMemberIndex(typeIndex);
+        if (pNext < 0) throw new IllegalStateException(typeName() + " has no pNext member");
+        if (next == null) {
+            putPointer(pNext, 0L);
+            return;
+        }
+        putPointer(pNext, next.address());
+    }
+
+    private int offset(int memberIndex) {
+        long offset = layout.memberOffset(memberIndex);
+        if (offset < 0 || offset > Integer.MAX_VALUE) {
+            throw new IllegalStateException("Member has no addressable byte offset");
+        }
+        return (int) offset;
+    }
+
+    private void requireScalar(int memberIndex, int expectedSize) {
+        checkMemberIndex(memberIndex);
+        if (pointerDepths[memberIndex] != 0 || !arrayDimensions[memberIndex].isEmpty()
+                || layout.memberSize(memberIndex) != expectedSize) {
+            throw new IllegalArgumentException("Member has an incompatible native representation");
+        }
+    }
+
+    private void requirePointer(int memberIndex) {
+        checkMemberIndex(memberIndex);
+        if (pointerDepths[memberIndex] == 0 || layout.memberSize(memberIndex) != Long.BYTES) {
+            throw new IllegalArgumentException("Member is not a native pointer");
+        }
+    }
+
+    private void checkMemberIndex(int memberIndex) {
+        if (memberIndex < 0 || memberIndex >= memberNames.length) {
+            throw new IndexOutOfBoundsException("member index: " + memberIndex);
+        }
+    }
+}
