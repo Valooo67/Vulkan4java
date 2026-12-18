@@ -7,6 +7,7 @@ offsets must come from the target Vulkan headers/compiler in a later step.
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import pathlib
 import re
@@ -193,6 +194,23 @@ def parse_structs(registry: pathlib.Path) -> list[dict]:
             "stype_member_index": member_names.index("sType") if "sType" in member_names else -1,
             "pnext_member_index": member_names.index("pNext") if "pNext" in member_names else -1,
         })
+    by_name = {item["name"]: item for item in result}
+    for item in result:
+        target_name = item.get("alias", "")
+        if not target_name:
+            continue
+        target = by_name.get(target_name)
+        if target is None:
+            continue
+        item["members"] = copy.deepcopy(target["members"])
+        member_names = [member["name"] for member in item["members"]]
+        item["stype_member_index"] = (
+            member_names.index("sType") if "sType" in member_names else -1
+        )
+        item["pnext_member_index"] = (
+            member_names.index("pNext") if "pNext" in member_names else -1
+        )
+
     return result
 
 
