@@ -81,11 +81,17 @@ def parse_structs(registry: pathlib.Path) -> list[dict]:
     type_apis: dict[str, set[str]] = {}
     type_protects: dict[str, set[str]] = {}
     for feature in root.findall("./feature"):
-        feature_api = feature.get("api", "")
-        if not supports_vulkan(feature_api):
-            continue
-        for required in feature.findall("./require/type"):
-            type_apis.setdefault(required.get("name", ""), set()).add("vulkan")
+        feature_apis = {
+            item.strip() for item in feature.get("api", "").split(",") if item.strip()
+        }
+        for requirement in feature.findall("./require"):
+            requirement_api = requirement.get("api", "")
+            requirement_apis = (
+                {item.strip() for item in requirement_api.split(",") if item.strip()}
+                if requirement_api else feature_apis
+            )
+            for required in requirement.findall("type"):
+                type_apis.setdefault(required.get("name", ""), set()).update(requirement_apis)
     for extension in root.findall("./extensions/extension"):
         supported = extension.get("supported", extension.get("api", ""))
         supported_apis = {item.strip() for item in supported.split(",") if item.strip()}
