@@ -134,7 +134,8 @@ The CI workflow:
 3. Compiles JNI and generated ABI-query sources against host Vulkan/JNI headers.
 4. Compiles the Java API and all generated typed wrapper classes.
 5. Builds `libVulkan4java.so` with Android NDK r30 for `arm64-v8a`.
-6. Packages Java sources, generated native sources, metadata, coverage, and the Android shared library as the `Vulkan4java-Android-arm64-bindings` workflow artifact.
+6. Runs a diagnostic host-JVM microbenchmark comparing per-access `ByteBuffer` duplication with a cached view. Its output is informational, has no timing threshold, and is not an Android-device performance claim.
+7. Packages Java sources, generated native sources, metadata, coverage, and the Android shared library as the `Vulkan4java-Android-arm64-bindings` workflow artifact.
 
 For an Android CMake build, configure `native/CMakeLists.txt` with the Android NDK toolchain, `ANDROID_ABI=arm64-v8a`, and `VULKAN_HEADERS_DIR` pointing to the matching Vulkan-Headers include directory. Generate `native/generated/vk_commands_jni.cpp` and `native/generated/vk_struct_layouts.cpp` before configuring.
 
@@ -159,7 +160,7 @@ The project is split into seven stages. A stage is complete only after its imple
 2. **Native memory layer — complete.** Aligned host-memory allocation, ownership, direct-buffer views, and lifecycle handling.
 3. **Typed Java API — complete.** Struct/union wrappers, compiler-derived ABI layouts, checked field views, and pNext chain construction.
 4. **Extensions and Android integration — complete.** Instance-layer discovery, global and layer-scoped instance/device extension enumeration, Android surface command/structure coverage, retained `ANativeWindow` and `AHardwareBuffer` Java owners, and generated Android hardware-buffer import/export bindings. CI verifies the generated API and builds the Android `arm64-v8a` library.
-5. **JNI optimization and performance — not started.** Reduce avoidable JNI overhead and allocations without changing Vulkan ABI semantics.
+5. **JNI optimization and performance — in progress.** Cache typed structure buffer/metadata views, remove global monitor contention from dispatch-address cache hits, reduce redundant capability-array copies, and add diagnostic performance measurement. Do not claim Android performance gains without device measurements.
 6. **Testing and stabilization — not started.** Expand automated coverage and perform real Android-device/driver integration tests.
 7. **Release 1.0 — not started.** Finalize compatibility policy, versioning, documentation, artifacts, and release packaging.
 
