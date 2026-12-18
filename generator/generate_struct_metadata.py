@@ -278,7 +278,14 @@ def emit(structs: list[dict], out_dir: pathlib.Path) -> None:
         lines += ["    static final int[][] MEMBER_POINTER_DEPTHS = {"]
         for item in part:
             lines.append("        new int[] {" + ", ".join(str(m["pointer_depth"]) for m in item["members"]) + "},")
+        lines += ["    };", "    static final boolean[][] MEMBER_IS_CONST = {"]
+        for item in part:
+            lines.append("        new boolean[] {" + ", ".join(str(m["is_const"]).lower() for m in item["members"]) + "},")
+        lines += ["    };", "    static final boolean[][] MEMBER_IS_OPTIONAL = {"]
+        for item in part:
+            lines.append("        new boolean[] {" + ", ".join(str(m["is_optional"]).lower() for m in item["members"]) + "},")
         lines += ["    };", "    static final String[] ALIASES = {"]
+
         lines += string_array([x["alias"] for x in part])
         lines += ["    };", "    static final String[] STRUCT_EXTENDS = {"]
         lines += string_array([x["structextends"] for x in part])
@@ -324,6 +331,8 @@ def emit(structs: list[dict], out_dir: pathlib.Path) -> None:
         ("memberTypes", "MEMBER_TYPES", "String[]"),
         ("memberArrayDimensions", "MEMBER_ARRAY_DIMENSIONS", "String[]"),
         ("memberPointerDepths", "MEMBER_POINTER_DEPTHS", "int[]"),
+        ("memberIsConst", "MEMBER_IS_CONST", "boolean[]"),
+        ("memberIsOptional", "MEMBER_IS_OPTIONAL", "boolean[]"),
         ("alias", "ALIASES", "String"),
         ("structExtends", "STRUCT_EXTENDS", "String"),
         ("allowDuplicate", "ALLOW_DUPLICATE", "String"),
