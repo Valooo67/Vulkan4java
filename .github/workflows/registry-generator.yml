@@ -21,7 +21,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Compile generator
-        run: python -m py_compile generator/generate.py
+        run: python -m py_compile generator/generate.py generator/generate_struct_metadata.py
       - name: Run generator tests
         run: python -m unittest discover -s generator/tests -v
       - name: Download matching Khronos Vulkan-Headers and registry
@@ -35,6 +35,7 @@ jobs:
         run: |
           VULKAN_HEADERS="$RUNNER_TEMP/Vulkan-Headers-main"
           python generator/generate.py --registry "$VULKAN_HEADERS/registry/vk.xml" --out-dir .
+          python generator/generate_struct_metadata.py --registry "$VULKAN_HEADERS/registry/vk.xml" --out-dir .
       - name: Install host Vulkan and JNI headers
         run: sudo apt-get update && sudo apt-get install -y default-jdk-headless
       - name: Compile JNI sources against matching Vulkan headers
@@ -68,6 +69,8 @@ jobs:
         run: |
           test -s java/com/valoplay/flux/VkRegistry.java
           test -s java/com/valoplay/flux/VkCommands.java
+          test -s java/com/valoplay/flux/VkStructRegistry.java
+          test -s vk-struct-metadata.json
           test -s native/generated/vk_commands_jni.cpp
           test -s vk-binding-coverage.json
           python - <<'PY'
@@ -88,7 +91,8 @@ jobs:
         run: |
           PACKAGE="$RUNNER_TEMP/vulkan4java-package"
           mkdir -p "$PACKAGE/java/com/valoplay/flux" "$PACKAGE/native/generated" "$PACKAGE/jni/arm64-v8a"
-          cp java/com/valoplay/flux/VkRegistry.java java/com/valoplay/flux/VkCommands.java "$PACKAGE/java/com/valoplay/flux/"
+          cp java/com/valoplay/flux/VkRegistry.java java/com/valoplay/flux/VkCommands.java java/com/valoplay/flux/VkStructRegistry.java "$PACKAGE/java/com/valoplay/flux/"
+          cp vk-struct-metadata.json "$PACKAGE/"
           cp native/generated/vk_commands_jni.cpp "$PACKAGE/native/generated/"
           cp vk-binding-coverage.json "$PACKAGE/"
           cp "$RUNNER_TEMP/vk4j-arm64/libVulkan4java.so" "$PACKAGE/jni/arm64-v8a/"
