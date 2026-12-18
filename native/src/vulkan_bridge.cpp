@@ -53,7 +53,7 @@ Java_com_valoplay_flux_VulkanNative_nativeEnumerateInstanceExtensions(
         }
         if (result != VK_INCOMPLETE) return static_cast<jint>(result);
         count = written;
-        if (attempt == 3) return static_cast<jint>(VK_INCOMPLETE);
+        if (attempt == 3) return static_cast<jint>(VK_ERROR_INITIALIZATION_FAILED);
     }
 
     if (output == nullptr) {
