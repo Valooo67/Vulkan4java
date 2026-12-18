@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "generator/**"
+      - "java/**"
       - "native/**"
       - "java/**"
       - ".github/workflows/registry-generator.yml"
