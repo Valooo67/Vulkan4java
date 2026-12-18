@@ -90,7 +90,7 @@ def parse_structs(registry: pathlib.Path) -> list[dict]:
                 "declaration": declaration,
                 "pointer_depth": pointer_depth,
                 "is_pointer": pointer_depth > 0,
-                "is_const": bool(re.search(r"\\bconst\\b", declaration)),
+                "is_const": bool(re.search(r"\bconst\b", declaration)),
                 "array_dimensions": parse_array_dimensions(member),
                 "is_optional": member.get("optional", "").split(",")[0] == "true",
                 "values": member.get("values", ""),
