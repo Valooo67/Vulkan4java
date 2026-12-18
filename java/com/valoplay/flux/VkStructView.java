@@ -46,7 +46,7 @@ public class VkStructView {
     /** Allocates correctly sized and aligned CPU memory for a registry type. */
     public static NativeMemoryBlock allocateMemory(int typeIndex) {
         VkStructLayout layout = VkStructLayout.query(typeIndex);
-        return NativeMemory.allocate(layout.size(), Math.toIntExact(layout.alignment()));
+        return NativeMemory.allocate(layout.size(), Math.toIntExact(Math.max(Long.BYTES, layout.alignment())));
     }
 
     public int typeIndex() { return typeIndex; }
