@@ -14,6 +14,7 @@ FIXTURE = """<registry><types>
   <member optional="true"><type>void</type>* <name>pNext</name></member>
   <member><type>uint32_t</type> <name>count</name></member>
   <member len="count"><type>VkThing</type>* <name>pThings</name></member>
+  <member api="vulkansc"><type>const char</type>* <name>pName</name></member>
 </type>
 <type category="union" name="VkExampleUnion">
   <member><type>uint64_t</type> <name>value</name></member>
@@ -39,6 +40,7 @@ class StructMetadataTests(unittest.TestCase):
         self.assertEqual(structs[0]["pnext_member_index"], 1)
         self.assertEqual(structs[0]["members"][1]["declaration"], "void*")
         self.assertEqual(structs[0]["members"][3]["len"], "count")
+        self.assertNotIn("pName", [m["name"] for m in structs[0]["members"]])
         self.assertEqual(structs[1]["category"], "union")
         self.assertEqual(structs[2]["alias"], "VkExample")
 
