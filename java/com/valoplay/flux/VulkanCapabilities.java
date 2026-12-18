@@ -15,27 +15,60 @@ public final class VulkanCapabilities {
         throw new AssertionError("No instances");
     }
 
-    /** Returns the instance extensions exposed by the active Vulkan loader. */
-    public static String[] getInstanceExtensions() {
+    /** Returns the instance layer names exposed by the active Vulkan loader. */
+    public static String[] getInstanceLayers() {
         return enumerate(new ExtensionEnumerator() {
             @Override
             public int enumerate(String[] output) {
-                return VulkanNative.nativeEnumerateInstanceExtensions(output);
+                return VulkanNative.nativeEnumerateInstanceLayers(output);
             }
         });
     }
 
-    /** Returns the extensions exposed by the selected physical device. */
-    public static String[] getDeviceExtensions(final long physicalDevice) {
-        if (physicalDevice == 0L) {
-            throw new IllegalArgumentException("physicalDevice must be non-zero");
-        }
+    /** Returns global instance extensions exposed by the active Vulkan loader. */
+    public static String[] getInstanceExtensions() {
+        return getInstanceExtensions(null);
+    }
+
+    /** Returns instance extensions exposed by a layer, or global ones when layerName is null. */
+    public static String[] getInstanceExtensions(final String layerName) {
+        validateLayerName(layerName);
         return enumerate(new ExtensionEnumerator() {
             @Override
             public int enumerate(String[] output) {
-                return VulkanNative.nativeEnumerateDeviceExtensions(physicalDevice, output);
+                return layerName == null
+                        ? VulkanNative.nativeEnumerateInstanceExtensions(output)
+                        : VulkanNative.nativeEnumerateInstanceExtensionsForLayer(layerName, output);
             }
         });
+    }
+
+    /** Returns extensions exposed by the selected physical device. */
+    public static String[] getDeviceExtensions(final long physicalDevice) {
+        return getDeviceExtensions(physicalDevice, null);
+    }
+
+    /** Returns device extensions exposed by a layer, or global ones when layerName is null. */
+    public static String[] getDeviceExtensions(final long physicalDevice, final String layerName) {
+        if (physicalDevice == 0L) {
+            throw new IllegalArgumentException("physicalDevice must be non-zero");
+        }
+        validateLayerName(layerName);
+        return enumerate(new ExtensionEnumerator() {
+            @Override
+            public int enumerate(String[] output) {
+                return layerName == null
+                        ? VulkanNative.nativeEnumerateDeviceExtensions(physicalDevice, output)
+                        : VulkanNative.nativeEnumerateDeviceExtensionsForLayer(
+                                physicalDevice, layerName, output);
+            }
+        });
+    }
+
+    private static void validateLayerName(String layerName) {
+        if (layerName != null && layerName.length() == 0) {
+            throw new IllegalArgumentException("layerName must not be empty");
+        }
     }
 
     private static String[] enumerate(ExtensionEnumerator enumerator) {
