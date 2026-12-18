@@ -21,6 +21,7 @@ public class VkStructView {
     }
 
     private VkStructView(int typeIndex, NativeMemoryBlock memory, VkStructLayout layout) {
+        validateMemory(typeIndex, memory, layout);
         this.typeIndex = typeIndex;
         this.memory = memory;
         this.layout = layout;
@@ -29,17 +30,27 @@ public class VkStructView {
         this.arrayDimensions = VkStructRegistry.memberArrayDimensions(typeIndex);
     }
 
-    public static VkStructView wrap(int typeIndex, NativeMemoryBlock memory) {
+    private static void validateMemory(int typeIndex, NativeMemoryBlock memory,
+                                       VkStructLayout layout) {
         if (memory == null) throw new NullPointerException("memory");
-        VkStructLayout layout = VkStructLayout.query(typeIndex);
-        if (!memory.isOpen()) throw new IllegalStateException("Native memory block is closed");
+        if (!memory.isOpen()) {
+            throw new IllegalStateException("Native memory block is closed");
+        }
         if (memory.size() < layout.size()) {
             throw new IllegalArgumentException("Block is smaller than " + layout.typeName());
         }
-        if (memory.address() % layout.alignment() != 0) {
+        long address = memory.address();
+        if (address == 0L || address % layout.alignment() != 0L) {
             throw new IllegalArgumentException("Block does not satisfy " + layout.typeName()
                     + " alignment of " + layout.alignment());
         }
+        if (VkStructRegistry.typeKind(typeIndex) == null) {
+            throw new IllegalArgumentException("Unknown Vulkan structure type: " + typeIndex);
+        }
+    }
+
+    public static VkStructView wrap(int typeIndex, NativeMemoryBlock memory) {
+        VkStructLayout layout = VkStructLayout.query(typeIndex);
         return new VkStructView(typeIndex, memory, layout);
     }
 
