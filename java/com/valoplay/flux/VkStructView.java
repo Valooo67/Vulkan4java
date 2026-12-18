@@ -65,7 +65,9 @@ public class VkStructView {
     }
 
     public long memberOffset(int memberIndex) { return layout.memberOffset(memberIndex); }
+    public long memberOffset(String name) { return layout.memberOffset(name); }
     public long memberSize(int memberIndex) { return layout.memberSize(memberIndex); }
+    public long memberSize(String name) { return layout.memberSize(name); }
     public String memberName(int memberIndex) {
         checkMemberIndex(memberIndex);
         return memberNames[memberIndex];
@@ -81,6 +83,9 @@ public class VkStructView {
         memory.buffer().putInt(offset(memberIndex), value);
     }
 
+    public int getInt(String memberName) { return getInt(memberIndex(memberName)); }
+    public void putInt(String memberName, int value) { putInt(memberIndex(memberName), value); }
+
     public long getLong(int memberIndex) {
         requireScalar(memberIndex, Long.BYTES);
         return memory.buffer().getLong(offset(memberIndex));
@@ -90,6 +95,9 @@ public class VkStructView {
         requireScalar(memberIndex, Long.BYTES);
         memory.buffer().putLong(offset(memberIndex), value);
     }
+
+    public long getLong(String memberName) { return getLong(memberIndex(memberName)); }
+    public void putLong(String memberName, long value) { putLong(memberIndex(memberName), value); }
 
     public float getFloat(int memberIndex) {
         requireScalar(memberIndex, Float.BYTES);
@@ -133,6 +141,11 @@ public class VkStructView {
         memory.buffer().putLong(offset(memberIndex), address);
     }
 
+    public long getPointer(String memberName) { return getPointer(memberIndex(memberName)); }
+    public void putPointer(String memberName, long address) {
+        putPointer(memberIndex(memberName), address);
+    }
+
     /** Returns a bounded view of an inline array member. */
     public ByteBuffer arrayBytes(int memberIndex) {
         checkMemberIndex(memberIndex);
@@ -155,6 +168,10 @@ public class VkStructView {
             return;
         }
         putPointer(pNext, next.address());
+    }
+
+    public ByteBuffer arrayBytes(String memberName) {
+        return arrayBytes(memberIndex(memberName));
     }
 
     private int offset(int memberIndex) {
