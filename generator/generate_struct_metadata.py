@@ -341,6 +341,21 @@ def java_constant(member_name: str) -> str:
 
 def emit_typed_views(structs: list[dict], package_dir: pathlib.Path) -> None:
     """Emit a small strongly named Java wrapper for every Vulkan struct/union."""
+    manifest = package_dir.parents[3] / "vk-struct-generated-files.json"
+    previous = []
+    if manifest.is_file():
+        try:
+            previous = json.loads(manifest.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            previous = []
+    current = [f"{item['name']}.java" for item in structs]
+    current_set = set(current)
+    for stale_name in previous:
+        if stale_name not in current_set and re.fullmatch(r"Vk[A-Za-z0-9_]+\\.java", stale_name):
+            stale_path = package_dir / stale_name
+            if stale_path.is_file():
+                stale_path.unlink()
+    manifest.write_text(json.dumps(current, indent=2) + "\\n", encoding="utf-8")
     for type_index, item in enumerate(structs):
         name = item["name"]
         lines = [
