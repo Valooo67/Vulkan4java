@@ -8,13 +8,17 @@ import java.nio.ByteBuffer;
  * <p>The view does not own its NativeMemoryBlock. The block must remain open
  * for the entire lifetime of this view and any Vulkan call using its address.</p>
  */
-public final class VkStructView {
+public class VkStructView {
     private final int typeIndex;
     private final NativeMemoryBlock memory;
     private final VkStructLayout layout;
     private final String[] memberNames;
     private final int[] pointerDepths;
     private final String[] arrayDimensions;
+
+    protected VkStructView(int typeIndex, NativeMemoryBlock memory) {
+        this(typeIndex, memory, VkStructLayout.query(typeIndex));
+    }
 
     private VkStructView(int typeIndex, NativeMemoryBlock memory, VkStructLayout layout) {
         this.typeIndex = typeIndex;
