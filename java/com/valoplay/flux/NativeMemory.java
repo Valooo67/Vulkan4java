@@ -12,6 +12,20 @@ public final class NativeMemory {
         throw new AssertionError("No instances");
     }
 
+    /** Allocates storage for {@code pointerCount} native pointers (64-bit on arm64-v8a). */
+    public static NativeMemoryBlock allocatePointerArray(int pointerCount) {
+        if (pointerCount <= 0) {
+            throw new IllegalArgumentException("pointerCount must be greater than zero");
+        }
+        final long bytes;
+        try {
+            bytes = Math.multiplyExact((long) pointerCount, (long) Long.BYTES);
+        } catch (ArithmeticException overflow) {
+            throw new IllegalArgumentException("pointer array size overflow", overflow);
+        }
+        return allocate(bytes, Long.BYTES, true);
+    }
+
     public static NativeMemoryBlock allocate(long size) {
         return allocate(size, DEFAULT_ALIGNMENT, true);
     }
