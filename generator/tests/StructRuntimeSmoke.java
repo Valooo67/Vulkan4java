@@ -6,6 +6,8 @@ public final class StructRuntimeSmoke {
 
     public static void main(String[] args) {
         VkStructLayout applicationLayout = VkStructLayout.query(VkApplicationInfo.TYPE_INDEX);
+        require(applicationLayout == VkStructLayout.query(VkApplicationInfo.TYPE_INDEX),
+                "compiled ABI layout cache reuse");
         require(applicationLayout.size() > 0L, "VkApplicationInfo size");
         require(applicationLayout.alignment() >= Long.BYTES, "VkApplicationInfo alignment");
         require(applicationLayout.memberOffset(VkApplicationInfo.MEMBER_S_TYPE) == 0L,
