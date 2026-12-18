@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Generate Java-readable Vulkan struct/union schema metadata from Khronos vk.xml.
-
-This stage emits registry schema, not guessed native offsets. ABI sizes and
-offsets must come from the target Vulkan headers/compiler in a later step.
-"""
+"""Generate Vulkan struct schemas and target-compiler ABI query sources from vk.xml."""
 from __future__ import annotations
 
 import argparse
