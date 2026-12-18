@@ -26,99 +26,51 @@ uint32_t queryInstanceVersion() {
     return result == VK_SUCCESS ? version : VK_API_VERSION_1_0;
 }
 
-} // namespace
 
-extern "C" JNIEXPORT jint JNICALL
-Java_com_valoplay_flux_VulkanNative_nativeGetInstanceVersion(JNIEnv*, jclass) {
-    return packVersion(queryInstanceVersion());
-}
+class ScopedUtfChars {
+public:
+    ScopedUtfChars(JNIEnv* env, jstring value)
+        : env_(env), value_(value),
+          chars_(value == nullptr ? nullptr : env->GetStringUTFChars(value, nullptr)) {}
+    ~ScopedUtfChars() {
+        if (value_ != nullptr && chars_ != nullptr) {
+            env_->ReleaseStringUTFChars(value_, chars_);
+        }
+    }
+    const char* get() const { return chars_; }
+    bool valid() const { return value_ == nullptr || chars_ != nullptr; }
 
-extern "C" JNIEXPORT jint JNICALL
-Java_com_valoplay_flux_VulkanNative_nativeEnumerateInstanceExtensions(
-    JNIEnv* env, jclass, jobjectArray output) {
+private:
+    JNIEnv* env_;
+    jstring value_;
+    const char* chars_;
+};
+
+template <typename Enumerate>
+jint enumerateExtensionProperties(JNIEnv* env, jobjectArray output, Enumerate enumerate) {
     uint32_t count = 0;
-    VkResult result = vkEnumerateInstanceExtensionProperties(nullptr, &count, nullptr);
+    VkResult result = enumerate(&count, nullptr);
     if (result != VK_SUCCESS) return static_cast<jint>(result);
     if (output == nullptr) return static_cast<jint>(count);
 
     std::vector<VkExtensionProperties> properties;
+    bool complete = false;
     for (int attempt = 0; attempt < 4; ++attempt) {
         properties.resize(count);
         uint32_t written = count;
-        result = vkEnumerateInstanceExtensionProperties(
-            nullptr, &written, properties.empty() ? nullptr : properties.data());
+        result = enumerate(&written, properties.empty() ? nullptr : properties.data());
         if (result == VK_SUCCESS && written <= properties.size()) {
             properties.resize(written);
             count = written;
+            complete = true;
             break;
         }
         if (result != VK_INCOMPLETE && result != VK_SUCCESS) {
             return static_cast<jint>(result);
         }
         count = written;
-        if (attempt == 3) return static_cast<jint>(VK_ERROR_INITIALIZATION_FAILED);
     }
-
-    if (output == nullptr) {
-        return static_cast<jint>(count);
-    }
-
-    const jsize capacity = env->GetArrayLength(output);
-    const jsize copied = static_cast<jsize>(count < static_cast<uint32_t>(capacity)
-        ? count : static_cast<uint32_t>(capacity));
-
-    for (jsize i = 0; i < copied; ++i) {
-        jstring name = env->NewStringUTF(properties[static_cast<size_t>(i)].extensionName);
-        if (name == nullptr) {
-            return static_cast<jint>(VK_ERROR_OUT_OF_HOST_MEMORY);
-        }
-        env->SetObjectArrayElement(output, i, name);
-        env->DeleteLocalRef(name);
-        if (env->ExceptionCheck()) {
-            return static_cast<jint>(VK_ERROR_OUT_OF_HOST_MEMORY);
-        }
-    }
-
-    return static_cast<jint>(count);
-}
-
-extern "C" JNIEXPORT jint JNICALL
-Java_com_valoplay_flux_VulkanNative_nativeEnumerateDeviceExtensions(
-    JNIEnv* env, jclass, jlong physicalDeviceAddress, jobjectArray output) {
-    if (physicalDeviceAddress == 0) {
-        jclass errorClass = env->FindClass("java/lang/IllegalArgumentException");
-        if (errorClass != nullptr) env->ThrowNew(errorClass, "physicalDevice must be non-zero");
-        return static_cast<jint>(VK_ERROR_INITIALIZATION_FAILED);
-    }
-
-    const auto physicalDevice = reinterpret_cast<VkPhysicalDevice>(
-        static_cast<uintptr_t>(physicalDeviceAddress));
-    uint32_t count = 0;
-    VkResult result = vkEnumerateDeviceExtensionProperties(
-        physicalDevice, nullptr, &count, nullptr);
-    if (result != VK_SUCCESS) return static_cast<jint>(result);
-    if (output == nullptr) return static_cast<jint>(count);
-
-    std::vector<VkExtensionProperties> properties;
-    for (int attempt = 0; attempt < 4; ++attempt) {
-        properties.resize(count);
-        uint32_t written = count;
-        result = vkEnumerateDeviceExtensionProperties(
-            physicalDevice, nullptr, &written,
-            properties.empty() ? nullptr : properties.data());
-        if (result == VK_SUCCESS && written <= properties.size()) {
-            properties.resize(written);
-            count = written;
-            break;
-        }
-        if (result != VK_INCOMPLETE && result != VK_SUCCESS) {
-            return static_cast<jint>(result);
-        }
-        count = written;
-        if (attempt == 3) return static_cast<jint>(VK_ERROR_INITIALIZATION_FAILED);
-    }
-
-    if (output == nullptr) return static_cast<jint>(count);
+    if (!complete) return static_cast<jint>(VK_ERROR_INITIALIZATION_FAILED);
 
     const jsize capacity = env->GetArrayLength(output);
     const jsize copied = static_cast<jsize>(
@@ -131,6 +83,130 @@ Java_com_valoplay_flux_VulkanNative_nativeEnumerateDeviceExtensions(
         if (env->ExceptionCheck()) return static_cast<jint>(VK_ERROR_OUT_OF_HOST_MEMORY);
     }
     return static_cast<jint>(count);
+}
+
+template <typename Enumerate>
+jint enumerateLayerProperties(JNIEnv* env, jobjectArray output, Enumerate enumerate) {
+    uint32_t count = 0;
+    VkResult result = enumerate(&count, nullptr);
+    if (result != VK_SUCCESS) return static_cast<jint>(result);
+    if (output == nullptr) return static_cast<jint>(count);
+
+    std::vector<VkLayerProperties> properties;
+    bool complete = false;
+    for (int attempt = 0; attempt < 4; ++attempt) {
+        properties.resize(count);
+        uint32_t written = count;
+        result = enumerate(&written, properties.empty() ? nullptr : properties.data());
+        if (result == VK_SUCCESS && written <= properties.size()) {
+            properties.resize(written);
+            count = written;
+            complete = true;
+            break;
+        }
+        if (result != VK_INCOMPLETE && result != VK_SUCCESS) {
+            return static_cast<jint>(result);
+        }
+        count = written;
+    }
+    if (!complete) return static_cast<jint>(VK_ERROR_INITIALIZATION_FAILED);
+
+    const jsize capacity = env->GetArrayLength(output);
+    const jsize copied = static_cast<jsize>(
+        count < static_cast<uint32_t>(capacity) ? count : static_cast<uint32_t>(capacity));
+    for (jsize i = 0; i < copied; ++i) {
+        jstring name = env->NewStringUTF(properties[static_cast<size_t>(i)].layerName);
+        if (name == nullptr) return static_cast<jint>(VK_ERROR_OUT_OF_HOST_MEMORY);
+        env->SetObjectArrayElement(output, i, name);
+        env->DeleteLocalRef(name);
+        if (env->ExceptionCheck()) return static_cast<jint>(VK_ERROR_OUT_OF_HOST_MEMORY);
+    }
+    return static_cast<jint>(count);
+}
+
+jint enumerateInstanceExtensions(JNIEnv* env, const char* layerName, jobjectArray output) {
+    return enumerateExtensionProperties(env, output,
+        [layerName](uint32_t* count, VkExtensionProperties* properties) {
+            return vkEnumerateInstanceExtensionProperties(layerName, count, properties);
+        });
+}
+
+jint enumerateDeviceExtensions(JNIEnv* env, VkPhysicalDevice physicalDevice,
+                               const char* layerName, jobjectArray output) {
+    return enumerateExtensionProperties(env, output,
+        [physicalDevice, layerName](uint32_t* count, VkExtensionProperties* properties) {
+            return vkEnumerateDeviceExtensionProperties(
+                physicalDevice, layerName, count, properties);
+        });
+}
+
+jint enumerateInstanceLayers(JNIEnv* env, jobjectArray output) {
+    return enumerateLayerProperties(env, output,
+        [](uint32_t* count, VkLayerProperties* properties) {
+            return vkEnumerateInstanceLayerProperties(count, properties);
+        });
+}
+
+} // namespace
+
+extern "C" JNIEXPORT jint JNICALL
+Java_com_valoplay_flux_VulkanNative_nativeGetInstanceVersion(JNIEnv*, jclass) {
+    return packVersion(queryInstanceVersion());
+}
+
+extern "C" JNIEXPORT jint JNICALL
+Java_com_valoplay_flux_VulkanNative_nativeEnumerateInstanceExtensions(
+    JNIEnv* env, jclass, jobjectArray output) {
+    return enumerateInstanceExtensions(env, nullptr, output);
+}
+
+extern "C" JNIEXPORT jint JNICALL
+Java_com_valoplay_flux_VulkanNative_nativeEnumerateDeviceExtensions(
+    JNIEnv* env, jclass, jlong physicalDeviceAddress, jobjectArray output) {
+    if (physicalDeviceAddress == 0) {
+        jclass errorClass = env->FindClass("java/lang/IllegalArgumentException");
+        if (errorClass != nullptr) env->ThrowNew(errorClass, "physicalDevice must be non-zero");
+        return static_cast<jint>(VK_ERROR_INITIALIZATION_FAILED);
+    }
+    const auto physicalDevice = reinterpret_cast<VkPhysicalDevice>(
+        static_cast<uintptr_t>(physicalDeviceAddress));
+    return enumerateDeviceExtensions(env, physicalDevice, nullptr, output);
+}
+
+extern "C" JNIEXPORT jint JNICALL
+Java_com_valoplay_flux_VulkanNative_nativeEnumerateInstanceLayers(
+    JNIEnv* env, jclass, jobjectArray output) {
+    return enumerateInstanceLayers(env, output);
+}
+
+extern "C" JNIEXPORT jint JNICALL
+Java_com_valoplay_flux_VulkanNative_nativeEnumerateInstanceExtensionsForLayer(
+    JNIEnv* env, jclass, jstring layerName, jobjectArray output) {
+    if (layerName == nullptr) {
+        jclass errorClass = env->FindClass("java/lang/NullPointerException");
+        if (errorClass != nullptr) env->ThrowNew(errorClass, "layerName");
+        return static_cast<jint>(VK_ERROR_INITIALIZATION_FAILED);
+    }
+    ScopedUtfChars layer(env, layerName);
+    if (!layer.valid()) return static_cast<jint>(VK_ERROR_OUT_OF_HOST_MEMORY);
+    return enumerateInstanceExtensions(env, layer.get(), output);
+}
+
+extern "C" JNIEXPORT jint JNICALL
+Java_com_valoplay_flux_VulkanNative_nativeEnumerateDeviceExtensionsForLayer(
+    JNIEnv* env, jclass, jlong physicalDeviceAddress, jstring layerName, jobjectArray output) {
+    if (physicalDeviceAddress == 0 || layerName == nullptr) {
+        jclass errorClass = env->FindClass("java/lang/IllegalArgumentException");
+        if (errorClass != nullptr) {
+            env->ThrowNew(errorClass, "physicalDevice and layerName must be non-null/non-zero");
+        }
+        return static_cast<jint>(VK_ERROR_INITIALIZATION_FAILED);
+    }
+    ScopedUtfChars layer(env, layerName);
+    if (!layer.valid()) return static_cast<jint>(VK_ERROR_OUT_OF_HOST_MEMORY);
+    const auto physicalDevice = reinterpret_cast<VkPhysicalDevice>(
+        static_cast<uintptr_t>(physicalDeviceAddress));
+    return enumerateDeviceExtensions(env, physicalDevice, layer.get(), output);
 }
 
 extern "C" JNIEXPORT jint JNICALL
