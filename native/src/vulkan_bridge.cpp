@@ -3,7 +3,6 @@
 #include "vulkan4java/jni_handles.hpp"
 
 #include <cstdint>
-#include <string>
 #include <vector>
 
 namespace {
@@ -220,14 +219,13 @@ Java_com_valoplay_flux_VulkanNative_nativeGetInstanceProcAddr(
     if (commandName == nullptr) {
         return 0;
     }
-    const char* name = env->GetStringUTFChars(commandName, nullptr);
-    if (name == nullptr) {
+    ScopedUtfChars name(env, commandName);
+    if (!name.valid()) {
         return 0;
     }
     const auto instance = reinterpret_cast<VkInstance>(
         static_cast<uintptr_t>(instanceAddress));
-    const auto function = vkGetInstanceProcAddr(instance, name);
-    env->ReleaseStringUTFChars(commandName, name);
+    const auto function = vkGetInstanceProcAddr(instance, name.get());
     return static_cast<jlong>(reinterpret_cast<uintptr_t>(function));
 }
 
@@ -237,14 +235,13 @@ Java_com_valoplay_flux_VulkanNative_nativeGetDeviceProcAddr(
     if (commandName == nullptr) {
         return 0;
     }
-    const char* name = env->GetStringUTFChars(commandName, nullptr);
-    if (name == nullptr) {
+    ScopedUtfChars name(env, commandName);
+    if (!name.valid()) {
         return 0;
     }
     const auto device = reinterpret_cast<VkDevice>(
         static_cast<uintptr_t>(deviceAddress));
-    const auto function = vkGetDeviceProcAddr(device, name);
-    env->ReleaseStringUTFChars(commandName, name);
+    const auto function = vkGetDeviceProcAddr(device, name.get());
     return static_cast<jlong>(reinterpret_cast<uintptr_t>(function));
 }
 
