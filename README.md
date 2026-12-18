@@ -1,44 +1,148 @@
 # Vulkan4java
 
-A Java-first, low-level Vulkan binding for Android. The project aims to expose Vulkan's native API semantics to Java with minimal abstraction, using JNI and the system Vulkan loader.
+**Vulkan4java** is a Java-first, low-level Vulkan binding for Android. It exposes Vulkan's native API through Java declarations and JNI while preserving Vulkan's explicit programming model. It is a bridge to the system Vulkan loader, **not a renderer, game engine, or device-feature validation layer**.
 
-**Application Java package:** `com.valoplay.flux`  
-**Native library:** `Vulkan4java`  
-**Initial target:** Android ARM64 (AArch64)
+## Identity and target
 
-## Project status
+| Item | Value |
+|---|---|
+| Java package | `com.valoplay.flux` |
+| Native library | `Vulkan4java` (`libVulkan4java.so`) |
+| Initial Android ABI | `arm64-v8a` (AArch64 only) |
+| Minimum Android API used by CI | 26 |
+| Native language | C++17, internal JNI implementation only |
+| Vulkan loader | Android system Vulkan loader |
+| Registry source | Official Khronos `vk.xml` |
 
-Early development. The JNI surface currently covers core setup, buffers, images, memory, command buffers, synchronization, samplers, and basic recording/transfer commands. It is **not yet a complete Vulkan binding**.
+Do not rename the Java package or native library without updating Java loading, JNI symbols, CMake, generated sources, CI, and consuming applications together.
 
-The long-term compatibility target is generated coverage of Vulkan core commands, types, constants, and extensions from the official Khronos Vulkan XML Registry. Unsupported commands must never be silently represented as implemented.
+## Architecture
 
-As checked against the Khronos registry on 2026-12-17, it contains **881 command entries**: 773 command prototypes and 108 alias entries. The generated registry inventory parses all 881 entries. The hand-written Android JNI surface currently exposes 54 Vulkan command methods; 39 of them were added in the image/command/synchronization batch. This is still partial coverage.
+```text
+Flux Studio / Java application
+          |
+          v
+  com.valoplay.flux Java API
+  - VkCommands / VkDispatch
+  - typed Vk* struct and union wrappers
+  - VkStructView / VkStructLayout
+  - NativeMemory / NativeMemoryBlock
+  - VkStructChain
+          |
+          v
+       JNI layer
+          |
+          v
+ Android system Vulkan loader (libvulkan.so)
+          |
+          v
+      Vulkan driver
+```
 
-## Design goals
+The Java API is the application-facing layer. C++ exists only behind JNI to call Vulkan function pointers, manage native CPU memory, and query compiler-derived ABI facts. The consuming Flux Studio / Rhizo engine remains responsible for rendering, resource policy, device selection, synchronization strategy, and application behavior.
 
-- Preserve Vulkan's explicit, low-level programming model.
-- Generate Java declarations and JNI/native dispatch from the Khronos registry.
-- Keep Vulkan handles, structures, flags, and result codes faithful to the native API.
-- Load the Android system Vulkan loader at runtime; do not bundle a vendor driver.
-- Discover device capabilities and extensions at runtime.
-- Keep all application-facing Java code in the `com.valoplay.flux` package.
-- Avoid requiring application-side C/C++ in projects that consume the Java API.
-- JNI struct parameters are raw native addresses (`long`); the caller must provide ABI-correct storage. Typed Java structs and safer memory ownership remain in progress.
+## Current implementation
+
+### Command bindings
+
+- Registry-driven Java native declarations and matching JNI wrappers are generated from Khronos `vk.xml`.
+- Every generated command has a raw overload accepting an explicit native function address and a dispatch-aware overload accepting `VkDispatch`.
+- Dispatch resolution distinguishes global, instance, and device command domains.
+- Android platform-protected declarations are included only when their required platform macros are enabled.
+- Latest verified baseline: 851 registry commands, 787 Android command bindings, and 64 declarations excluded by platform/beta protection. The exact counts can change as Khronos updates the registry.
+
+The binding does not claim that every Vulkan extension is enabled on a device. Applications must query runtime capabilities and enable the required extensions/features through Vulkan itself.
+
+### Native CPU memory
+
+`NativeMemory` and `NativeMemoryBlock` allocate aligned **host CPU memory** for Vulkan structures, arrays, and data buffers. They do not allocate GPU memory; GPU allocations still use `vkAllocateMemory` / `vkFreeMemory`.
+
+- Allocations are zero-initialized by default.
+- `NativeMemoryBlock` is `AutoCloseable`; keep it open while native calls use its address.
+- Direct `ByteBuffer` views cannot be revoked after being handed to Java. Never access a view after its owner is closed.
+- The initial target is 64-bit Android, so native pointer slots are 8 bytes.
+
+### Typed Vulkan structures and unions
+
+The struct generator emits a Java wrapper for each Vulkan struct/union in the selected Vulkan registry surface, plus registry metadata and a native ABI query source.
+
+- `VkStructLayout.query(typeIndex)` reads `sizeof`, `alignof`, member `offsetof`, and member byte sizes compiled against the actual Vulkan headers and target ABI.
+- `VkStructView` provides bounds-checked scalar, pointer, and fixed-array access.
+- Generated classes such as `VkApplicationInfo` and `VkPhysicalDeviceFeatures2` provide named Java types and stable member-index constants.
+- Union members share the native union storage; use the corresponding member index and accessor for the active member.
+- C bitfields report offset and size as `-1`. Their bit positions are implementation-defined and are not exposed as portable field offsets.
+- Platform-protected types are available only when the matching platform macro is enabled in the native build.
+
+**Never calculate Vulkan structure sizes or offsets manually, and never reuse ABI data across ABIs or incompatible header revisions.** The metadata in `vk.xml` describes declarations; the C compiler supplies the actual layout.
+
+### pNext chains
+
+`VkStructChain` links extension structures to a root structure. It checks the extension's `structextends` relationship, rejects already-linked nodes, and respects the registry's duplicate policy. It borrows native memory blocks and clears links on close; it never owns or frees those blocks.
+
+This is structural chain construction only. It does not imply that a device supports or has enabled the extension represented by a node.
 
 ## Repository layout
 
-- `java/` — Java-facing API.
-- `native/` — JNI and Vulkan loader implementation.
-- `generator/` — registry-driven binding generator.
-- `tests/` — API and device compatibility tests.
-- `examples/` — minimal usage examples.
+- `java/com/valoplay/flux/` — public Java API, memory helpers, struct views, and generated wrapper output.
+- `native/src/` — JNI bridge and native memory implementation.
+- `native/include/` — internal native headers.
+- `native/generated/` — generated JNI command and struct-layout sources (created during generation/CI).
+- `generator/generate.py` — command and registry generator.
+- `generator/generate_struct_metadata.py` — struct/union metadata, typed Java wrapper, and ABI-query generator.
+- `generator/tests/` — generator and memory-layer tests.
+- `.github/workflows/registry-generator.yml` — host checks, Java compilation, Android NDK build, and artifact packaging.
 
-## Build
+## Generate from Khronos headers
 
-Open the repository as an Android NDK/CMake native project or integrate `native/CMakeLists.txt` into an Android Gradle project. The Android NDK must provide Vulkan headers and the platform Vulkan loader library.
+Use the `vk.xml` and headers from the **same Vulkan-Headers checkout**:
 
-The native target is configured for `arm64-v8a`. Java sources are plain Java and can be added to an Android application using package `com.valoplay.flux`.
+```sh
+python3 generator/generate.py --registry path/to/Vulkan-Headers/registry/vk.xml --out-dir .
+python3 generator/generate_struct_metadata.py --registry path/to/Vulkan-Headers/registry/vk.xml --out-dir .
+```
+
+The struct generator writes:
+
+- `vk-struct-metadata.json`
+- `vk-struct-generated-files.json`
+- `java/com/valoplay/flux/VkStructRegistry.java` and its chunk classes
+- one typed `Vk*.java` wrapper for each supported struct/union
+- `native/generated/vk_struct_layouts.cpp`
+
+The command generator writes the command inventory, Java command declarations, JNI command source, and coverage report. Generated files are outputs: change the generator or source metadata, not generated output by hand.
+
+## Build and verification
+
+The CI workflow:
+
+1. Downloads one Vulkan-Headers archive and uses its matching `vk.xml` and headers.
+2. Runs Python unit tests and generates command and struct bindings.
+3. Compiles JNI and generated ABI-query sources against host Vulkan/JNI headers.
+4. Compiles the Java API and all generated typed wrapper classes.
+5. Builds `libVulkan4java.so` with Android NDK r30 for `arm64-v8a`.
+6. Packages Java sources, generated native sources, metadata, coverage, and the Android shared library as the `Vulkan4java-Android-arm64-bindings` workflow artifact.
+
+For an Android CMake build, configure `native/CMakeLists.txt` with the Android NDK toolchain, `ANDROID_ABI=arm64-v8a`, and `VULKAN_HEADERS_DIR` pointing to the matching Vulkan-Headers include directory. Generate `native/generated/vk_commands_jni.cpp` and `native/generated/vk_struct_layouts.cpp` before configuring.
+
+## Rules for future contributors and coding agents
+
+1. Preserve `com.valoplay.flux` and `Vulkan4java`; they are integration contracts.
+2. Treat Khronos `vk.xml` and matching Vulkan C headers as the source of truth. Do not invent signatures, struct layouts, enum values, or offsets.
+3. Keep the bridge low-level. Do not add a renderer, engine, device policy, or application-specific behavior here.
+4. Keep Vulkan runtime capability discovery in Java-facing Vulkan calls. Do not confuse compile-time declaration availability with device support.
+5. Preserve pointer depth, constness, array dimensions, aliases, union semantics, platform guards, dispatch domain, and native ownership/lifetime rules.
+6. Never silently omit a command or structure. Report platform/beta exclusions and unsupported declarations explicitly.
+7. Update tests and CI whenever generator behavior or Java/JNI ABI changes.
+8. Validate both host compilation and the Android `arm64-v8a` shared-library build before calling a change complete.
+9. Keep native CPU memory distinct from Vulkan GPU memory. Do not close a block while Vulkan or JNI is using it.
+10. When changing a generated output, make the change in its generator and regenerate from the same registry/header revision.
+
+## Development roadmap
+
+- **Completed foundation:** command generation and dispatch overloads; aligned native CPU memory; struct/union schema; target-compiler ABI metadata; typed Java wrappers and checked field views; pNext chain construction.
+- **Next:** broader extension coverage and Java-friendly wrappers for extension-specific workflows, followed by JNI throughput/lifetime optimization and Android runtime tests.
+- **Later:** release hardening, device/driver compatibility coverage, examples, and versioned distribution.
 
 ## License
 
-License selection is pending. Do not assume this project is licensed for redistribution until a LICENSE file is added.
+License selection is pending. Do not assume the repository is licensed for redistribution until a `LICENSE` file is added.
