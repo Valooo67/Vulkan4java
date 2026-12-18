@@ -9,6 +9,7 @@ import java.util.Arrays;
  */
 public final class NativeBufferAccessBenchmark {
     private static volatile long sink;
+    private static volatile ByteBuffer bufferSink;
 
     private NativeBufferAccessBenchmark() {}
 
@@ -54,13 +55,19 @@ public final class NativeBufferAccessBenchmark {
 
     private static void runDuplicating(NativeMemoryBlock memory, int iterations) {
         long sum = 0L;
-        for (int i = 0; i < iterations; i++) sum += memory.buffer().getInt(0);
+        for (int i = 0; i < iterations; i++) {
+            bufferSink = memory.buffer();
+            sum += bufferSink.getInt(0);
+        }
         sink = sum;
     }
 
     private static void runCached(ByteBuffer cached, int iterations) {
         long sum = 0L;
-        for (int i = 0; i < iterations; i++) sum += cached.getInt(0);
+        for (int i = 0; i < iterations; i++) {
+            bufferSink = cached;
+            sum += bufferSink.getInt(0);
+        }
         sink = sum;
     }
 
