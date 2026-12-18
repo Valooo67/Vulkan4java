@@ -131,47 +131,103 @@ def emit(structs: list[dict], out_dir: pathlib.Path) -> None:
         json.dumps({"struct_count": len(structs), "structs": structs},
                    indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
+    package_dir = out_dir / "java/com/valoplay/flux"
+    package_dir.mkdir(parents=True, exist_ok=True)
+    part_size = 24
+    parts = [structs[i:i + part_size] for i in range(0, len(structs), part_size)]
+
+    def string_array(values: list[str], indent: str = "            ") -> list[str]:
+        return [indent + java_string(value) + "," for value in values]
+
+    def matrix(name: str, values: list[list[str]]) -> list[str]:
+        lines = [f"        static final String[][] {name} = {{"]
+        for row in values:
+            lines.append("            new String[] {" + ", ".join(java_string(x) for x in row) + "},")
+        lines.append("        };")
+        return lines
+
+    helpers = []
+    for part_index, part in enumerate(parts):
+        lines = [
+            "// Generated from Khronos vk.xml. DO NOT EDIT.",
+            "package com.valoplay.flux;",
+            "",
+            f"final class VkStructRegistryPart{part_index} {{",
+            f"    static final int START = {part_index * part_size};",
+            "    static final String[] NAMES = {",
+        ]
+        lines += string_array([x["name"] for x in part])
+        lines += ["    };", "    static final String[] KINDS = {"]
+        lines += string_array([x["category"] for x in part])
+        lines += ["    };"]
+        fields = [
+            ("MEMBER_NAMES", lambda x: [m["name"] for m in x["members"]]),
+            ("MEMBER_DECLARATIONS", lambda x: [m["declaration"] for m in x["members"]]),
+            ("MEMBER_TYPES", lambda x: [m["type"] for m in x["members"]]),
+            ("MEMBER_ARRAY_DIMENSIONS", lambda x: [",".join(m["array_dimensions"]) for m in x["members"]]),
+        ]
+        for field_name, getter in fields:
+            lines += matrix(field_name, [getter(x) for x in part])
+        lines += ["    static final int[][] MEMBER_POINTER_DEPTHS = {"]
+        for item in part:
+            lines.append("        new int[] {" + ", ".join(str(m["pointer_depth"]) for m in item["members"]) + "},")
+        lines += ["    };", "    static final String[] ALIASES = {"]
+        lines += string_array([x["alias"] for x in part])
+        lines += ["    };", "    static final String[] STRUCT_EXTENDS = {"]
+        lines += string_array([x["structextends"] for x in part])
+        lines += ["    };", "    static final int[] STYPE_MEMBER_INDEX = {"]
+        lines += [f"        {x['stype_member_index']}," for x in part]
+        lines += ["    };", "    static final int[] PNEXT_MEMBER_INDEX = {"]
+        lines += [f"        {x['pnext_member_index']}," for x in part]
+        lines += ["    };", "}"]
+        path = package_dir / f"VkStructRegistryPart{part_index}.java"
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        helpers.append(part_index)
+
     java = [
         "// Generated from Khronos vk.xml. DO NOT EDIT.",
         "package com.valoplay.flux;",
         "",
-        "/** Registry schema metadata; does not claim target ABI offsets or sizes. */",
+        "/** Registry schema metadata; ABI layout is provided by native Vulkan headers. */",
         "public final class VkStructRegistry {",
         "    private VkStructRegistry() {}",
         f"    public static final int TYPE_COUNT = {len(structs)};",
-        "    public static final String[] TYPE_NAMES = {",
+        f"    private static final int PART_SIZE = {part_size};",
+        "    private static int local(int index) {",
+        "        if (index < 0 || index >= TYPE_COUNT) throw new IndexOutOfBoundsException(\"type index: \" + index);",
+        "        return index % PART_SIZE;",
+        "    }",
+        "    private static int part(int index) { return index / PART_SIZE; }",
+        "    public static String typeName(int index) {",
+        "        switch (part(index)) {",
     ]
-    java.extend("        " + java_string(item["name"]) + "," for item in structs)
-    java += ["    };", "    public static final String[] TYPE_KINDS = {"]
-    java.extend("        " + java_string(item["category"]) + "," for item in structs)
-    java += ["    };", "    public static final String[][] MEMBER_NAMES = {"]
-    for item in structs:
-        java.append("        new String[] {" + ", ".join(java_string(m["name"]) for m in item["members"]) + "},")
-    java += ["    };", "    public static final String[][] MEMBER_DECLARATIONS = {"]
-    for item in structs:
-        java.append("        new String[] {" + ", ".join(java_string(m["declaration"]) for m in item["members"]) + "},")
-    java += ["    };", "    public static final String[][] MEMBER_TYPES = {"]
-    for item in structs:
-        java.append("        new String[] {" + ", ".join(java_string(m["type"]) for m in item["members"]) + "},")
-    java += ["    };", "    public static final int[][] MEMBER_POINTER_DEPTHS = {"]
-    for item in structs:
-        java.append("        new int[] {" + ", ".join(str(m["pointer_depth"]) for m in item["members"]) + "},")
-    java += ["    };", "    public static final String[][] MEMBER_ARRAY_DIMENSIONS = {"]
-    for item in structs:
-        java.append("        new String[] {" + ", ".join(java_string(",".join(m["array_dimensions"])) for m in item["members"]) + "},")
-    java += ["    };", "    public static final String[] ALIASES = {"]
-    java.extend("        " + java_string(item["alias"]) + "," for item in structs)
-    java += ["    };", "    public static final String[] STRUCT_EXTENDS = {"]
-    java.extend("        " + java_string(item["structextends"]) + "," for item in structs)
-    java += ["    };", "    public static final int[] STYPE_MEMBER_INDEX = {"]
-    java.extend("        " + str(item["stype_member_index"]) + "," for item in structs)
-    java += ["    };", "    public static final int[] PNEXT_MEMBER_INDEX = {"]
-    java.extend("        " + str(item["pnext_member_index"]) + "," for item in structs)
-    java += ["    };", "}"]
-    path = out_dir / "java/com/valoplay/flux/VkStructRegistry.java"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(java) + "\n", encoding="utf-8")
+    for i in helpers:
+        java.append(f"            case {i}: return VkStructRegistryPart{i}.NAMES[local(index)];")
+    java += ["            default: throw new AssertionError();", "        }", "    }",
+              "    public static String typeKind(int index) {", "        switch (part(index)) {"]
+    for i in helpers:
+        java.append(f"            case {i}: return VkStructRegistryPart{i}.KINDS[local(index)];")
+    java += ["            default: throw new AssertionError();", "        }", "    }"]
 
+    accessors = [
+        ("memberNames", "MEMBER_NAMES", "String[]"),
+        ("memberDeclarations", "MEMBER_DECLARATIONS", "String[]"),
+        ("memberTypes", "MEMBER_TYPES", "String[]"),
+        ("memberArrayDimensions", "MEMBER_ARRAY_DIMENSIONS", "String[]"),
+        ("memberPointerDepths", "MEMBER_POINTER_DEPTHS", "int[]"),
+        ("alias", "ALIASES", "String"),
+        ("structExtends", "STRUCT_EXTENDS", "String"),
+        ("sTypeMemberIndex", "STYPE_MEMBER_INDEX", "int"),
+        ("pNextMemberIndex", "PNEXT_MEMBER_INDEX", "int"),
+    ]
+    for method, field, return_type in accessors:
+        java += [f"    public static {return_type} {method}(int index) {{",
+                 "        switch (part(index)) {"]
+        for i in helpers:
+            java.append(f"            case {i}: return VkStructRegistryPart{i}.{field}[local(index)];")
+        java += ["            default: throw new AssertionError();", "        }", "    }"]
+    java.append("}")
+    (package_dir / "VkStructRegistry.java").write_text("\n".join(java) + "\n", encoding="utf-8")
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
