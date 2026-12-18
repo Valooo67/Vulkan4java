@@ -39,6 +39,7 @@ Java_com_valoplay_flux_VulkanNative_nativeEnumerateInstanceExtensions(
     uint32_t count = 0;
     VkResult result = vkEnumerateInstanceExtensionProperties(nullptr, &count, nullptr);
     if (result != VK_SUCCESS) return static_cast<jint>(result);
+    if (output == nullptr) return static_cast<jint>(count);
 
     std::vector<VkExtensionProperties> properties;
     for (int attempt = 0; attempt < 4; ++attempt) {
@@ -96,6 +97,7 @@ Java_com_valoplay_flux_VulkanNative_nativeEnumerateDeviceExtensions(
     VkResult result = vkEnumerateDeviceExtensionProperties(
         physicalDevice, nullptr, &count, nullptr);
     if (result != VK_SUCCESS) return static_cast<jint>(result);
+    if (output == nullptr) return static_cast<jint>(count);
 
     std::vector<VkExtensionProperties> properties;
     for (int attempt = 0; attempt < 4; ++attempt) {
