@@ -74,12 +74,12 @@ public class VkStructView {
     }
 
     public int getInt(int memberIndex) {
-        requireScalar(memberIndex, Integer.BYTES);
+        requireInteger(memberIndex, Integer.BYTES);
         return memory.buffer().getInt(offset(memberIndex));
     }
 
     public void putInt(int memberIndex, int value) {
-        requireScalar(memberIndex, Integer.BYTES);
+        requireInteger(memberIndex, Integer.BYTES);
         memory.buffer().putInt(offset(memberIndex), value);
     }
 
@@ -87,12 +87,12 @@ public class VkStructView {
     public void putInt(String memberName, int value) { putInt(memberIndex(memberName), value); }
 
     public long getLong(int memberIndex) {
-        requireScalar(memberIndex, Long.BYTES);
+        requireInteger(memberIndex, Long.BYTES);
         return memory.buffer().getLong(offset(memberIndex));
     }
 
     public void putLong(int memberIndex, long value) {
-        requireScalar(memberIndex, Long.BYTES);
+        requireInteger(memberIndex, Long.BYTES);
         memory.buffer().putLong(offset(memberIndex), value);
     }
 
@@ -180,6 +180,14 @@ public class VkStructView {
             throw new IllegalStateException("Member has no addressable byte offset");
         }
         return (int) offset;
+    }
+
+    private void requireInteger(int memberIndex, int expectedSize) {
+        requireScalar(memberIndex, expectedSize);
+        String type = VkStructRegistry.memberTypes(typeIndex)[memberIndex];
+        if ("float".equals(type) || "double".equals(type)) {
+            throw new IllegalArgumentException("Floating-point member requires a float accessor");
+        }
     }
 
     private void requireScalar(int memberIndex, int expectedSize) {
