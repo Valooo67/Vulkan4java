@@ -149,9 +149,17 @@ For an Android CMake build, configure `native/CMakeLists.txt` with the Android N
 
 ## Development roadmap
 
-- **Completed foundation:** command generation and dispatch overloads; aligned native CPU memory; struct/union schema; target-compiler ABI metadata; typed Java wrappers and checked field views; pNext chain construction.
-- **Next:** broader extension coverage and Java-friendly wrappers for extension-specific workflows, followed by JNI throughput/lifetime optimization and Android runtime tests.
-- **Later:** release hardening, device/driver compatibility coverage, examples, and versioned distribution.
+The project is split into seven stages. A stage is complete only after its implementation and required CI checks pass.
+
+1. **Command binding and generator — complete.** Registry-driven Java/JNI command generation, dispatch-aware overloads, and Android platform filtering.
+2. **Native memory layer — complete.** Aligned host-memory allocation, ownership, direct-buffer views, and lifecycle handling.
+3. **Typed Java API — complete.** Struct/union wrappers, compiler-derived ABI layouts, checked field views, and pNext chain construction.
+4. **Extensions and Android integration — in progress.** Runtime extension discovery, Android platform-protected bindings, and Android `Surface` / `ANativeWindow` lifetime integration. Remaining work includes broader extension-specific Java helpers and platform coverage.
+5. **JNI optimization and performance — not started.** Reduce avoidable JNI overhead and allocations without changing Vulkan ABI semantics.
+6. **Testing and stabilization — not started.** Expand automated coverage and perform real Android-device/driver integration tests.
+7. **Release 1.0 — not started.** Finalize compatibility policy, versioning, documentation, artifacts, and release packaging.
+
+Host compilation and Android NDK builds are not substitutes for tests on physical Android devices. No specific device/driver compatibility is claimed until such runtime testing has been performed.
 
 ## License
 
