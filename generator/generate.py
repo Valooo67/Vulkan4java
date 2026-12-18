@@ -697,15 +697,22 @@ def emit_command_bindings(data: dict, out_dir: pathlib.Path) -> dict:
     java_path.write_text("\n".join(java) + "\n", encoding="utf-8")
     cpp_path.write_text("\n".join(cpp) + "\n", encoding="utf-8")
     java_method_count = sum(1 for line in java if "public static native " in line)
+    java_dispatch_overload_count = sum(
+        1 for line in java
+        if re.match(r"    public static (?:void|double|long) vk[A-Za-z0-9_]+\\(", line)
+    )
     jni_wrapper_count = sum(1 for line in cpp if line.startswith(signature_prefix))
-    if java_method_count != len(commands) or jni_wrapper_count != len(commands):
+    if (java_method_count != len(commands) or java_dispatch_overload_count != len(commands)
+            or jni_wrapper_count != len(commands)):
         raise RegistryError(
             "generated Java/JNI command count mismatch: "
-            f"registry={len(commands)}, java={java_method_count}, jni={jni_wrapper_count}"
+            f"registry={len(commands)}, java_native={java_method_count}, "
+            f"java_dispatch={java_dispatch_overload_count}, jni={jni_wrapper_count}"
         )
     return {
         "generated_command_count": len(commands),
         "java_native_method_count": java_method_count,
+        "java_dispatch_overload_count": java_dispatch_overload_count,
         "jni_wrapper_count": jni_wrapper_count,
         "command_names": [item["name"] for item in commands],
     }
