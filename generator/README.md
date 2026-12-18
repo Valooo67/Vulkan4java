@@ -38,3 +38,16 @@ Allocations are zero-initialized by default. Use `allocateUninitialized` only wh
 This allocator manages host CPU memory only. Vulkan device memory remains managed by `vkAllocateMemory` / `vkFreeMemory`.
 
 CI compiles the generator, runs unit tests, generates bindings from Khronos `vk.xml`, compiles Java and JNI against matching Vulkan headers, and builds the Android `arm64-v8a` shared library. Successful compilation verifies declaration compatibility; it does not replace runtime testing on Android devices.
+
+
+## Stage 3 foundation: struct and union schema metadata
+
+Run the registry schema generator after the command generator:
+
+```sh
+python3 generator/generate_struct_metadata.py --registry path/to/vk.xml --out-dir .
+```
+
+It emits `vk-struct-metadata.json` and `java/com/valoplay/flux/VkStructRegistry.java`. The metadata records Vulkan struct/union names, member names and C declarations, aliases, struct extension relationships, and the registry positions of `sType` and `pNext`. This is a schema inventory for the typed API generator to consume.
+
+**Important ABI boundary:** this output deliberately does not invent `sizeof`, alignment, or member offsets. Those are compiler/target-header facts and must be generated or queried from the actual Android NDK/Vulkan headers for the selected ABI before typed field access is exposed. A Java schema entry is not itself proof that a platform-guarded type is available on every Android build. Union members are represented as alternative declarations, not as sequential storage.
