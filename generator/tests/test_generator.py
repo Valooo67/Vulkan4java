@@ -385,6 +385,10 @@ class RegistryGeneratorSmokeTest(unittest.TestCase):
         self.assertEqual(report["java_native_method_count"], 1)
         self.assertEqual(report["jni_wrapper_count"], 1)
         self.assertIn("COMMAND_COUNT = 1", java)
+        java_names = set(re.findall(r"public static native \\w+ (vk\\w+)\\(", java))
+        jni_names = set(re.findall(r"Java_com_valoplay_flux_VkCommands_(vk\\w+)\\(", cpp))
+        self.assertEqual(java_names, {"vkSimple"})
+        self.assertEqual(jni_names, java_names)
         self.assertIn("Java_com_valoplay_flux_VkCommands_vkSimple", cpp)
 if __name__ == "__main__":
     unittest.main()
