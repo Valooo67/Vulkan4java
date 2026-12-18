@@ -75,6 +75,12 @@ The struct generator emits a Java wrapper for each Vulkan struct/union in the se
 
 **Never calculate Vulkan structure sizes or offsets manually, and never reuse ABI data across ABIs or incompatible header revisions.** The metadata in `vk.xml` describes declarations; the C compiler supplies the actual layout.
 
+### Runtime extension discovery
+
+`VulkanCapabilities.getInstanceExtensions()` returns the instance extensions exposed by the active system loader. After enumerating physical devices, `VulkanCapabilities.getDeviceExtensions(physicalDevice)` returns the extensions exposed by that physical device.
+
+These helpers perform the Vulkan count/data enumeration sequence and retry if the extension list changes during enumeration. They only report availability: they do not enable extensions, enable feature bits, select a device, or guarantee that a requested workflow is supported. The application must still pass enabled extension names and feature structures through the normal Vulkan instance/device creation calls.
+
 ### pNext chains
 
 `VkStructChain` links extension structures to a root structure. It checks the extension's `structextends` relationship, rejects already-linked nodes, and respects the registry's duplicate policy. It borrows native memory blocks and clears links on close; it never owns or frees those blocks.
