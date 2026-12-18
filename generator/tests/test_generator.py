@@ -344,6 +344,26 @@ class RegistryGeneratorSmokeTest(unittest.TestCase):
 
 
 
+    def test_multidimensional_array_parameter_keeps_inner_dimensions(self):
+        with tempfile.TemporaryDirectory() as directory:
+            data = {
+                "types": [],
+                "commands": [{
+                    "name": "vkArrayParameter",
+                    "return_type": "VkResult",
+                    "params": [{
+                        "name": "matrix",
+                        "type": "char",
+                        "declaration": "char [4][8]",
+                        "pointer_depth": 1,
+                    }],
+                    "protects": [],
+                }],
+            }
+            MODULE.emit_command_bindings(data, pathlib.Path(directory))
+            cpp = (pathlib.Path(directory) / "native/generated/vk_commands_jni.cpp").read_text()
+        self.assertIn("vk4j_pointer<char (*)[8]>(arg0)", cpp)
+
     def test_pointer_depth_counts_pointer_arrays(self):
         command = {
             "name": "vkPointerArray",
