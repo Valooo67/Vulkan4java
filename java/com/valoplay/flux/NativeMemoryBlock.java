@@ -11,7 +11,7 @@ import java.nio.ByteOrder;
  * close(). Do not close while native Vulkan calls are using its address.</p>
  */
 public final class NativeMemoryBlock implements AutoCloseable {
-    private long address;
+    private volatile long address;
     private final long size;
     private ByteBuffer view;
 
@@ -24,16 +24,19 @@ public final class NativeMemoryBlock implements AutoCloseable {
         this.view = view.order(ByteOrder.nativeOrder());
     }
 
-    public synchronized long address() {
-        ensureOpen();
-        return address;
+    public long address() {
+        long current = address;
+        if (current == 0L) {
+            throw new IllegalStateException("Native memory block is closed");
+        }
+        return current;
     }
 
     public long size() {
         return size;
     }
 
-    public synchronized boolean isOpen() {
+    public boolean isOpen() {
         return address != 0L;
     }
 
