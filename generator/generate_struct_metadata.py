@@ -40,6 +40,11 @@ def member_declaration(node: ET.Element) -> str:
     return re.sub(r"\s+", " ", "".join(parts)).strip()
 
 
+def parse_array_dimensions(declaration: str, member_name: str) -> list[str]:
+    suffix = declaration.split(member_name, 1)[1] if member_name in declaration else ""
+    return re.findall(r"\[\s*([^\]]*)\s*\]", suffix)
+
+
 def parse_structs(registry: pathlib.Path) -> list[dict]:
     try:
         root = ET.parse(registry).getroot()
@@ -77,10 +82,16 @@ def parse_structs(registry: pathlib.Path) -> list[dict]:
             declaration = member_declaration(member)
             if not member_name or not member_type or not declaration:
                 raise StructRegistryError(f"{name}: incomplete member declaration")
+            pointer_depth = declaration.count("*")
             members.append({
                 "name": member_name,
                 "type": member_type,
                 "declaration": declaration,
+                "pointer_depth": pointer_depth,
+                "is_pointer": pointer_depth > 0,
+                "is_const": bool(re.search(r"\\bconst\\b", declaration)),
+                "array_dimensions": parse_array_dimensions(declaration, member_name),
+                "is_optional": member.get("optional", "").split(",")[0] == "true",
                 "values": member.get("values", ""),
                 "len": member.get("len", ""),
                 "altlen": member.get("altlen", ""),
@@ -102,6 +113,7 @@ def parse_structs(registry: pathlib.Path) -> list[dict]:
             "allowduplicate": node.get("allowduplicate", ""),
             "returnedonly": node.get("returnedonly", ""),
             "protect": node.get("protect", ""),
+            "is_alias": bool(alias),
             "members": members,
             "stype_member_index": member_names.index("sType") if "sType" in member_names else -1,
             "pnext_member_index": member_names.index("pNext") if "pNext" in member_names else -1,
