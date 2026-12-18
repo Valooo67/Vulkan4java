@@ -57,7 +57,7 @@ class StructMetadataTests(unittest.TestCase):
             metadata = (out / "vk-struct-metadata.json").read_text()
             part = (out / "java/com/valoplay/flux/VkStructRegistryPart0.java").read_text()
         self.assertIn("TYPE_COUNT = 3", java)
-        self.assertIn("VkExampleUnion", java)
+        self.assertIn("VkExampleUnion", part)
         self.assertIn("sTypeMemberIndex", java)
         self.assertIn("pNextMemberIndex", java)
         self.assertIn("memberPointerDepths", java)
