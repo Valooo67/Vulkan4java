@@ -87,6 +87,23 @@ def parse_structs(registry: pathlib.Path) -> list[dict]:
             if protect:
                 type_protects.setdefault(required_name, set()).add(protect)
 
+    # Propagate API reachability through member dependencies. This catches
+    # helper types used only inside Vulkan-SC structures even when the helper
+    # itself is not listed directly in an extension's <require> block.
+    changed = True
+    while changed:
+        changed = False
+        for parent in types.findall("type"):
+            parent_name = parent.get("name") or node_text(parent.find("name"))
+            parent_apis = type_apis.get(parent_name, set())
+            if not parent_apis:
+                continue
+            for member in parent.findall("member/type"):
+                dependency = node_text(member)
+                before = len(type_apis.setdefault(dependency, set()))
+                type_apis[dependency].update(parent_apis)
+                changed = changed or len(type_apis[dependency]) != before
+
     for node in types.findall("type"):
         category = node.get("category", "")
         if not supports_vulkan(node.get("api", "")):
