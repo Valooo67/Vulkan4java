@@ -94,9 +94,13 @@ jobs:
           test -s java/com/valoplay/flux/VkPhysicalDeviceFeatures2.java
           test -s java/com/valoplay/flux/VkAndroidSurfaceCreateInfoKHR.java
           test -s java/com/valoplay/flux/VkImportAndroidHardwareBufferInfoANDROID.java
+          test -s java/com/valoplay/flux/VkMemoryGetAndroidHardwareBufferInfoANDROID.java
+          test -s java/com/valoplay/flux/VkAndroidHardwareBufferPropertiesANDROID.java
           test -s java/com/valoplay/flux/AndroidHardwareBuffer.java
           grep -q "vkCreateAndroidSurfaceKHR" java/com/valoplay/flux/VkCommands.java
           grep -q "vkDestroySurfaceKHR" java/com/valoplay/flux/VkCommands.java
+          grep -q "vkGetAndroidHardwareBufferPropertiesANDROID" java/com/valoplay/flux/VkCommands.java
+          grep -q "vkGetMemoryAndroidHardwareBufferANDROID" java/com/valoplay/flux/VkCommands.java
           test -s vk-binding-coverage.json
           python - <<'PY'
           import json
