@@ -11,6 +11,8 @@ import java.nio.ByteBuffer;
 public class VkStructView {
     private final int typeIndex;
     private final NativeMemoryBlock memory;
+    // One duplicate per typed view, rather than one allocation per field access.
+    private final ByteBuffer view;
     private final VkStructLayout layout;
     private final String[] memberNames;
     private final int[] pointerDepths;
@@ -24,6 +26,7 @@ public class VkStructView {
         validateMemory(typeIndex, memory, layout);
         this.typeIndex = typeIndex;
         this.memory = memory;
+        this.view = memory.buffer();
         this.layout = layout;
         this.memberNames = VkStructRegistry.memberNames(typeIndex);
         this.pointerDepths = VkStructRegistry.memberPointerDepths(typeIndex);
@@ -97,23 +100,23 @@ public class VkStructView {
     /** Reads an 8-bit integer field. Use Byte.toUnsignedInt for uint8_t values. */
     public byte getByte(int memberIndex) {
         requireInteger(memberIndex, Byte.BYTES);
-        return memory.buffer().get(offset(memberIndex));
+        return view.get(offset(memberIndex));
     }
 
     public void putByte(int memberIndex, byte value) {
         requireInteger(memberIndex, Byte.BYTES);
-        memory.buffer().put(offset(memberIndex), value);
+        view.put(offset(memberIndex), value);
     }
 
     /** Reads a 16-bit integer field. Use Short.toUnsignedInt for uint16_t values. */
     public short getShort(int memberIndex) {
         requireInteger(memberIndex, Short.BYTES);
-        return memory.buffer().getShort(offset(memberIndex));
+        return view.getShort(offset(memberIndex));
     }
 
     public void putShort(int memberIndex, short value) {
         requireInteger(memberIndex, Short.BYTES);
-        memory.buffer().putShort(offset(memberIndex), value);
+        view.putShort(offset(memberIndex), value);
     }
 
     public byte getByte(String memberName) { return getByte(memberIndex(memberName)); }
@@ -123,12 +126,12 @@ public class VkStructView {
 
     public int getInt(int memberIndex) {
         requireInteger(memberIndex, Integer.BYTES);
-        return memory.buffer().getInt(offset(memberIndex));
+        return view.getInt(offset(memberIndex));
     }
 
     public void putInt(int memberIndex, int value) {
         requireInteger(memberIndex, Integer.BYTES);
-        memory.buffer().putInt(offset(memberIndex), value);
+        view.putInt(offset(memberIndex), value);
     }
 
     public int getInt(String memberName) { return getInt(memberIndex(memberName)); }
@@ -136,12 +139,12 @@ public class VkStructView {
 
     public long getLong(int memberIndex) {
         requireInteger(memberIndex, Long.BYTES);
-        return memory.buffer().getLong(offset(memberIndex));
+        return view.getLong(offset(memberIndex));
     }
 
     public void putLong(int memberIndex, long value) {
         requireInteger(memberIndex, Long.BYTES);
-        memory.buffer().putLong(offset(memberIndex), value);
+        view.putLong(offset(memberIndex), value);
     }
 
     public long getLong(String memberName) { return getLong(memberIndex(memberName)); }
@@ -152,7 +155,7 @@ public class VkStructView {
         if (!"float".equals(VkStructRegistry.memberTypes(typeIndex)[memberIndex])) {
             throw new IllegalArgumentException("Member is not a float");
         }
-        return memory.buffer().getFloat(offset(memberIndex));
+        return view.getFloat(offset(memberIndex));
     }
 
     public void putFloat(int memberIndex, float value) {
@@ -160,7 +163,7 @@ public class VkStructView {
         if (!"float".equals(VkStructRegistry.memberTypes(typeIndex)[memberIndex])) {
             throw new IllegalArgumentException("Member is not a float");
         }
-        memory.buffer().putFloat(offset(memberIndex), value);
+        view.putFloat(offset(memberIndex), value);
     }
 
     public double getDouble(int memberIndex) {
@@ -168,7 +171,7 @@ public class VkStructView {
         if (!"double".equals(VkStructRegistry.memberTypes(typeIndex)[memberIndex])) {
             throw new IllegalArgumentException("Member is not a double");
         }
-        return memory.buffer().getDouble(offset(memberIndex));
+        return view.getDouble(offset(memberIndex));
     }
 
     public void putDouble(int memberIndex, double value) {
@@ -176,17 +179,17 @@ public class VkStructView {
         if (!"double".equals(VkStructRegistry.memberTypes(typeIndex)[memberIndex])) {
             throw new IllegalArgumentException("Member is not a double");
         }
-        memory.buffer().putDouble(offset(memberIndex), value);
+        view.putDouble(offset(memberIndex), value);
     }
 
     public long getPointer(int memberIndex) {
         requirePointer(memberIndex);
-        return memory.buffer().getLong(offset(memberIndex));
+        return view.getLong(offset(memberIndex));
     }
 
     public void putPointer(int memberIndex, long address) {
         requirePointer(memberIndex);
-        memory.buffer().putLong(offset(memberIndex), address);
+        view.putLong(offset(memberIndex), address);
     }
 
     public long getPointer(String memberName) { return getPointer(memberIndex(memberName)); }
@@ -223,6 +226,9 @@ public class VkStructView {
     }
 
     private int offset(int memberIndex) {
+        if (!memory.isOpen()) {
+            throw new IllegalStateException("Native memory block is closed");
+        }
         long offset = layout.memberOffset(memberIndex);
         if (offset < 0 || offset > Integer.MAX_VALUE) {
             throw new IllegalStateException("Member has no addressable byte offset");
