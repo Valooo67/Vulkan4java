@@ -80,12 +80,18 @@ def parse_structs(registry: pathlib.Path) -> list[dict]:
         supported = extension.get("supported", extension.get("api", ""))
         supported_apis = {item.strip() for item in supported.split(",") if item.strip()}
         platform = extension.get("platform", "")
-        protect = platform_protect.get(platform, "") if "vulkan" in supported_apis else ""
-        for required in extension.findall("./require/type"):
-            required_name = required.get("name", "")
-            type_apis.setdefault(required_name, set()).update(supported_apis)
-            if protect:
-                type_protects.setdefault(required_name, set()).add(protect)
+        protect = platform_protect.get(platform, "")
+        for requirement in extension.findall("./require"):
+            requirement_api = requirement.get("api", "")
+            requirement_apis = (
+                {item.strip() for item in requirement_api.split(",") if item.strip()}
+                if requirement_api else supported_apis
+            )
+            for required in requirement.findall("type"):
+                required_name = required.get("name", "")
+                type_apis.setdefault(required_name, set()).update(requirement_apis)
+                if protect and "vulkan" in requirement_apis:
+                    type_protects.setdefault(required_name, set()).add(protect)
 
     for declared_type in types.findall("type"):
         declared_name = declared_type.get("name") or node_text(declared_type.find("name"))
@@ -157,7 +163,7 @@ def parse_structs(registry: pathlib.Path) -> list[dict]:
                 "selection": member.get("selection", ""),
                 "noautovalidity": member.get("noautovalidity", ""),
                 "bitfield": member.get("bitfield", "") or (
-                re.search(r":\\s*(\\d+)", member.find("name").tail or "").group(1)
+                re.search(r":\s*(\d+), member.find("name").tail or "").group(1)
                 if member.find("name") is not None and re.search(r":\\s*(\\d+)", member.find("name").tail or "")
                 else ""
             ),
