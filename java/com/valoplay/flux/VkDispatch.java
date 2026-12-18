@@ -1,7 +1,7 @@
 package com.valoplay.flux;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
 
 /**
  * Function-address cache for Vulkan's three dispatch levels.
@@ -13,9 +13,9 @@ import java.util.Map;
 public final class VkDispatch {
     private final long instance;
     private final long device;
-    private final Map<String, Long> globalCommands = new HashMap<>();
-    private final Map<String, Long> instanceCommands = new HashMap<>();
-    private final Map<String, Long> deviceCommands = new HashMap<>();
+    private final ConcurrentMap<String, Long> globalCommands = new ConcurrentHashMap<>();
+    private final ConcurrentMap<String, Long> instanceCommands = new ConcurrentHashMap<>();
+    private final ConcurrentMap<String, Long> deviceCommands = new ConcurrentHashMap<>();
 
     public VkDispatch(long instance, long device) {
         this.instance = instance;
@@ -23,12 +23,12 @@ public final class VkDispatch {
     }
 
     /** Resolves global commands with vkGetInstanceProcAddr(VK_NULL_HANDLE, name). */
-    public synchronized long global(String commandName) {
+    public long global(String commandName) {
         return resolve(globalCommands, commandName, 0L, false);
     }
 
     /** Resolves instance and physical-device commands. */
-    public synchronized long instance(String commandName) {
+    public long instance(String commandName) {
         if (instance == 0L) {
             throw new IllegalStateException("VkInstance is not set");
         }
@@ -36,7 +36,7 @@ public final class VkDispatch {
     }
 
     /** Resolves device, queue, and command-buffer commands. */
-    public synchronized long device(String commandName) {
+    public long device(String commandName) {
         if (device == 0L) {
             throw new IllegalStateException("VkDevice is not set");
         }
@@ -55,7 +55,7 @@ public final class VkDispatch {
         return require(device(commandName), commandName);
     }
 
-    private long resolve(Map<String, Long> cache, String name, long dispatchHandle,
+    private long resolve(ConcurrentMap<String, Long> cache, String name, long dispatchHandle,
                          boolean deviceLevel) {
         if (name == null || name.length() == 0) {
             throw new IllegalArgumentException("Vulkan command name is empty");
@@ -67,8 +67,8 @@ public final class VkDispatch {
         long address = deviceLevel
                 ? VulkanNative.nativeGetDeviceProcAddr(dispatchHandle, name)
                 : VulkanNative.nativeGetInstanceProcAddr(dispatchHandle, name);
-        cache.put(name, Long.valueOf(address));
-        return address;
+        Long previous = cache.putIfAbsent(name, Long.valueOf(address));
+        return previous == null ? address : previous.longValue();
     }
 
     private static long require(long address, String commandName) {
