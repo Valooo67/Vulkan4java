@@ -457,7 +457,8 @@ class RegistryGeneratorSmokeTest(unittest.TestCase):
         self.assertIn("vkCreateAndroidSurfaceKHR", java)
         self.assertNotIn("vkCreateWin32SurfaceKHR", java)
         self.assertEqual(report["generated_command_count"], 1)
-        self.assertEqual(report["android"]["platform_excluded_commands"][0]["name"],
+        coverage = MODULE.android_binding_coverage(commands)
+        self.assertEqual(coverage["platform_excluded_commands"][0]["name"],
                          "vkCreateWin32SurfaceKHR")
 
 if __name__ == "__main__":
