@@ -40,8 +40,9 @@ def member_declaration(node: ET.Element) -> str:
     return re.sub(r"\s+", " ", "".join(parts)).strip()
 
 
-def parse_array_dimensions(declaration: str, member_name: str) -> list[str]:
-    suffix = declaration.split(member_name, 1)[1] if member_name in declaration else ""
+def parse_array_dimensions(member: ET.Element) -> list[str]:
+    name_node = member.find("name")
+    suffix = "" if name_node is None else (name_node.tail or "")
     return re.findall(r"\[\s*([^\]]*)\s*\]", suffix)
 
 
@@ -90,7 +91,7 @@ def parse_structs(registry: pathlib.Path) -> list[dict]:
                 "pointer_depth": pointer_depth,
                 "is_pointer": pointer_depth > 0,
                 "is_const": bool(re.search(r"\\bconst\\b", declaration)),
-                "array_dimensions": parse_array_dimensions(declaration, member_name),
+                "array_dimensions": parse_array_dimensions(member),
                 "is_optional": member.get("optional", "").split(",")[0] == "true",
                 "values": member.get("values", ""),
                 "len": member.get("len", ""),
