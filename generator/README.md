@@ -51,3 +51,8 @@ python3 generator/generate_struct_metadata.py --registry path/to/vk.xml --out-di
 It emits `vk-struct-metadata.json` and `java/com/valoplay/flux/VkStructRegistry.java`. The metadata records Vulkan struct/union names, member names and C declarations, aliases, struct extension relationships, and the registry positions of `sType` and `pNext`. This is a schema inventory for the typed API generator to consume.
 
 **Important ABI boundary:** this output deliberately does not invent `sizeof`, alignment, or member offsets. Those are compiler/target-header facts and must be generated or queried from the actual Android NDK/Vulkan headers for the selected ABI before typed field access is exposed. A Java schema entry is not itself proof that a platform-guarded type is available on every Android build. Union members are represented as alternative declarations, not as sequential storage.
+
+
+### Typed registry metadata output
+
+The struct metadata generator emits a compact public facade, `VkStructRegistry`, plus package-private `VkStructRegistryPartN` data holders. The registry is split into small chunks to stay below the JVM per-class static-initializer bytecode limit when processing the complete Khronos registry. Query metadata by type index using `typeName`, `typeKind`, `memberNames`, `memberDeclarations`, `memberTypes`, `memberPointerDepths`, `memberArrayDimensions`, `sTypeMemberIndex`, and `pNextMemberIndex`. Do not assume registry metadata supplies native ABI offsets, sizes, or alignments.
