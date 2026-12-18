@@ -205,6 +205,12 @@ def parse_structs(registry: pathlib.Path) -> list[dict]:
         if target is None:
             continue
         item["members"] = copy.deepcopy(target["members"])
+        if not item["structextends"]:
+            item["structextends"] = target["structextends"]
+        if not item["allowduplicate"]:
+            item["allowduplicate"] = target["allowduplicate"]
+        if not item["protect"]:
+            item["protect"] = target["protect"]
         member_names = [member["name"] for member in item["members"]]
         item["stype_member_index"] = (
             member_names.index("sType") if "sType" in member_names else -1
