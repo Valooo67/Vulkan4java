@@ -83,7 +83,7 @@ def parse_structs(registry: pathlib.Path) -> list[dict]:
 
         member_names = [m["name"] for m in members]
         if len(member_names) != len(set(member_names)):
-            raise StructRegistryError(f"{name}: duplicate member name")
+            raise StructRegistryError(f"{name}: duplicate member names: {[n for n in member_names if member_names.count(n) > 1]}")
         result.append({
             "name": name,
             "category": category,
