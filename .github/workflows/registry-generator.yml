@@ -92,6 +92,9 @@ jobs:
           test -s java/com/valoplay/flux/VkStructLayout.java
           test -s java/com/valoplay/flux/VkApplicationInfo.java
           test -s java/com/valoplay/flux/VkPhysicalDeviceFeatures2.java
+          test -s java/com/valoplay/flux/VkAndroidSurfaceCreateInfoKHR.java
+          grep -q "vkCreateAndroidSurfaceKHR" java/com/valoplay/flux/VkCommands.java
+          grep -q "vkDestroySurfaceKHR" java/com/valoplay/flux/VkCommands.java
           test -s vk-binding-coverage.json
           python - <<'PY'
           import json
