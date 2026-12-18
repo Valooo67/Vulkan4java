@@ -150,6 +150,15 @@ def emit(structs: list[dict], out_dir: pathlib.Path) -> None:
     java += ["    };", "    public static final String[][] MEMBER_DECLARATIONS = {"]
     for item in structs:
         java.append("        new String[] {" + ", ".join(java_string(m["declaration"]) for m in item["members"]) + "},")
+    java += ["    };", "    public static final String[][] MEMBER_TYPES = {"]
+    for item in structs:
+        java.append("        new String[] {" + ", ".join(java_string(m["type"]) for m in item["members"]) + "},")
+    java += ["    };", "    public static final int[][] MEMBER_POINTER_DEPTHS = {"]
+    for item in structs:
+        java.append("        new int[] {" + ", ".join(str(m["pointer_depth"]) for m in item["members"]) + "},")
+    java += ["    };", "    public static final String[][] MEMBER_ARRAY_DIMENSIONS = {"]
+    for item in structs:
+        java.append("        new String[] {" + ", ".join(java_string(",".join(m["array_dimensions"])) for m in item["members"]) + "},")
     java += ["    };", "    public static final String[] ALIASES = {"]
     java.extend("        " + java_string(item["alias"]) + "," for item in structs)
     java += ["    };", "    public static final String[] STRUCT_EXTENDS = {"]
