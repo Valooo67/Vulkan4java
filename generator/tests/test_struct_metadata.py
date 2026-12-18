@@ -49,6 +49,8 @@ class StructMetadataTests(unittest.TestCase):
         self.assertNotIn("pName", [m["name"] for m in structs[0]["members"]])
         self.assertEqual(structs[1]["category"], "union")
         self.assertEqual(structs[2]["alias"], "VkExample")
+        self.assertEqual(structs[2]["members"], structs[0]["members"])
+        self.assertEqual(structs[2]["pnext_member_index"], 1)
 
     def test_emits_java_schema_and_json_without_guessing_abi(self):
         structs = self.parse()
