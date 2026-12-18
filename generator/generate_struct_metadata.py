@@ -248,6 +248,12 @@ def emit(structs: list[dict], out_dir: pathlib.Path) -> None:
         return lines
 
     helpers = []
+    current_part_files = {
+        f"VkStructRegistryPart{index}.java" for index in range(len(parts))
+    }
+    for stale_part in package_dir.glob("VkStructRegistryPart*.java"):
+        if stale_part.name not in current_part_files:
+            stale_part.unlink()
     for part_index, part in enumerate(parts):
         lines = [
             "// Generated from Khronos vk.xml. DO NOT EDIT.",
