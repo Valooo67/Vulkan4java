@@ -48,9 +48,9 @@ Run the registry schema generator after the command generator:
 python3 generator/generate_struct_metadata.py --registry path/to/vk.xml --out-dir .
 ```
 
-It emits `vk-struct-metadata.json` and `java/com/valoplay/flux/VkStructRegistry.java`. The metadata records Vulkan struct/union names, member names and C declarations, aliases, struct extension relationships, and the registry positions of `sType` and `pNext`. This is a schema inventory for the typed API generator to consume.
+It emits `vk-struct-metadata.json`, `VkStructRegistry`, one named Java wrapper per supported struct/union, and `native/generated/vk_struct_layouts.cpp`. The metadata records member declarations, pointer depth, constness, arrays, aliases, struct extension relationships, duplicate policy, and the registry positions of `sType` and `pNext`.
 
-**Important ABI boundary:** this output deliberately does not invent `sizeof`, alignment, or member offsets. Those are compiler/target-header facts and must be generated or queried from the actual Android NDK/Vulkan headers for the selected ABI before typed field access is exposed. A Java schema entry is not itself proof that a platform-guarded type is available on every Android build. Union members are represented as alternative declarations, not as sequential storage.
+**Important ABI boundary:** the JSON registry metadata does not invent `sizeof`, alignment, or member offsets. The generated C++ query source obtains those values with `sizeof`, `alignof`, and `offsetof` from the exact Vulkan headers used by the native build. A Java schema entry is not itself proof that a platform-guarded type is available on every Android build. Union members share storage and are not treated as sequential fields.
 
 
 ### Typed registry metadata output
