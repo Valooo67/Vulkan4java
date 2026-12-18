@@ -17,6 +17,12 @@ class StructRegistryError(RuntimeError):
     pass
 
 
+def supports_vulkan(api_list: str) -> bool:
+    if not api_list:
+        return True
+    return any(item.strip() in {"vulkan", "vulkanbase"} for item in api_list.split(","))
+
+
 def node_text(node: ET.Element | None) -> str:
     return "" if node is None else "".join(node.itertext()).strip()
 
@@ -50,6 +56,8 @@ def parse_structs(registry: pathlib.Path) -> list[dict]:
 
     for node in types.findall("type"):
         category = node.get("category", "")
+        if not supports_vulkan(node.get("api", "")):
+            continue
         if category not in {"struct", "union"}:
             continue
         name = node.get("name") or node_text(node.find("name"))
@@ -62,6 +70,8 @@ def parse_structs(registry: pathlib.Path) -> list[dict]:
         alias = node.get("alias", "")
         members = []
         for member in node.findall("member"):
+            if not supports_vulkan(member.get("api", "")):
+                continue
             member_name = node_text(member.find("name"))
             member_type = node_text(member.find("type"))
             declaration = member_declaration(member)
@@ -83,7 +93,7 @@ def parse_structs(registry: pathlib.Path) -> list[dict]:
 
         member_names = [m["name"] for m in members]
         if len(member_names) != len(set(member_names)):
-            raise StructRegistryError(f"{name}: duplicate member names: {[n for n in member_names if member_names.count(n) > 1]}")
+            raise StructRegistryError(f"{name}: duplicate member names after Vulkan API filtering: {[n for n in member_names if member_names.count(n) > 1]}")
         result.append({
             "name": name,
             "category": category,
