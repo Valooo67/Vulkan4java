@@ -73,6 +73,7 @@ jobs:
           test -s java/com/valoplay/flux/VkStructRegistry.java
           test -s java/com/valoplay/flux/VkStructRegistryPart0.java
           test -s vk-struct-metadata.json
+          test -s vk-struct-generated-files.json
           test -s native/generated/vk_commands_jni.cpp
           test -s native/generated/vk_struct_layouts.cpp
           test -s java/com/valoplay/flux/VkStructLayout.java
@@ -81,6 +82,13 @@ jobs:
           test -s vk-binding-coverage.json
           python - <<'PY'
           import json
+          with open("vk-struct-metadata.json", encoding="utf-8") as stream:
+              struct_metadata = json.load(stream)
+          with open("vk-struct-generated-files.json", encoding="utf-8") as stream:
+              struct_files = json.load(stream)
+          assert len(struct_files) == struct_metadata["struct_count"]
+          assert all(__import__("pathlib").Path("java/com/valoplay/flux", name).is_file()
+                     for name in struct_files)
           with open("vk-registry.json", encoding="utf-8") as stream:
               data = json.load(stream)
           assert data["counts"]["registry_command_entries"] == 881
