@@ -75,6 +75,8 @@ jobs:
           test -s native/generated/vk_commands_jni.cpp
           test -s native/generated/vk_struct_layouts.cpp
           test -s java/com/valoplay/flux/VkStructLayout.java
+          test -s java/com/valoplay/flux/VkApplicationInfo.java
+          test -s java/com/valoplay/flux/VkPhysicalDeviceFeatures2.java
           test -s vk-binding-coverage.json
           python - <<'PY'
           import json
