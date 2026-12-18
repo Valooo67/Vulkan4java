@@ -73,6 +73,33 @@ public class VkStructView {
         return memberNames[memberIndex];
     }
 
+    /** Reads an 8-bit integer field. Use Byte.toUnsignedInt for uint8_t values. */
+    public byte getByte(int memberIndex) {
+        requireInteger(memberIndex, Byte.BYTES);
+        return memory.buffer().get(offset(memberIndex));
+    }
+
+    public void putByte(int memberIndex, byte value) {
+        requireInteger(memberIndex, Byte.BYTES);
+        memory.buffer().put(offset(memberIndex), value);
+    }
+
+    /** Reads a 16-bit integer field. Use Short.toUnsignedInt for uint16_t values. */
+    public short getShort(int memberIndex) {
+        requireInteger(memberIndex, Short.BYTES);
+        return memory.buffer().getShort(offset(memberIndex));
+    }
+
+    public void putShort(int memberIndex, short value) {
+        requireInteger(memberIndex, Short.BYTES);
+        memory.buffer().putShort(offset(memberIndex), value);
+    }
+
+    public byte getByte(String memberName) { return getByte(memberIndex(memberName)); }
+    public void putByte(String memberName, byte value) { putByte(memberIndex(memberName), value); }
+    public short getShort(String memberName) { return getShort(memberIndex(memberName)); }
+    public void putShort(String memberName, short value) { putShort(memberIndex(memberName), value); }
+
     public int getInt(int memberIndex) {
         requireInteger(memberIndex, Integer.BYTES);
         return memory.buffer().getInt(offset(memberIndex));
