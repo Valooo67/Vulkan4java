@@ -43,9 +43,10 @@ public final class VkStructChain implements AutoCloseable {
         }
 
         String supportedRoots = VkStructRegistry.structExtends(extension.typeIndex());
+        String canonicalRoot = canonicalName(root);
         boolean compatible = false;
         for (String candidate : supportedRoots.split(",")) {
-            if (candidate.trim().equals(root.typeName())) {
+            if (candidate.trim().equals(canonicalRoot)) {
                 compatible = true;
                 break;
             }
@@ -72,6 +73,11 @@ public final class VkStructChain implements AutoCloseable {
 
     public VkStructView root() { return root; }
     public int size() { return nodes.size(); }
+
+    private static String canonicalName(VkStructView view) {
+        String alias = VkStructRegistry.alias(view.typeIndex());
+        return alias == null || alias.isEmpty() ? view.typeName() : alias;
+    }
 
     private void ensureOpen() {
         if (closed) throw new IllegalStateException("pNext chain is closed");
