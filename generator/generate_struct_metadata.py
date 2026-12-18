@@ -171,7 +171,7 @@ def parse_structs(registry: pathlib.Path) -> list[dict]:
                 "selector": member.get("selector", ""),
                 "selection": member.get("selection", ""),
                 "noautovalidity": member.get("noautovalidity", ""),
-                "bitfield": parse_bitfield(member),,
+                "bitfield": parse_bitfield(member),
             })
 
         member_names = [m["name"] for m in members]
