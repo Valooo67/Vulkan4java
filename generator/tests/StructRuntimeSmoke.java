@@ -27,7 +27,7 @@ public final class StructRuntimeSmoke {
 
         try (NativeMemoryBlock colorMemory = VkClearColorValue.allocateMemory()) {
             VkClearColorValue color = VkClearColorValue.wrap(colorMemory);
-            require(color.arrayBytes(VkClearColorValue.MEMBER_FLOAT_32).remaining() == 16,
+            require(color.arrayBytes(VkClearColorValue.MEMBER_FLOAT32).remaining() == 16,
                     "VkClearColorValue float32[4] union member");
         }
 
