@@ -38,15 +38,22 @@ Java_com_valoplay_flux_VulkanNative_nativeEnumerateInstanceExtensions(
     JNIEnv* env, jclass, jobjectArray output) {
     uint32_t count = 0;
     VkResult result = vkEnumerateInstanceExtensionProperties(nullptr, &count, nullptr);
-    if (result != VK_SUCCESS) {
-        return static_cast<jint>(result);
-    }
+    if (result != VK_SUCCESS) return static_cast<jint>(result);
 
-    std::vector<VkExtensionProperties> properties(count);
-    result = vkEnumerateInstanceExtensionProperties(
-        nullptr, &count, properties.empty() ? nullptr : properties.data());
-    if (result != VK_SUCCESS) {
-        return static_cast<jint>(result);
+    std::vector<VkExtensionProperties> properties;
+    for (int attempt = 0; attempt < 4; ++attempt) {
+        properties.resize(count);
+        uint32_t written = count;
+        result = vkEnumerateInstanceExtensionProperties(
+            nullptr, &written, properties.empty() ? nullptr : properties.data());
+        if (result == VK_SUCCESS) {
+            properties.resize(written);
+            count = written;
+            break;
+        }
+        if (result != VK_INCOMPLETE) return static_cast<jint>(result);
+        count = written;
+        if (attempt == 3) return static_cast<jint>(VK_INCOMPLETE);
     }
 
     if (output == nullptr) {
@@ -88,11 +95,21 @@ Java_com_valoplay_flux_VulkanNative_nativeEnumerateDeviceExtensions(
         physicalDevice, nullptr, &count, nullptr);
     if (result != VK_SUCCESS) return static_cast<jint>(result);
 
-    std::vector<VkExtensionProperties> properties(count);
-    result = vkEnumerateDeviceExtensionProperties(
-        physicalDevice, nullptr, &count, properties.empty() ? nullptr : properties.data());
-    if (result != VK_SUCCESS && result != VK_INCOMPLETE) {
-        return static_cast<jint>(result);
+    std::vector<VkExtensionProperties> properties;
+    for (int attempt = 0; attempt < 4; ++attempt) {
+        properties.resize(count);
+        uint32_t written = count;
+        result = vkEnumerateDeviceExtensionProperties(
+            physicalDevice, nullptr, &written,
+            properties.empty() ? nullptr : properties.data());
+        if (result == VK_SUCCESS) {
+            properties.resize(written);
+            count = written;
+            break;
+        }
+        if (result != VK_INCOMPLETE) return static_cast<jint>(result);
+        count = written;
+        if (attempt == 3) return static_cast<jint>(VK_INCOMPLETE);
     }
 
     if (output == nullptr) return static_cast<jint>(count);
