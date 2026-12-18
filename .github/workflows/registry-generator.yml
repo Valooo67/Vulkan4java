@@ -24,10 +24,17 @@ jobs:
         run: python -m py_compile generator/generate.py
       - name: Run generator tests
         run: python -m unittest discover -s generator/tests -v
-      - name: Download official Khronos registry
-        run: curl --fail --location --retry 3 https://raw.githubusercontent.com/KhronosGroup/Vulkan-Docs/main/xml/vk.xml -o ${RUNNER_TEMP}/vk.xml
+      - name: Download matching Khronos Vulkan-Headers and registry
+        run: |
+          curl --fail --location --retry 3 https://codeload.github.com/KhronosGroup/Vulkan-Headers/tar.gz/refs/heads/main -o "$RUNNER_TEMP/vulkan-headers.tar.gz"
+          tar -xzf "$RUNNER_TEMP/vulkan-headers.tar.gz" -C "$RUNNER_TEMP"
+          VULKAN_HEADERS="$RUNNER_TEMP/Vulkan-Headers-main"
+          test -s "$VULKAN_HEADERS/registry/vk.xml"
+          test -s "$VULKAN_HEADERS/include/vulkan/vulkan.h"
       - name: Generate the complete command inventory and JNI sources
-        run: python generator/generate.py --registry ${RUNNER_TEMP}/vk.xml --out-dir .
+        run: |
+          VULKAN_HEADERS="$RUNNER_TEMP/Vulkan-Headers-main"
+          python generator/generate.py --registry "$VULKAN_HEADERS/registry/vk.xml" --out-dir .
       - name: Install host Vulkan and JNI headers
         run: sudo apt-get update && sudo apt-get install -y default-jdk-headless
       - name: Download matching Khronos Vulkan-Headers
