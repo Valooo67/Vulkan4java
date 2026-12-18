@@ -323,7 +323,57 @@ def emit(structs: list[dict], out_dir: pathlib.Path) -> None:
         java += ["            default: throw new AssertionError();", "        }", "    }"]
     java.append("}")
     (package_dir / "VkStructRegistry.java").write_text("\n".join(java) + "\n", encoding="utf-8")
+    emit_typed_views(structs, package_dir)
     emit_native_layouts(structs, out_dir)
+
+
+
+def java_constant(member_name: str) -> str:
+    value = re.sub(r"(?<!^)(?=[A-Z])", "_", member_name).upper()
+    value = re.sub(r"[^A-Z0-9_]", "_", value)
+    if not value or value[0].isdigit():
+        value = "FIELD_" + value
+    return value
+
+
+def emit_typed_views(structs: list[dict], package_dir: pathlib.Path) -> None:
+    """Emit a small strongly named Java wrapper for every Vulkan struct/union."""
+    for type_index, item in enumerate(structs):
+        name = item["name"]
+        lines = [
+            "// Generated from Khronos vk.xml. DO NOT EDIT.",
+            "package com.valoplay.flux;",
+            "",
+            f"/** Typed Java view for the native Vulkan {item['category']} {name}. */",
+            f"public final class {name} extends VkStructView {{",
+            f"    public static final int TYPE_INDEX = {type_index};",
+        ]
+        used = set()
+        for member_index, member in enumerate(item["members"]):
+            constant = java_constant(member["name"])
+            if constant in used:
+                constant += "_" + str(member_index)
+            used.add(constant)
+            lines.append(f"    public static final int MEMBER_{constant} = {member_index};")
+        lines += [
+            "",
+            f"    private {name}(NativeMemoryBlock memory) {{",
+            "        super(TYPE_INDEX, memory);",
+            "    }",
+            "",
+            f"    public static {name} wrap(NativeMemoryBlock memory) {{",
+            f"        return new {name}(memory);",
+            "    }",
+            "",
+            "    /** Allocates native storage with this type's compiled size and alignment. */",
+            "    public static NativeMemoryBlock allocateMemory() {",
+            "        return VkStructView.allocateMemory(TYPE_INDEX);",
+            "    }",
+            "}",
+            "",
+        ]
+        (package_dir / f"{name}.java").write_text("\\n".join(lines), encoding="utf-8")
+
 
 
 def emit_native_layouts(structs: list[dict], out_dir: pathlib.Path) -> None:
