@@ -58,6 +58,7 @@ class StructMetadataTests(unittest.TestCase):
             java = (out / "java/com/valoplay/flux/VkStructRegistry.java").read_text()
             metadata = (out / "vk-struct-metadata.json").read_text()
             part = (out / "java/com/valoplay/flux/VkStructRegistryPart0.java").read_text()
+            native = (out / "native/generated/vk_struct_layouts.cpp").read_text()
         self.assertIn("TYPE_COUNT = 3", java)
         self.assertIn("VkExampleUnion", part)
         self.assertIn("sTypeMemberIndex", java)
@@ -68,6 +69,11 @@ class StructMetadataTests(unittest.TestCase):
         self.assertIn('"category": "union"', metadata)
         self.assertIn('"VkExampleUnion"', part)
         self.assertNotIn("sizeof", java)
+        self.assertIn("sizeof(VkExample)", native)
+        self.assertIn("alignof(VkExample)", native)
+        self.assertIn("offsetof(VkExample, count)", native)
+        self.assertIn("offsetof(VkExampleUnion, real)", native)
+        self.assertIn("Java_com_valoplay_flux_VkStructLayout_nativeGetLayout", native)
 
     def test_rejects_duplicate_type_names(self):
         xml = FIXTURE.replace("</types>", '<type category="struct" name="VkExample"/></types>')
