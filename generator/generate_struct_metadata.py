@@ -87,6 +87,14 @@ def parse_structs(registry: pathlib.Path) -> list[dict]:
             if protect:
                 type_protects.setdefault(required_name, set()).add(protect)
 
+    for declared_type in types.findall("type"):
+        declared_name = declared_type.get("name") or node_text(declared_type.find("name"))
+        declared_api = declared_type.get("api", "")
+        if declared_name and declared_api:
+            type_apis.setdefault(declared_name, set()).update(
+                item.strip() for item in declared_api.split(",") if item.strip()
+            )
+
     # Propagate API reachability through member dependencies. This catches
     # helper types used only inside Vulkan-SC structures even when the helper
     # itself is not listed directly in an extension's <require> block.
@@ -148,7 +156,11 @@ def parse_structs(registry: pathlib.Path) -> list[dict]:
                 "selector": member.get("selector", ""),
                 "selection": member.get("selection", ""),
                 "noautovalidity": member.get("noautovalidity", ""),
-                "bitfield": member.get("bitfield", ""),
+                "bitfield": member.get("bitfield", "") or (
+                re.search(r":\\s*(\\d+)", member.find("name").tail or "").group(1)
+                if member.find("name") is not None and re.search(r":\\s*(\\d+)", member.find("name").tail or "")
+                else ""
+            ),
             })
 
         member_names = [m["name"] for m in members]
