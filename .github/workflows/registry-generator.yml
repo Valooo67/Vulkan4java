@@ -48,6 +48,19 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/vk4j-classes"
           javac -Xlint:all -d "$RUNNER_TEMP/vk4j-classes" java/com/valoplay/flux/*.java
+      - name: Run typed structure JNI runtime smoke test
+        run: |
+          JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")"
+          VULKAN_HEADERS="$RUNNER_TEMP/Vulkan-Headers-main/include"
+          c++ -std=c++17 -shared -fPIC -Wall -Wextra \
+            -I"$VULKAN_HEADERS" -Inative/include \
+            -I"$JAVA_HOME/include" -I"$JAVA_HOME/include/linux" \
+            native/src/native_memory.cpp native/generated/vk_struct_layouts.cpp \
+            -o "$RUNNER_TEMP/libVulkan4java.so"
+          javac -Xlint:all -cp "$RUNNER_TEMP/vk4j-classes" \
+            -d "$RUNNER_TEMP/vk4j-classes" generator/tests/StructRuntimeSmoke.java
+          java -Djava.library.path="$RUNNER_TEMP" \
+            -cp "$RUNNER_TEMP/vk4j-classes" com.valoplay.flux.StructRuntimeSmoke
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
         with:
