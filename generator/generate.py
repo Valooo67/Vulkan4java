@@ -495,6 +495,21 @@ def resolve_type_info(c_type: str, types: dict[str, dict]) -> dict:
     return types.get(current, {})
 
 
+def command_dispatch_level(command: dict) -> str:
+    """Return the Vulkan loader dispatch domain from the command's first dispatch handle."""
+    name = command.get("name", "")
+    if name == "vkGetDeviceProcAddr":
+        return "instance"
+    params = command.get("params", [])
+    if not params:
+        return "global"
+    first_type = params[0].get("type", "")
+    if first_type in {"VkInstance", "VkPhysicalDevice"}:
+        return "instance"
+    if first_type in {"VkDevice", "VkQueue", "VkCommandBuffer"}:
+        return "device"
+    return "global"
+
 def command_available_for_android(command: dict) -> bool:
     protects = command.get("protects") or ([command["protect"]] if command.get("protect") else [])
     return not protects or any(item in ANDROID_PROTECTS for item in protects)
@@ -619,6 +634,22 @@ def emit_command_bindings(data: dict, out_dir: pathlib.Path) -> dict:
         java_return = "void" if return_type == "void" else java_scalar_type(return_type, types)
         java.append("    public static native " + java_return + " " + name
                     + "(" + ", ".join(java_args) + ");")
+
+        # Resolve the proper Vulkan loader dispatch domain for the convenience overload.
+        dispatch_level = command_dispatch_level(command)
+        dispatch_method = dispatch_level[0].upper() + dispatch_level[1:]
+        wrapper_args = ["VkDispatch dispatch"]
+        for index, param in enumerate(params):
+            wrapper_type = "long" if param["pointer_depth"] > 0 or "[" in param["declaration"] else java_scalar_type(param["type"], types)
+            wrapper_args.append(wrapper_type + " arg" + str(index))
+        forwarded_args = ["dispatch.require" + dispatch_method + "(" + json.dumps(name) + ")"]
+        forwarded_args.extend("arg" + str(index) for index in range(len(params)))
+        java.append("    public static " + java_return + " " + name
+                    + "(" + ", ".join(wrapper_args) + ") {")
+        java.append("        if (dispatch == null) throw new NullPointerException(\"dispatch\");")
+        invocation = name + "(" + ", ".join(forwarded_args) + ")"
+        java.append("        " + ("" if java_return == "void" else "return ") + invocation + ";")
+        java.append("    }")
 
         jni_return = "void" if return_type == "void" else ("jdouble" if java_return == "double" else "jlong")
         signature = "extern \"C\" JNIEXPORT " + jni_return + " JNICALL Java_com_valoplay_flux_VkCommands_" + name
