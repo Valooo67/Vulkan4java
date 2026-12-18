@@ -158,7 +158,7 @@ The project is split into seven stages. A stage is complete only after its imple
 1. **Command binding and generator — complete.** Registry-driven Java/JNI command generation, dispatch-aware overloads, and Android platform filtering.
 2. **Native memory layer — complete.** Aligned host-memory allocation, ownership, direct-buffer views, and lifecycle handling.
 3. **Typed Java API — complete.** Struct/union wrappers, compiler-derived ABI layouts, checked field views, and pNext chain construction.
-4. **Extensions and Android integration — in progress.** Runtime extension discovery, Android platform-protected bindings, and Android `Surface` / `ANativeWindow` lifetime integration. Remaining work includes broader extension-specific Java helpers and platform coverage.
+4. **Extensions and Android integration — complete.** Instance-layer discovery, global and layer-scoped instance/device extension enumeration, Android surface command/structure coverage, retained `ANativeWindow` and `AHardwareBuffer` Java owners, and generated Android hardware-buffer import/export bindings. CI verifies the generated API and builds the Android `arm64-v8a` library.
 5. **JNI optimization and performance — not started.** Reduce avoidable JNI overhead and allocations without changing Vulkan ABI semantics.
 6. **Testing and stabilization — not started.** Expand automated coverage and perform real Android-device/driver integration tests.
 7. **Release 1.0 — not started.** Finalize compatibility policy, versioning, documentation, artifacts, and release packaging.
