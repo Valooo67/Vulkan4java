@@ -49,6 +49,7 @@ public class VkStructView {
         return NativeMemory.allocate(layout.size(), Math.toIntExact(layout.alignment()));
     }
 
+    public int typeIndex() { return typeIndex; }
     public String typeName() { return layout.typeName(); }
     public long address() { return memory.address(); }
     public long size() { return layout.size(); }
