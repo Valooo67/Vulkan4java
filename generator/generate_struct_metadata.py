@@ -270,6 +270,8 @@ def emit(structs: list[dict], out_dir: pathlib.Path) -> None:
         lines += string_array([x["alias"] for x in part])
         lines += ["    };", "    static final String[] STRUCT_EXTENDS = {"]
         lines += string_array([x["structextends"] for x in part])
+        lines += ["    };", "    static final String[] ALLOW_DUPLICATE = {"]
+        lines += string_array([x["allowduplicate"] for x in part])
         lines += ["    };", "    static final int[] STYPE_MEMBER_INDEX = {"]
         lines += [f"        {x['stype_member_index']}," for x in part]
         lines += ["    };", "    static final int[] PNEXT_MEMBER_INDEX = {"]
@@ -312,6 +314,7 @@ def emit(structs: list[dict], out_dir: pathlib.Path) -> None:
         ("memberPointerDepths", "MEMBER_POINTER_DEPTHS", "int[]"),
         ("alias", "ALIASES", "String"),
         ("structExtends", "STRUCT_EXTENDS", "String"),
+        ("allowDuplicate", "ALLOW_DUPLICATE", "String"),
         ("sTypeMemberIndex", "STYPE_MEMBER_INDEX", "int"),
         ("pNextMemberIndex", "PNEXT_MEMBER_INDEX", "int"),
     ]
