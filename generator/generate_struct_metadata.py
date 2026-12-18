@@ -45,7 +45,7 @@ def parse_bitfield(member: ET.Element) -> str:
         return member.get("bitfield", "")
     name_node = member.find("name")
     tail = "" if name_node is None else (name_node.tail or "")
-    match = re.search(r":\\s*(\\d+)", tail)
+    match = re.search(r":\s*(\d+)", tail)
     return "" if match is None else match.group(1)
 
 
