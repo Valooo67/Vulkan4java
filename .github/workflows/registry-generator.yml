@@ -70,6 +70,7 @@ jobs:
           test -s java/com/valoplay/flux/VkRegistry.java
           test -s java/com/valoplay/flux/VkCommands.java
           test -s java/com/valoplay/flux/VkStructRegistry.java
+          test -s java/com/valoplay/flux/VkStructRegistryPart0.java
           test -s vk-struct-metadata.json
           test -s native/generated/vk_commands_jni.cpp
           test -s vk-binding-coverage.json
