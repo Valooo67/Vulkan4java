@@ -498,6 +498,8 @@ def resolve_type_info(c_type: str, types: dict[str, dict]) -> dict:
 def command_dispatch_level(command: dict) -> str:
     """Return the Vulkan loader dispatch domain from the command's first dispatch handle."""
     name = command.get("name", "")
+    if name == "vkGetInstanceProcAddr":
+        return "global"
     if name == "vkGetDeviceProcAddr":
         return "instance"
     params = command.get("params", [])
