@@ -410,5 +410,26 @@ class RegistryGeneratorSmokeTest(unittest.TestCase):
         self.assertEqual(java_names, {"vkSimple"})
         self.assertEqual(jni_names, java_names)
         self.assertIn("Java_com_valoplay_flux_VkCommands_vkSimple", cpp)
+
+    def test_dispatch_aware_overloads_select_global_instance_and_device_domains(self):
+        with tempfile.TemporaryDirectory() as directory:
+            data = {
+                "types": [],
+                "commands": [
+                    {"name": "vkGlobalProbe", "return_type": "VkResult", "params": [], "protects": []},
+                    {"name": "vkInstanceProbe", "return_type": "VkResult", "params": [{"name": "physicalDevice", "type": "VkPhysicalDevice", "declaration": "VkPhysicalDevice", "pointer_depth": 0}], "protects": []},
+                    {"name": "vkDeviceProbe", "return_type": "void", "params": [{"name": "device", "type": "VkDevice", "declaration": "VkDevice", "pointer_depth": 0}], "protects": []},
+                    {"name": "vkGetDeviceProcAddr", "return_type": "PFN_vkVoidFunction", "params": [{"name": "device", "type": "VkDevice", "declaration": "VkDevice", "pointer_depth": 0}], "protects": []},
+                ],
+            }
+            MODULE.emit_command_bindings(data, pathlib.Path(directory))
+            java = (pathlib.Path(directory) / "java/com/valoplay/flux/VkCommands.java").read_text()
+        self.assertIn('vkGlobalProbe(VkDispatch dispatch)', java)
+        self.assertIn('vkGlobalProbe(dispatch.requireGlobal("vkGlobalProbe"))', java)
+        self.assertIn('vkInstanceProbe(VkDispatch dispatch, long arg0)', java)
+        self.assertIn('vkInstanceProbe(dispatch.requireInstance("vkInstanceProbe"), arg0)', java)
+        self.assertIn('vkDeviceProbe(dispatch.requireDevice("vkDeviceProbe"), arg0)', java)
+        self.assertIn('vkGetDeviceProcAddr(dispatch.requireInstance("vkGetDeviceProcAddr"), arg0)', java)
+
 if __name__ == "__main__":
     unittest.main()
