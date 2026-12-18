@@ -20,4 +20,21 @@ python3 generator/generate.py --registry path/to/vk.xml --out-dir .
 
 The generator resolves command aliases before emission, filters Vulkan SC-only declarations, applies Android platform guards, checks identifiers and pointer-depth metadata, and fails if generated Java and JNI command counts differ. The coverage report lists commands excluded from the Android build instead of silently counting them as generated.
 
+## Native CPU memory
+
+`NativeMemory` allocates aligned CPU-side memory for Vulkan structures and data arrays. Allocations are owned by `NativeMemoryBlock` and should be closed with try-with-resources:
+
+```java
+try (NativeMemoryBlock block = NativeMemory.allocate(256, 16)) {
+    long address = block.address();
+    java.nio.ByteBuffer data = block.buffer();
+    data.putInt(0, 0x12345678);
+    // Pass address to a Vulkan command while the block remains open.
+}
+```
+
+Allocations are zero-initialized by default. Use `allocateUninitialized` only when every byte will be written before it is read. Alignment must be a power of two and at least pointer-sized. Direct ByteBuffer views are limited to Java's signed-int capacity; larger native allocations are rejected rather than truncated. Never use a ByteBuffer view or native address after its block is closed, and do not close a block while Vulkan or another native call is accessing it.
+
+This allocator manages host CPU memory only. Vulkan device memory remains managed by `vkAllocateMemory` / `vkFreeMemory`.
+
 CI compiles the generator, runs unit tests, generates bindings from Khronos `vk.xml`, compiles Java and JNI against matching Vulkan headers, and builds the Android `arm64-v8a` shared library. Successful compilation verifies declaration compatibility; it does not replace runtime testing on Android devices.
