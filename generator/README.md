@@ -33,7 +33,7 @@ try (NativeMemoryBlock block = NativeMemory.allocate(256, 16)) {
 }
 ```
 
-Allocations are zero-initialized by default. Use `allocateUninitialized` only when every byte will be written before it is read. Alignment must be a power of two and at least pointer-sized. Direct ByteBuffer views are limited to Java's signed-int capacity; larger native allocations are rejected rather than truncated. Never use a ByteBuffer view or native address after its block is closed, and do not close a block while Vulkan or another native call is accessing it.
+Allocations are zero-initialized by default. Use `allocateUninitialized` only when every byte will be written before it is read. Alignment must be a power of two and at least pointer-sized. `allocatePointerArray(count)` creates a zeroed array of 64-bit native pointer slots for the Android `arm64-v8a` target; `putPointer(index, address)` and `getPointer(index)` provide bounds-checked access, with zero representing a null pointer. Direct ByteBuffer views are limited to Java's signed-int capacity; larger native allocations are rejected rather than truncated. Never use a ByteBuffer view or native address after its block is closed. Java cannot revoke duplicate or sliced direct buffers already handed to callers, so lifetime discipline remains the caller's responsibility. Do not close a block while Vulkan or another native call is accessing it.
 
 This allocator manages host CPU memory only. Vulkan device memory remains managed by `vkAllocateMemory` / `vkFreeMemory`.
 
