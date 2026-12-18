@@ -600,7 +600,7 @@ def emit_command_bindings(data: dict, out_dir: pathlib.Path) -> dict:
                 if "[" in pointer_type:
                     array_start = pointer_type.index("[")
                     base_type = pointer_type[:array_start].strip()
-                    dimensions = re.findall(r"\\[[^\\]]*\\]", pointer_type[array_start:])
+                    dimensions = re.findall(r"\[[^]]*\]", pointer_type[array_start:])
                     if len(dimensions) > 1:
                         pointer_type = base_type + " (*)" + "".join(dimensions[1:])
                     else:
