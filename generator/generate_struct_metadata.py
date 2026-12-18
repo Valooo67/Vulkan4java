@@ -78,13 +78,12 @@ def parse_structs(registry: pathlib.Path) -> list[dict]:
             type_apis.setdefault(required.get("name", ""), set()).add("vulkan")
     for extension in root.findall("./extensions/extension"):
         supported = extension.get("supported", extension.get("api", ""))
-        if not supports_vulkan(supported):
-            continue
+        supported_apis = {item.strip() for item in supported.split(",") if item.strip()}
         platform = extension.get("platform", "")
-        protect = platform_protect.get(platform, "")
+        protect = platform_protect.get(platform, "") if "vulkan" in supported_apis else ""
         for required in extension.findall("./require/type"):
             required_name = required.get("name", "")
-            type_apis.setdefault(required_name, set()).add("vulkan")
+            type_apis.setdefault(required_name, set()).update(supported_apis)
             if protect:
                 type_protects.setdefault(required_name, set()).add(protect)
 
