@@ -73,6 +73,44 @@ Java_com_valoplay_flux_VulkanNative_nativeEnumerateInstanceExtensions(
 }
 
 extern "C" JNIEXPORT jint JNICALL
+Java_com_valoplay_flux_VulkanNative_nativeEnumerateDeviceExtensions(
+    JNIEnv* env, jclass, jlong physicalDeviceAddress, jobjectArray output) {
+    if (physicalDeviceAddress == 0) {
+        jclass errorClass = env->FindClass("java/lang/IllegalArgumentException");
+        if (errorClass != nullptr) env->ThrowNew(errorClass, "physicalDevice must be non-zero");
+        return static_cast<jint>(VK_ERROR_INITIALIZATION_FAILED);
+    }
+
+    const auto physicalDevice = reinterpret_cast<VkPhysicalDevice>(
+        static_cast<uintptr_t>(physicalDeviceAddress));
+    uint32_t count = 0;
+    VkResult result = vkEnumerateDeviceExtensionProperties(
+        physicalDevice, nullptr, &count, nullptr);
+    if (result != VK_SUCCESS) return static_cast<jint>(result);
+
+    std::vector<VkExtensionProperties> properties(count);
+    result = vkEnumerateDeviceExtensionProperties(
+        physicalDevice, nullptr, &count, properties.empty() ? nullptr : properties.data());
+    if (result != VK_SUCCESS && result != VK_INCOMPLETE) {
+        return static_cast<jint>(result);
+    }
+
+    if (output == nullptr) return static_cast<jint>(count);
+
+    const jsize capacity = env->GetArrayLength(output);
+    const jsize copied = static_cast<jsize>(
+        count < static_cast<uint32_t>(capacity) ? count : static_cast<uint32_t>(capacity));
+    for (jsize i = 0; i < copied; ++i) {
+        jstring name = env->NewStringUTF(properties[static_cast<size_t>(i)].extensionName);
+        if (name == nullptr) return static_cast<jint>(VK_ERROR_OUT_OF_HOST_MEMORY);
+        env->SetObjectArrayElement(output, i, name);
+        env->DeleteLocalRef(name);
+        if (env->ExceptionCheck()) return static_cast<jint>(VK_ERROR_OUT_OF_HOST_MEMORY);
+    }
+    return static_cast<jint>(count);
+}
+
+extern "C" JNIEXPORT jint JNICALL
 Java_com_valoplay_flux_VulkanNative_nativeGetHeaderVersion(JNIEnv*, jclass) {
     return static_cast<jint>(VK_HEADER_VERSION);
 }
