@@ -33,6 +33,14 @@ public final class VulkanNative {
 
     /** Enumerates device extension names for a physical device. */
     public static native int nativeEnumerateDeviceExtensions(long physicalDevice, String[] output);
+    /** Enumerates instance layer names exposed by the Vulkan loader. */
+    public static native int nativeEnumerateInstanceLayers(String[] output);
+
+    /** Enumerates instance extensions exposed by a named layer. */
+    public static native int nativeEnumerateInstanceExtensionsForLayer(String layerName, String[] output);
+
+    /** Enumerates device extensions exposed by a named layer. */
+    public static native int nativeEnumerateDeviceExtensionsForLayer(long physicalDevice, String layerName, String[] output);
 
     /** Resolves a global or instance-level Vulkan command address. */
     public static native long nativeGetInstanceProcAddr(long instance, String commandName);
