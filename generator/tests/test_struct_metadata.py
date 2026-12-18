@@ -112,9 +112,9 @@ class StructMetadataTests(unittest.TestCase):
   <member><type>uint32_t</type> <name>value</name></member>
 </type>
 </types>
-<features><feature api="vulkan" name="VK_VERSION_1_0">
+<feature api="vulkan" name="VK_VERSION_1_0">
   <require api="vulkansc"><type name="VkScOnly"/></require>
-</feature></features>
+</feature>
 </registry>'''
         xml = FIXTURE.replace("</types></registry>", extra)
         with tempfile.TemporaryDirectory() as directory:
