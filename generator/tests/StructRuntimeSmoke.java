@@ -20,6 +20,14 @@ public final class StructRuntimeSmoke {
                     "zero-initialized pNext");
         }
 
+        final VkApplicationInfo[] closedView = new VkApplicationInfo[1];
+        NativeMemoryBlock closedMemory = VkApplicationInfo.allocateMemory();
+        closedView[0] = VkApplicationInfo.wrap(closedMemory);
+        closedMemory.close();
+        expect(IllegalStateException.class,
+                () -> closedView[0].getInt(VkApplicationInfo.MEMBER_API_VERSION),
+                "typed view rejects access after owner close");
+
         try (NativeMemoryBlock tooSmall = NativeMemory.allocate(8L, 8)) {
             expect(IllegalArgumentException.class,
                     () -> VkApplicationInfo.wrap(tooSmall), "undersized typed view");
