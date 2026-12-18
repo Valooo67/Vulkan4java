@@ -699,7 +699,7 @@ def emit_command_bindings(data: dict, out_dir: pathlib.Path) -> dict:
     java_method_count = sum(1 for line in java if "public static native " in line)
     java_dispatch_overload_count = sum(
         1 for line in java
-        if re.match(r"    public static (?:void|double|long) vk[A-Za-z0-9_]+\\(", line)
+        if re.match(r"    public static (?:void|double|long) vk[A-Za-z0-9_]+\(", line)
     )
     jni_wrapper_count = sum(1 for line in cpp if line.startswith(signature_prefix))
     if (java_method_count != len(commands) or java_dispatch_overload_count != len(commands)
