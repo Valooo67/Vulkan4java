@@ -322,14 +322,19 @@ def emit_native_layouts(structs: list[dict], out_dir: pathlib.Path) -> None:
             pass
         lines.append(f'    #if { " || ".join("defined(" + item.strip() + ")" for item in protect.split("||")) }' if protect else "")
         lines.append(f'    if (std::strcmp(name, "{name}") == 0) {{')
-        offsets = []
+        member_layouts = []
         for member in item["members"]:
             if member.get("bitfield"):
-                offsets.append("static_cast<jlong>(-1)")
+                member_layouts.extend(["static_cast<jlong>(-1)", "static_cast<jlong>(-1)"])
             else:
-                offsets.append(f"static_cast<jlong>(offsetof({name}, {member['name']}))")
+                member_layouts.append(
+                    f"static_cast<jlong>(offsetof({name}, {member['name']}))"
+                )
+                member_layouts.append(
+                    f"static_cast<jlong>(sizeof((({name}*)nullptr)->{member['name']}))"
+                )
         values = [f"static_cast<jlong>(sizeof({name}))",
-                  f"static_cast<jlong>(alignof({name}))"] + offsets
+                  f"static_cast<jlong>(alignof({name}))"] + member_layouts
         lines.append(f"        const jlong values[] = {{{', '.join(values)}}};")
         lines.append(f"        jlongArray result = env->NewLongArray({len(values)});")
         lines.append("        if (result != nullptr) env->SetLongArrayRegion(result, 0, "
