@@ -56,3 +56,8 @@ It emits `vk-struct-metadata.json` and `java/com/valoplay/flux/VkStructRegistry.
 ### Typed registry metadata output
 
 The struct metadata generator emits a compact public facade, `VkStructRegistry`, plus package-private `VkStructRegistryPartN` data holders. The registry is split into small chunks to stay below the JVM per-class static-initializer bytecode limit when processing the complete Khronos registry. Query metadata by type index using `typeName`, `typeKind`, `memberNames`, `memberDeclarations`, `memberTypes`, `memberPointerDepths`, `memberArrayDimensions`, `sTypeMemberIndex`, and `pNextMemberIndex`. Do not assume registry metadata supplies native ABI offsets, sizes, or alignments.
+
+
+### Target ABI layout queries
+
+The struct metadata generator also emits `native/generated/vk_struct_layouts.cpp`. This source uses `sizeof`, `alignof`, and `offsetof` against the exact Vulkan headers used by the native build; no layout values are guessed from XML. `VkStructLayout.query(typeIndex)` returns the compiled size, alignment, and member offsets for a type available in that build. Platform-protected types return an unsupported-type error when their protection macro is not enabled. Bitfield offsets are reported as `-1` because C++ does not permit `offsetof` on bitfields. Layout data is specific to the native ABI and Vulkan header revision; do not reuse arm64 values for another ABI.
