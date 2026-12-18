@@ -85,6 +85,10 @@ The native bridge performs the Vulkan count/data enumeration sequence and retrie
 
 On Android, `AndroidNativeWindow.fromSurface(surface)` retains an `ANativeWindow` reference from a live `android.view.Surface`. Its native address can be written to the `window` member of `VkAndroidSurfaceCreateInfoKHR` before calling the generated `vkCreateAndroidSurfaceKHR` binding. Keep the owner open while the Vulkan surface uses the window, and close it when that ownership is no longer needed. This wrapper releases only its retained native-window reference; it does not destroy the Java `Surface` or the Vulkan surface.
 
+### Android HardwareBuffer ownership
+
+On Android API 26+, `AndroidHardwareBuffer.fromHardwareBuffer(hardwareBuffer)` obtains an independent native reference to a Java `android.hardware.HardwareBuffer`. Use `getAddress()` for the `buffer` member of `VkImportAndroidHardwareBufferInfoANDROID` or another Vulkan structure that accepts an `AHardwareBuffer*`. Keep the wrapper open while host Vulkan calls may reference the buffer, then close it to release this wrapper's reference. It does not close the Java object, allocate a buffer, or import Vulkan device memory by itself; memory import/export still uses the corresponding Vulkan extension commands and structures.
+
 ### pNext chains
 
 `VkStructChain` links extension structures to a root structure. It checks the extension's `structextends` relationship, rejects already-linked nodes, and respects the registry's duplicate policy. It borrows native memory blocks and clears links on close; it never owns or frees those blocks.
