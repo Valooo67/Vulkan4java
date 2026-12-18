@@ -60,10 +60,42 @@ def parse_structs(registry: pathlib.Path) -> list[dict]:
     if types is None:
         raise StructRegistryError("registry has no <types> section")
 
+    # A number of platform and Vulkan-SC declarations have no useful api
+    # attribute on their <type> node. Derive their actual availability from
+    # feature/extension requirements and the registry's platform protection
+    # macros instead of emitting references to unavailable C declarations.
+    platform_protect = {
+        item.get("name", ""): item.get("protect", "")
+        for item in root.findall("./platforms/platform")
+    }
+    type_apis: dict[str, set[str]] = {}
+    type_protects: dict[str, set[str]] = {}
+    for feature in root.findall("./feature"):
+        feature_api = feature.get("api", "")
+        if not supports_vulkan(feature_api):
+            continue
+        for required in feature.findall("./require/type"):
+            type_apis.setdefault(required.get("name", ""), set()).add("vulkan")
+    for extension in root.findall("./extensions/extension"):
+        supported = extension.get("supported", extension.get("api", ""))
+        if not supports_vulkan(supported):
+            continue
+        platform = extension.get("platform", "")
+        protect = platform_protect.get(platform, "")
+        for required in extension.findall("./require/type"):
+            required_name = required.get("name", "")
+            type_apis.setdefault(required_name, set()).add("vulkan")
+            if protect:
+                type_protects.setdefault(required_name, set()).add(protect)
+
     for node in types.findall("type"):
         category = node.get("category", "")
         if not supports_vulkan(node.get("api", "")):
             continue
+        if name := (node.get("name") or node_text(node.find("name"))):
+            referenced_apis = type_apis.get(name)
+            if referenced_apis is not None and "vulkan" not in referenced_apis:
+                continue
         if category not in {"struct", "union"}:
             continue
         name = node.get("name") or node_text(node.find("name"))
@@ -113,7 +145,10 @@ def parse_structs(registry: pathlib.Path) -> list[dict]:
             "structextends": node.get("structextends", ""),
             "allowduplicate": node.get("allowduplicate", ""),
             "returnedonly": node.get("returnedonly", ""),
-            "protect": node.get("protect", ""),
+            "protect": " || ".join(sorted(
+                ({node.get("protect", "")} if node.get("protect", "") else set())
+                | type_protects.get(name, set())
+            )),
             "is_alias": bool(alias),
             "members": members,
             "stype_member_index": member_names.index("sType") if "sType" in member_names else -1,
