@@ -40,6 +40,15 @@ def member_declaration(node: ET.Element) -> str:
     return re.sub(r"\s+", " ", "".join(parts)).strip()
 
 
+def parse_bitfield(member: ET.Element) -> str:
+    if member.get("bitfield", ""):
+        return member.get("bitfield", "")
+    name_node = member.find("name")
+    tail = "" if name_node is None else (name_node.tail or "")
+    match = re.search(r":\\s*(\\d+)", tail)
+    return "" if match is None else match.group(1)
+
+
 def parse_array_dimensions(member: ET.Element) -> list[str]:
     name_node = member.find("name")
     suffix = "" if name_node is None else (name_node.tail or "")
@@ -162,11 +171,7 @@ def parse_structs(registry: pathlib.Path) -> list[dict]:
                 "selector": member.get("selector", ""),
                 "selection": member.get("selection", ""),
                 "noautovalidity": member.get("noautovalidity", ""),
-                "bitfield": member.get("bitfield", "") or (
-                re.search(r":\s*(\d+), member.find("name").tail or "").group(1)
-                if member.find("name") is not None and re.search(r":\\s*(\\d+)", member.find("name").tail or "")
-                else ""
-            ),
+                "bitfield": parse_bitfield(member),,
             })
 
         member_names = [m["name"] for m in members]
