@@ -5,6 +5,7 @@ add_library(Vulkan4java SHARED
     src/vulkan_bridge.cpp
     src/vulkan_commands.cpp
     src/native_memory.cpp
+    src/android_native_window.cpp
     generated/vk_struct_layouts.cpp
 )
 
@@ -26,10 +27,12 @@ target_compile_options(Vulkan4java PRIVATE
 
 find_library(ANDROID_LOG_LIB log REQUIRED)
 find_library(ANDROID_VULKAN_LIB vulkan REQUIRED)
+find_library(ANDROID_NATIVE_LIB android REQUIRED)
 
 target_link_libraries(Vulkan4java
     PRIVATE
     ${ANDROID_VULKAN_LIB}
+    ${ANDROID_NATIVE_LIB}
     ${ANDROID_LOG_LIB}
 )
 
