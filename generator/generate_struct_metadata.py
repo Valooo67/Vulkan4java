@@ -291,7 +291,7 @@ def emit_native_layouts(structs: list[dict], out_dir: pathlib.Path) -> None:
         if item.get("is_alias"):
             # Vulkan aliases are typedefs in the matching headers. Query their ABI too.
             pass
-        lines.append(f'    {"#if defined(" + protect + ")" if protect else ""}')
+        lines.append(f'    #if { " || ".join("defined(" + item.strip() + ")" for item in protect.split("||")) }' if protect else "")
         lines.append(f'    if (std::strcmp(name, "{name}") == 0) {{')
         offsets = []
         for member in item["members"]:
